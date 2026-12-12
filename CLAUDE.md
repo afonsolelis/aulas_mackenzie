@@ -86,3 +86,13 @@ Todo texto destinado ao aluno (slides, materiais, páginas, quizzes, atividades)
 ## Publicação (obrigatório)
 
 O professor confere tudo em produção (GitHub Pages, publicado a partir do `main`). Ao concluir qualquer alteração, faça commit e push direto para o `main` (`git push origin HEAD:main`), sem abrir pull request e sem pedir confirmação. Se a sessão estiver num branch de trabalho, publique no `main` e também nesse branch. Nunca use `--force` no `main`. O GitHub Pages manda cache de 10 minutos: quando alterar um JS, CSS ou página carregada dentro de iframe que já usa `?v=` no endereço (por exemplo, o simulador e os slides da Aula 06 de Data Collection), troque o valor de `?v=` pelo hash curto do commit anterior à publicação, para o navegador buscar a versão nova. O procedimento completo está em `customization` na skill do devops (`.claude/skills/AIOX/agents/devops/SKILL.md`).
+
+## Variáveis de ambiente (.env)
+
+O `.env` fica fora do git. Quando ele não existir na máquina (sessão na nuvem, clone novo), os valores estão no Google Drive do Afonso: pasta `envs`, arquivo `envs.json`. O JSON tem um objeto `envs` em que cada chave é o caminho de um arquivo e o valor é o conteúdo bruto dele. Chaves deste projeto e onde gravar cada uma, a partir da raiz do repo:
+
+- `aulas_mackenzie/.env` vai para `.env`
+
+- Baixe com `download_file_content` do conector do Google Drive, que devolve os bytes exatos em base64. O `read_file_content` serve só para consulta: ele escapa `_`, `#` e `<` como Markdown e corrompe o `.env` se o texto for gravado direto.
+- Os arquivos continuam fora do git, e os valores não vão para commit, log, PR nem resposta.
+- O conector não regrava o conteúdo de um arquivo que já existe no Drive. Se um valor mudar, avise o Afonso para atualizar o `envs.json`.
