@@ -217,3 +217,5 @@ Não há aula em 27/03/2027; a Aula 06 acontece em 03/04/2027.
 **Ambiente prático:** `AWS Student Lab`, com a AWS CLI e o agente de código ou a IA de preferência de cada aluno. As credenciais do lab são temporárias e os recursos ficam restritos à LabRole. A pasta da disciplina é `aulas/devops_e_dataops/`. A capa dos slides e a home da disciplina usam o ano 2027.
 
 **Situação:** esqueleto criado em 12/12/2026; eixos e ambiente definidos pelo professor, divisão dos temas por aula proposta como ponto de partida, a confirmar. Slides com capa, agenda e placeholder, e materiais com as seções de cada tópico ainda em construção.
+
+**Serviços usados:** só os que o Student Lab libera e que já rodaram em Cloud Computing e SRE (S3, Lambda, EventBridge, CloudWatch e CloudFormation, sempre com a LabRole). Glue, Athena e Redshift ficam fora, porque o lab não os habilita, e o lab também não permite criar papéis de IAM.
