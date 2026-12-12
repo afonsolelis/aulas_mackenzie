@@ -89,10 +89,21 @@ O professor confere tudo em produção (GitHub Pages, publicado a partir do `mai
 
 ## Variáveis de ambiente (.env)
 
-O `.env` fica fora do git. Quando ele não existir na máquina (sessão na nuvem, clone novo), os valores estão no Google Drive do Afonso: pasta `envs`, arquivo `envs.json`. O JSON tem um objeto `envs` em que cada chave é o caminho de um arquivo e o valor é o conteúdo bruto dele. Chaves deste projeto e onde gravar cada uma, a partir da raiz do repo:
+O `.env` fica fora do git. A cópia de referência fica no Google Drive do Afonso: pasta `envs`, arquivo `envs.json`. O JSON tem um objeto `envs` em que cada chave é o caminho de um arquivo e o valor é o conteúdo bruto dele. Chaves deste projeto e o arquivo correspondente, a partir da raiz do repo:
 
-- `aulas_mackenzie/.env` vai para `.env`
+- `aulas_mackenzie/.env` é `.env`
 
-- Baixe com `download_file_content` do conector do Google Drive, que devolve os bytes exatos em base64. O `read_file_content` serve só para consulta: ele escapa `_`, `#` e `<` como Markdown e corrompe o `.env` se o texto for gravado direto.
-- Os arquivos continuam fora do git, e os valores não vão para commit, log, PR nem resposta.
-- O conector não regrava o conteúdo de um arquivo que já existe no Drive. Se um valor mudar, avise o Afonso para atualizar o `envs.json`.
+### Ler
+
+Quando o arquivo não existir na máquina (sessão na nuvem, clone novo), localize o `envs.json` pela pasta e baixe com `download_file_content` do conector do Google Drive, que devolve os bytes exatos em base64. O id do arquivo muda a cada atualização; se houver mais de um `envs.json` na pasta, vale o de modificação mais recente. O `read_file_content` serve só para consulta: ele escapa `_`, `#` e `<` como Markdown e corrompe o `.env` se o texto for gravado direto.
+
+### Atualizar
+
+Sempre que um destes arquivos mudar (variável criada, alterada ou removida, por você ou pelo Afonso durante a sessão), atualize o Drive na mesma sessão, sem esperar pedido:
+
+1. Baixe o `envs.json` atual e compare o conteúdo deste projeto com o arquivo local. Se o Drive tiver diferenças que não vieram desta sessão, traga-as para o arquivo local em vez de sobrescrevê-las.
+2. Por código, troque só o valor das chaves deste projeto pelo conteúdo novo e atualize `gerado_em`. As chaves dos outros projetos ficam intactas. Não redigite valores à mão.
+3. Envie o resultado como um arquivo novo `envs.json` na mesma pasta, com `create_file` (`contentMimeType` igual a `application/json` e `disableConversionToGoogleType` igual a `true`). O conector não regrava o conteúdo de um arquivo existente, por isso a atualização é um arquivo novo.
+4. Baixe o arquivo novo e confira três coisas: é um JSON válido, tem todas as chaves que o antigo tinha, e o conteúdo deste projeto é idêntico ao local. Só então mande o antigo para a lixeira com `trash_file`. Se a conferência falhar, mande o novo para a lixeira, mantenha o antigo e avise o Afonso.
+
+Os arquivos continuam fora do git, e os valores não vão para commit, log, PR nem resposta.
