@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png">
+  <title>Aula 01 — Modelagem do Negócio com BABOK, BPMN e IDEF0</title>
+  <link href="../../../../assets/slides.css" rel="stylesheet">
+</head>
+<body>
+  <div class="slide-container">
+
+    <div class="slide">
+      <div class="deck-shell" data-aula-number="01" data-year="2027">
+        <div>
+          <img class="deck-logo-full" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_e4vyyw.png" alt="Universidade Presbiteriana Mackenzie">
+          <span class="deck-kicker">Hands-on na Aplicação de IA nos Negócios &middot; IA para Negócios Digitais</span>
+          <h1 class="deck-title">Modelagem do Negócio com BABOK, BPMN e IDEF0</h1>
+          <p class="deck-meta">Aula 01 &nbsp;&bull;&nbsp; 20/02/2027 &nbsp;&bull;&nbsp; 8h30 &ndash; 12h10</p>
+          <p class="deck-year">2027</p>
+          <p class="deck-subtitle">O método DAIA-E, o roteiro das seis aulas e a primeira sprint do CRM: por que o sistema deve existir e para quem.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">Agenda da aula</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Horário</th><th>Bloco</th><th>Conteúdo</th></tr></thead>
+          <tbody>
+            <tr><td>8h30 &ndash; 8h40</td><td>Abertura</td><td>Produto da disciplina, roteiro das seis aulas e caso de referência</td></tr>
+            <tr><td>8h40 &ndash; 9h00</td><td>DAIA-E</td><td>Cinco sprints, linha de base, gate e papel da IA</td></tr>
+            <tr><td>9h00 &ndash; 9h25</td><td>BABOK</td><td>Conceitos centrais, áreas de conhecimento, classes de requisito e técnicas</td></tr>
+            <tr><td>9h25 &ndash; 10h00</td><td>Modelagem</td><td>Partes interessadas, personas, hipótese, BPMN e IDEF0</td></tr>
+            <tr><td>10h00 &ndash; 10h20</td><td>Intervalo</td><td></td></tr>
+            <tr><td>10h20 &ndash; 12h00</td><td>Prática guiada</td><td>SP1 do CRM na aba Code do Claude Desktop, até a linha de base 1</td></tr>
+            <tr><td>12h00 &ndash; 12h10</td><td>Fechamento</td><td>Síntese e preparação para a Aula 02</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O aprofundamento de cada bloco e o passo a passo da prática estão no <a href="../material/material_aula_01_modelagem_do_negocio_com_babok_bpmn_e_idef0.html">material da aula</a>.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">O que a disciplina constrói</h2>
+          <p class="deck-summary">Em seis sábados, cada aluno constrói com o Claude um CRM que roda no próprio computador, lê os pedidos que chegam por e-mail e lembra os retornos.</p>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>Produto</strong>
+            <ul>
+              <li>Aplicação local com interface completa</li>
+              <li>Ligação com Gmail, Agenda e Drive pelos conectores do Claude</li>
+              <li>Mensagens preparadas como rascunho, para revisão de uma pessoa</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>Documentação</strong>
+            <ul>
+              <li>Modelo do negócio, requisitos, arquitetura, testes e validação</li>
+              <li>Arquivos gerados na pasta do projeto, à vista do aluno</li>
+              <li>Cada arquivo ligado ao anterior por rastreabilidade</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">As telas e a tecnologia só são decididas nas Aulas 02 e 03. A aula de hoje trata do negócio.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">Roteiro das seis aulas</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Aula</th><th>Data</th><th>Sprint</th><th>Pergunta</th><th>Linha de base</th></tr></thead>
+          <tbody>
+            <tr><td>01</td><td>20/02</td><td>SP1 Negócio</td><td>Por que o sistema deve existir e para quem?</td><td>Negócio aprovado</td></tr>
+            <tr><td>02</td><td>27/02</td><td>SP2 Requisitos</td><td>O que o sistema precisa fazer e com que qualidade?</td><td>Requisitos aprovados</td></tr>
+            <tr><td>03</td><td>06/03</td><td>SP3 Especificação técnica</td><td>Como o sistema será estruturado e por quê?</td><td>Especificação aprovada</td></tr>
+            <tr><td>04</td><td>13/03</td><td>SP4 Implementação</td><td>A estrutura decidida se sustenta na prática?</td><td>Produto verificado</td></tr>
+            <tr><td>05</td><td>20/03</td><td>SP5 Validação</td><td>A hipótese inicial se confirma?</td><td>Resultado validado</td></tr>
+            <tr><td>06</td><td>03/04</td><td>Acompanhamento</td><td>Acompanhamento e entrega do projeto</td><td></td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Aulas online ao vivo, aos sábados, das 8h30 às 12h10. Não há aula em 27/03.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">Caso de referência: Casa Lume</h2>
+          <p class="deck-summary">A Casa Lume, loja virtual de móveis e decoração, abriu uma frente de vendas corporativas para escritórios, hotéis e escritórios de arquitetura.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Situação observada</th><th>Número</th></tr></thead>
+          <tbody>
+            <tr><td>Pedidos de orçamento recebidos por e-mail em novembro</td><td>180</td></tr>
+            <tr><td>Pedidos sem segunda mensagem da Casa Lume em dez dias úteis</td><td>63 (35%)</td></tr>
+            <tr><td>Vendedoras que dividem a caixa de e-mail compartilhada</td><td>2</td></tr>
+            <tr><td>Tempo semanal da gerente para montar a planilha de carteira</td><td>3 horas</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Os números são fictícios e servem de caso de demonstração. Cada aluno pode modelar um processo do próprio trabalho, com dados inventados.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; DAIA-E</span>
+          <h2 class="deck-title">O risco de pedir o sistema pronto</h2>
+          <p class="deck-summary">O pedido "faça um CRM" devolve em minutos um sistema que funciona. O sistema atende a um negócio médio, que o modelo supôs, e deixa sem resposta as perguntas que só a empresa sabe responder.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Pergunta que o pedido não responde</th><th>Na Casa Lume</th></tr></thead>
+          <tbody>
+            <tr><td>Qual problema o sistema resolve?</td><td>Pedidos de orçamento sem retorno</td></tr>
+            <tr><td>Quem usa e o que cada pessoa precisa?</td><td>Vendedora e gerente comercial</td></tr>
+            <tr><td>O que fica fora do sistema?</td><td>Elaboração da proposta e emissão da nota</td></tr>
+            <tr><td>Que regra do negócio o sistema respeita?</td><td>Aprovação da gerente acima de R$ 50 mil</td></tr>
+            <tr><td>Como se saberá que funcionou?</td><td>Pedidos sem retorno abaixo de 10%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; DAIA-E</span>
+          <h2 class="deck-title">O que é o DAIA-E</h2>
+          <p class="deck-summary">DAIA-E é a sigla de Desenvolvimento Assistido por Inteligência Artificial Orientado por Especificação. O método organiza a construção de um sistema em cinco sprints.</p>
+        </div>
+        <ol class="deck-steps">
+          <li>Cada sprint responde a uma pergunta e se apoia num corpo de conhecimento: BABOK, SWEBOK, SEBoK e normas ISO.</li>
+          <li>A IA redige os artefatos de todas as sprints, a partir do que a pessoa informa.</li>
+          <li>O gate, uma verificação automática, confere se os artefatos existem e se ligam entre si.</li>
+          <li>A sprint termina numa linha de base, assinada por uma pessoa.</li>
+          <li>A geração de código só começa depois de a especificação estar assinada.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; DAIA-E</span>
+          <h2 class="deck-title">As cinco sprints do método</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Sprint</th><th>Pergunta</th><th>Corpo de conhecimento</th><th>Entrega</th></tr></thead>
+          <tbody>
+            <tr><td>SP1 Negócio</td><td>Por que o sistema deve existir e para quem?</td><td>BABOK</td><td>Personas, processos, hipótese</td></tr>
+            <tr><td>SP2 Requisitos</td><td>O que precisa fazer e com que qualidade?</td><td>SWEBOK, ISO/IEC 25010</td><td>Requisitos e cenários de qualidade</td></tr>
+            <tr><td>SP3 Especificação</td><td>Como será estruturado e por quê?</td><td>ISO/IEC/IEEE 42010, SEBoK</td><td>Arquitetura, decisões, testes</td></tr>
+            <tr><td>SP4 Implementação</td><td>A estrutura se sustenta na prática?</td><td>SWEBOK</td><td>Código e testes aprovados</td></tr>
+            <tr><td>SP5 Validação</td><td>A hipótese inicial se confirma?</td><td>SEBoK</td><td>Demonstração e resultado</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A ordem é obrigatória: uma sprint só começa com a linha de base anterior assinada.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; DAIA-E</span>
+          <h2 class="deck-title">Gate e linha de base</h2>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>Gate: verificação automática</strong>
+            <ul>
+              <li>Confere se cada artefato exigido existe e segue o formato</li>
+              <li>Confere as ligações: processo com persona, direcionador com processo</li>
+              <li>Lista os bloqueios, com a regra descumprida</li>
+              <li>Não julga se o conteúdo está certo para o negócio</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>Linha de base: decisão humana</strong>
+            <ul>
+              <li>Uma pessoa lê os artefatos e assina com nome e justificativa</li>
+              <li>A assinatura registra o estado do modelo naquele momento</li>
+              <li>Mudança posterior exige nova assinatura</li>
+              <li>A IA não assina em nome de ninguém</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">O gate responde se o trabalho está completo. A pessoa responde se o trabalho está correto.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; DAIA-E</span>
+          <h2 class="deck-title">Papel da IA e papel da pessoa</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Atividade</th><th>IA</th><th>Pessoa</th></tr></thead>
+          <tbody>
+            <tr><td>Levantar informação</td><td>Entrevista, uma pergunta por vez</td><td>Responde com fatos e números do negócio</td></tr>
+            <tr><td>Registrar</td><td>Redige documentos, diagramas e artefatos</td><td>Lê e corrige o que foi entendido errado</td></tr>
+            <tr><td>Verificar</td><td>Roda o gate e corrige os bloqueios</td><td>Confere se o conteúdo corresponde à empresa</td></tr>
+            <tr><td>Decidir</td><td>Apresenta alternativas</td><td>Escolhe e assina a linha de base</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Onde a pessoa não tem o dado, o artefato registra "a medir". A IA não preenche a lacuna com um número plausível.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; BABOK</span>
+          <h2 class="deck-title">O que é o BABOK</h2>
+          <p class="deck-summary">O BABOK é o guia do corpo de conhecimento de análise de negócios, publicado pelo IIBA. A versão 3 é de 2015.</p>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>O que o guia contém</strong>
+            <ul>
+              <li>6 conceitos centrais (BACCM)</li>
+              <li>6 áreas de conhecimento, com 30 tarefas</li>
+              <li>50 técnicas</li>
+              <li>4 classes de requisito</li>
+            </ul>
+          </div>
+          <div class="deck-callout">
+            <strong>Análise de negócios</strong>
+            <p style="margin:8px 0 0;">O guia define a análise de negócios como a prática de viabilizar mudança numa organização, pela definição das necessidades e pela recomendação de soluções que entregam valor às partes interessadas.</p>
+          </div>
+        </div>
+        <p class="deck-note">Na disciplina, o BABOK sustenta a SP1: fornece as perguntas e as técnicas usadas antes de qualquer decisão sobre o sistema.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; BABOK</span>
+          <h2 class="deck-title">Os seis conceitos centrais (BACCM)</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Conceito</th><th>Pergunta</th><th>Na Casa Lume</th></tr></thead>
+          <tbody>
+            <tr><td>Mudança</td><td>O que vai ser transformado?</td><td>Registrar cada pedido e lembrar o retorno</td></tr>
+            <tr><td>Necessidade</td><td>Qual problema ou oportunidade?</td><td>Nenhum pedido sem retorno no prazo</td></tr>
+            <tr><td>Solução</td><td>Como a necessidade é atendida?</td><td>CRM local, com leitura do e-mail e agenda de retornos</td></tr>
+            <tr><td>Parte interessada</td><td>Quem tem relação com a mudança?</td><td>Vendedora, gerente, diretoria, cliente</td></tr>
+            <tr><td>Valor</td><td>O que se ganha, e quem ganha?</td><td>Sem retorno abaixo de 10%; 3 horas semanais da gerente</td></tr>
+            <tr><td>Contexto</td><td>Em que circunstâncias?</td><td>Duas vendedoras, e-mail compartilhado, LGPD</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Os seis conceitos se definem uns pelos outros. Uma descrição de problema que deixa um deles em branco está incompleta.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; BABOK</span>
+          <h2 class="deck-title">As seis áreas de conhecimento</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Área de conhecimento</th><th>O que responde</th><th>Na disciplina</th></tr></thead>
+          <tbody>
+            <tr><td>Planejamento e monitoramento</td><td>Como o trabalho de análise será conduzido?</td><td>Roteiro das sprints</td></tr>
+            <tr><td>Elicitação e colaboração</td><td>Como obter a informação das pessoas?</td><td>Aulas 01 e 02</td></tr>
+            <tr><td>Ciclo de vida de requisitos</td><td>Como rastrear, priorizar e aprovar?</td><td>Aulas 02 a 05</td></tr>
+            <tr><td>Análise da estratégia</td><td>Qual é a necessidade e qual mudança a atende?</td><td>Aula 01</td></tr>
+            <tr><td>Análise de requisitos e design</td><td>Como especificar e modelar a solução?</td><td>Aulas 02 e 03</td></tr>
+            <tr><td>Avaliação da solução</td><td>A solução entregou o valor esperado?</td><td>Aula 05</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">As áreas não formam uma sequência. O guia as trata como conjuntos de tarefas executadas quando a situação pede.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; BABOK</span>
+          <h2 class="deck-title">As quatro classes de requisito</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Classe</th><th>O que declara</th><th>Na Casa Lume</th><th>Sprint</th></tr></thead>
+          <tbody>
+            <tr><td>Negócio</td><td>Objetivo da organização</td><td>Reduzir os pedidos sem retorno de 35% para menos de 10%</td><td>SP1</td></tr>
+            <tr><td>Parte interessada</td><td>Necessidade de uma pessoa ou grupo</td><td>A vendedora quer saber, ao abrir o dia, quem espera retorno</td><td>SP1 e SP2</td></tr>
+            <tr><td>Solução, funcional</td><td>O que o sistema faz</td><td>Listar os retornos vencidos e os do dia</td><td>SP2</td></tr>
+            <tr><td>Solução, não funcional</td><td>Com que qualidade faz</td><td>Nenhuma mensagem enviada sem revisão</td><td>SP2</td></tr>
+            <tr><td>Transição</td><td>O que é preciso para sair do estado atual</td><td>Importar os pedidos abertos da planilha</td><td>SP5</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A classificação mostra a ordem do raciocínio: o requisito de solução só se justifica quando remete a um requisito de negócio.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; BABOK</span>
+          <h2 class="deck-title">Técnicas do BABOK usadas hoje</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Técnica</th><th>Seção</th><th>Pergunta que responde</th><th>Arquivo gerado</th></tr></thead>
+          <tbody>
+            <tr><td>Lista, mapa e personas</td><td>10.43</td><td>Quem participa e o que cada um quer?</td><td>STK, PER, contexto.md</td></tr>
+            <tr><td>Análise de causa raiz</td><td>10.40</td><td>Por que o problema acontece?</td><td>contexto.md</td></tr>
+            <tr><td>Modelagem de escopo</td><td>10.41</td><td>O que fica dentro e o que fica fora?</td><td>contexto.md</td></tr>
+            <tr><td>Análise de regras de negócio</td><td>10.9</td><td>Que regra o processo obedece?</td><td>contexto.md</td></tr>
+            <tr><td>Glossário</td><td>10.23</td><td>O que cada termo significa aqui?</td><td>contexto.md</td></tr>
+            <tr><td>Modelagem de processos</td><td>10.35</td><td>Como o trabalho acontece?</td><td>arquivos .bpmn</td></tr>
+            <tr><td>Decomposição funcional</td><td>10.22</td><td>Que funções compõem o processo?</td><td>IDF, idef0.md</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">As outras 43 técnicas do guia, como entrevista, observação e prototipagem, aparecem nas próximas aulas ou ficam como consulta.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Contexto do negócio</span>
+          <h2 class="deck-title">Partes interessadas e personas</h2>
+          <p class="deck-summary">A parte interessada é um papel com interesse na mudança. A persona descreve quem executa o processo, com objetivos, dificuldades e a evidência de onde a descrição veio.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Parte interessada</th><th>Influência</th><th>Interesse</th><th>Como envolver</th></tr></thead>
+          <tbody>
+            <tr><td>Vendedora consultiva</td><td>Média</td><td>Alto</td><td>Participa da modelagem e valida cada tela</td></tr>
+            <tr><td>Gerente comercial</td><td>Alta</td><td>Alto</td><td>Aprova o processo e as alçadas</td></tr>
+            <tr><td>Diretoria</td><td>Alta</td><td>Médio</td><td>Aprova a linha de base e a política de dados</td></tr>
+            <tr><td>Cliente corporativo</td><td>Baixa</td><td>Alto</td><td>Representado pelas conversas de e-mail lidas</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Personas do caso: Vendedora e Gerente comercial. No DAIA-E, o nome da persona é o nome da raia no diagrama de processo.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Contexto do negócio</span>
+          <h2 class="deck-title">Direcionador e hipótese</h2>
+          <p class="deck-summary">O direcionador declara o que o negócio quer mudar. A hipótese declara o efeito esperado, com número, prazo e forma de medir, e é conferida na Aula 05.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Campo</th><th>Direcionador BD-retorno</th></tr></thead>
+          <tbody>
+            <tr><td>Declaração</td><td>Reduzir os pedidos de orçamento corporativo que ficam sem retorno</td></tr>
+            <tr><td>Justificativa</td><td>63 dos 180 pedidos de novembro (35%) sem segunda mensagem em dez dias úteis</td></tr>
+            <tr><td>Hipótese</td><td>Registrar cada pedido no dia em que chega e lembrar o retorno em até dois dias úteis reduz os pedidos sem retorno de 35% para menos de 10% em um mês de uso</td></tr>
+            <tr><td>Medida</td><td>Percentual de pedidos do mês sem segunda mensagem em dez dias úteis</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Hipótese sem número não pode ser refutada. "Melhorar o atendimento" não serve de critério na validação.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Contexto do negócio</span>
+          <h2 class="deck-title">Causa raiz pelos cinco porquês</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>Por que 35% dos pedidos ficam sem retorno? Porque a vendedora não lembra de retomar a conversa.</li>
+          <li>Por que não lembra? Porque a data de retorno não está registrada em lugar nenhum.</li>
+          <li>Por que não está registrada? Porque o pedido vive só no e-mail e na planilha pessoal.</li>
+          <li>Por que só ali? Porque não há um registro único do pedido, com etapa e próxima ação.</li>
+          <li>Por que não há? Porque a frente corporativa começou sem processo definido.</li>
+        </ol>
+        <p class="deck-note">A cadeia aponta o que o sistema precisa guardar: um registro único por pedido, com etapa e data do próximo retorno.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Contexto do negócio</span>
+          <h2 class="deck-title">Escopo e regras de negócio</h2>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>Dentro do escopo</strong>
+            <ul>
+              <li>Registrar contato e pedido a partir do e-mail</li>
+              <li>Qualificar o pedido e controlar a etapa</li>
+              <li>Agendar e lembrar o retorno</li>
+              <li>Mostrar a carteira por etapa</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>Fora do escopo</strong>
+            <ul>
+              <li>Elaborar a proposta, que segue no modelo do Google Drive</li>
+              <li>Emitir nota fiscal, que é do sistema de gestão da loja</li>
+              <li>Atendimento pós-venda do varejo</li>
+              <li>Envio de mensagem sem revisão da vendedora</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">Regras do caso: todo pedido tem responsável e data de próximo retorno; o primeiro retorno ocorre em até dois dias úteis; acima de R$ 50 mil, a gerente aprova; pedido perdido registra o motivo.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Processos</span>
+          <h2 class="deck-title">BPMN 2.0: os elementos mínimos</h2>
+          <p class="deck-summary">Notação de modelagem de processos mantida pela OMG e publicada como ISO/IEC 19510:2013. O diagrama mostra quem faz o quê e em que ordem, e o Claude o grava num arquivo <code>.bpmn</code>.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Elemento</th><th>Desenho</th><th>O que representa</th></tr></thead>
+          <tbody>
+            <tr><td>Evento de início</td><td>Círculo de linha fina</td><td>O que dispara o processo</td></tr>
+            <tr><td>Tarefa</td><td>Retângulo</td><td>Um trabalho executado por alguém</td></tr>
+            <tr><td>Gateway exclusivo</td><td>Losango com X</td><td>Uma decisão com um só caminho seguido</td></tr>
+            <tr><td>Fluxo de sequência</td><td>Seta contínua</td><td>A ordem entre os elementos</td></tr>
+            <tr><td>Evento de fim</td><td>Círculo de linha grossa</td><td>O resultado que encerra o processo</td></tr>
+            <tr><td>Raia</td><td>Faixa horizontal</td><td>Quem executa as tarefas da faixa</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Processos</span>
+          <h2 class="deck-title">Processo proposto da Casa Lume</h2>
+        </div>
+        <svg viewBox="0 0 1000 250" role="img" aria-label="Processo proposto de atendimento do pedido de orçamento, com raias da vendedora e da gerente comercial" style="width:100%;max-height:38vh;font-family:Inter,Arial,sans-serif;">
+          <defs><marker id="seta2" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#111"/></marker></defs>
+          <rect x="4" y="4" width="992" height="242" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <line x1="34" y1="4" x2="34" y2="246" stroke="#111" stroke-width="1.5"/>
+          <line x1="34" y1="140" x2="996" y2="140" stroke="#111" stroke-width="1.5"/>
+          <text transform="translate(24,72) rotate(-90)" text-anchor="middle" font-size="12" font-weight="600" fill="#111">Vendedora</text>
+          <text transform="translate(17,193) rotate(-90)" text-anchor="middle" font-size="12" font-weight="600" fill="#111">Gerente</text>
+          <text transform="translate(30,193) rotate(-90)" text-anchor="middle" font-size="12" font-weight="600" fill="#111">comercial</text>
+          <circle cx="78" cy="62" r="14" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <text x="78" y="98" text-anchor="middle" font-size="11" fill="#111">Pedido chega</text>
+          <text x="78" y="112" text-anchor="middle" font-size="11" fill="#111">por e-mail</text>
+          <line x1="92" y1="62" x2="128" y2="62" stroke="#111" stroke-width="1.5" marker-end="url(#seta2)"/>
+          <rect x="130" y="34" width="130" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="195" y="58" text-anchor="middle" font-size="12" fill="#111">Conferir pedido</text>
+          <text x="195" y="74" text-anchor="middle" font-size="12" fill="#111">registrado no CRM</text>
+          <line x1="260" y1="62" x2="298" y2="62" stroke="#111" stroke-width="1.5" marker-end="url(#seta2)"/>
+          <rect x="300" y="34" width="120" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="360" y="66" text-anchor="middle" font-size="12" fill="#111">Qualificar pedido</text>
+          <line x1="420" y1="62" x2="458" y2="62" stroke="#111" stroke-width="1.5" marker-end="url(#seta2)"/>
+          <path d="M490,32 L520,62 L490,92 L460,62 z" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <text x="490" y="67" text-anchor="middle" font-size="15" font-weight="600" fill="#111">X</text>
+          <text x="490" y="20" text-anchor="middle" font-size="11" fill="#111">Valor acima de R$ 50 mil?</text>
+          <line x1="520" y1="62" x2="648" y2="62" stroke="#111" stroke-width="1.5" marker-end="url(#seta2)"/>
+          <text x="580" y="54" text-anchor="middle" font-size="11" fill="#111">Não</text>
+          <line x1="490" y1="92" x2="490" y2="192" stroke="#111" stroke-width="1.5"/>
+          <line x1="490" y1="192" x2="538" y2="192" stroke="#111" stroke-width="1.5" marker-end="url(#seta2)"/>
+          <text x="506" y="126" font-size="11" fill="#111">Sim</text>
+          <rect x="540" y="164" width="140" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="610" y="188" text-anchor="middle" font-size="12" fill="#111">Aprovar condição</text>
+          <text x="610" y="204" text-anchor="middle" font-size="12" fill="#111">comercial</text>
+          <line x1="610" y1="164" x2="610" y2="62" stroke="#111" stroke-width="1.5"/>
+          <rect x="650" y="34" width="130" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="715" y="66" text-anchor="middle" font-size="12" fill="#111">Elaborar proposta</text>
+          <line x1="780" y1="62" x2="808" y2="62" stroke="#111" stroke-width="1.5" marker-end="url(#seta2)"/>
+          <rect x="810" y="34" width="120" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="870" y="58" text-anchor="middle" font-size="12" fill="#111">Enviar proposta e</text>
+          <text x="870" y="74" text-anchor="middle" font-size="12" fill="#111">agendar retorno</text>
+          <line x1="930" y1="62" x2="952" y2="62" stroke="#111" stroke-width="1.5" marker-end="url(#seta2)"/>
+          <circle cx="968" cy="62" r="13" fill="#fff" stroke="#111" stroke-width="4"/>
+        </svg>
+        <p class="deck-note">O processo atual tem uma raia só, sem registro e sem data de retorno. No processo proposto, o pedido já chega registrado e a aprovação da gerente aparece como decisão.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Processos</span>
+          <h2 class="deck-title">IDEF0: a função e suas quatro setas</h2>
+          <p class="deck-summary">O IDEF0 descreve o que o processo faz, sem a ordem no tempo. Cada função é uma caixa com quatro tipos de seta (ICOM).</p>
+        </div>
+        <svg viewBox="0 0 900 290" role="img" aria-label="Caixa IDEF0 com entradas à esquerda, controles acima, saídas à direita e mecanismos abaixo" style="width:100%;max-height:33vh;font-family:Inter,Arial,sans-serif;">
+          <defs><marker id="seta1" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#111"/></marker></defs>
+          <rect x="320" y="95" width="260" height="100" fill="#f2f2ee" stroke="#111" stroke-width="2"/>
+          <text x="450" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#111">Gerir o relacionamento</text>
+          <text x="450" y="160" text-anchor="middle" font-size="17" font-weight="600" fill="#111">com clientes corporativos</text>
+          <text x="568" y="188" text-anchor="end" font-size="13" fill="#111">A0</text>
+          <line x1="160" y1="145" x2="318" y2="145" stroke="#111" stroke-width="2" marker-end="url(#seta1)"/>
+          <text x="20" y="128" font-size="14" font-weight="600" fill="#111">Entradas</text>
+          <text x="20" y="148" font-size="13" fill="#111">pedido por e-mail</text>
+          <text x="20" y="166" font-size="13" fill="#111">resposta do cliente</text>
+          <line x1="582" y1="145" x2="760" y2="145" stroke="#111" stroke-width="2" marker-end="url(#seta1)"/>
+          <text x="770" y="120" font-size="14" font-weight="600" fill="#111">Saídas</text>
+          <text x="770" y="140" font-size="13" fill="#111">proposta enviada</text>
+          <text x="770" y="158" font-size="13" fill="#111">retorno agendado</text>
+          <text x="770" y="176" font-size="13" fill="#111">carteira por etapa</text>
+          <line x1="450" y1="42" x2="450" y2="93" stroke="#111" stroke-width="2" marker-end="url(#seta1)"/>
+          <text x="450" y="16" text-anchor="middle" font-size="14" font-weight="600" fill="#111">Controles</text>
+          <text x="450" y="34" text-anchor="middle" font-size="13" fill="#111">tabela de preços, política de desconto e alçadas, LGPD</text>
+          <line x1="450" y1="248" x2="450" y2="197" stroke="#111" stroke-width="2" marker-end="url(#seta1)"/>
+          <text x="450" y="266" text-anchor="middle" font-size="14" font-weight="600" fill="#111">Mecanismos</text>
+          <text x="450" y="284" text-anchor="middle" font-size="13" fill="#111">Vendedora, Gerente comercial, CRM, Gmail, Google Agenda, Google Drive</text>
+        </svg>
+        <p class="deck-note">A notação foi publicada pelo NIST como FIPS 183, em 1993. O BABOK cita BPMN e IDEF entre as notações de modelagem de processos.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Processos</span>
+          <h2 class="deck-title">Decomposição e fronteira de automação</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Nó</th><th>Atividade</th><th>Saída</th><th>Fronteira</th></tr></thead>
+          <tbody>
+            <tr><td>A1</td><td>Registrar pedido de orçamento</td><td>Contato e pedido na etapa Novo</td><td>Sistema</td></tr>
+            <tr><td>A2</td><td>Qualificar pedido</td><td>Pedido com valor estimado e prazo</td><td>Sistema</td></tr>
+            <tr><td>A3</td><td>Elaborar proposta comercial</td><td>Proposta enviada</td><td>Manual</td></tr>
+            <tr><td>A4</td><td>Acompanhar retorno do cliente</td><td>Retorno agendado, carteira por etapa</td><td>Sistema</td></tr>
+            <tr><td>A5</td><td>Faturar pedido fechado</td><td>Nota fiscal emitida</td><td>Externa</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A fronteira decide o tamanho do sistema. Na Aula 02, cada atividade marcada como Sistema precisa de ao menos um requisito funcional. A norma pede de três a seis atividades por nível.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Processos</span>
+          <h2 class="deck-title">BPMN e IDEF0 no mesmo processo</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th></th><th>BPMN</th><th>IDEF0</th></tr></thead>
+          <tbody>
+            <tr><td>Pergunta</td><td>Quem faz o quê, e em que ordem?</td><td>Que funções existem, e o que cada uma transforma?</td></tr>
+            <tr><td>Mostra</td><td>Sequência, decisão e responsável</td><td>Entradas, controles, saídas e mecanismos</td></tr>
+            <tr><td>Não mostra</td><td>Regras e recursos de cada tarefa</td><td>Ordem no tempo e decisões</td></tr>
+            <tr><td>Serve para</td><td>Conferir o fluxo com quem executa</td><td>Definir a fronteira do sistema</td></tr>
+            <tr><td>No projeto</td><td>Arquivos <code>.bpmn</code> em docs/negocio/</td><td>Artefatos IDF e idef0.md</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O processo em BPMN aponta para a função IDEF0 que ele realiza. O gate confere essa ligação.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Processos</span>
+          <h2 class="deck-title">Onde a IA ajuda e onde erra</h2>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>O que a IA faz bem na modelagem</strong>
+            <ul>
+              <li>Conduz a entrevista sem pular perguntas</li>
+              <li>Organiza respostas soltas em tabela e diagrama</li>
+              <li>Escreve o XML do BPMN e os artefatos no formato exigido</li>
+              <li>Aponta lacuna: atividade sem saída, processo sem responsável</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>O que a pessoa confere</strong>
+            <ul>
+              <li>Etapa que a empresa não executa e que apareceu no diagrama</li>
+              <li>Número que ninguém informou</li>
+              <li>Papel descrito pelo cargo, quando quem executa é outro</li>
+              <li>Fronteira ampliada sem pedido: o sistema fazendo o que é decisão humana</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">A conferência é feita com quem executa o processo. O diagrama aprovado só por quem o desenhou tende a descrever o processo ideal.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Ambiente</span>
+          <h2 class="deck-title">Ambiente da disciplina</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Item</th><th>Para quê</th><th>Como conferir</th></tr></thead>
+          <tbody>
+            <tr><td>Claude Desktop, aba Code</td><td>Conversar com o Claude numa pasta do computador</td><td>Aba Code visível; exige plano pago do Claude</td></tr>
+            <tr><td>Node.js 18 ou superior</td><td>Rodar o <code>daia</code> e, na Aula 04, o CRM</td><td><code>node --version</code></td></tr>
+            <tr><td><code>daia</code></td><td>Criar o projeto, rodar o gate e assinar a linha de base</td><td><code>daia --version</code> responde 0.2.0</td></tr>
+            <tr><td>Navegador</td><td>Abrir os diagramas em demo.bpmn.io</td><td></td></tr>
+            <tr><td>Conta Google de teste</td><td>Ligar Gmail e Agenda, a partir da Aula 04</td><td>Opcional</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Instalação do <code>daia</code>: <code>npm install -g github:afonsolelis/daia-e-core</code>. Quem não tiver a aba Code acompanha pelo caminho alternativo da seção 7.4 do material.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Roteiro</span>
+          <h2 class="deck-title">Roteiro da prática guiada</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Horário</th><th>Etapa</th><th>O que fica na pasta do projeto</th></tr></thead>
+          <tbody>
+            <tr><td>10h20 &ndash; 10h35</td><td>0. Ambiente</td><td>Node.js e <code>daia</code> instalados</td></tr>
+            <tr><td>10h35 &ndash; 10h45</td><td>1. Projeto</td><td>Pasta criada, com <code>.daia/</code> e <code>.claude/skills/</code></td></tr>
+            <tr><td>10h45 &ndash; 11h10</td><td>2. Contexto do negócio</td><td><code>contexto.md</code>, partes interessadas, preocupações, direcionadores</td></tr>
+            <tr><td>11h10 &ndash; 11h35</td><td>3. Personas e processos</td><td>Personas, arquivos <code>.bpmn</code>, IDEF0</td></tr>
+            <tr><td>11h35 &ndash; 11h50</td><td>4. Gate</td><td><code>daia gate SP1</code> sem bloqueios</td></tr>
+            <tr><td>11h50 &ndash; 12h00</td><td>5. Linha de base 1</td><td>Assinatura registrada em <code>.daia/baselines/</code></td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O professor executa cada etapa com a Casa Lume na tela compartilhada, e cada aluno a repete no próprio projeto. Passo a passo na seção 8 do <a href="../material/material_aula_01_modelagem_do_negocio_com_babok_bpmn_e_idef0.html">material da aula</a>.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 1</span>
+          <h2 class="deck-title">Etapa 1: criar o projeto</h2>
+          <p class="deck-summary">O comando roda num terminal comum, na pasta em que o projeto vai ficar. Depois, a pasta criada é aberta na aba Code do Claude Desktop.</p>
+        </div>
+        <pre class="deck-prompt"><code>daia init crm-casa-lume --yes --mode new --runtime claude --name "CRM Casa Lume" --objective "Reduzir os pedidos de orçamento corporativo que ficam sem retorno"</code></pre>
+        <p class="deck-note">Na aba Code: ambiente Local, Abrir pasta, pasta do projeto. O primeiro pedido ao Claude é rodar <code>daia next</code> e explicar o que a SP1 exige.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 2</span>
+          <h2 class="deck-title">Etapa 2: contexto do negócio</h2>
+        </div>
+        <pre class="deck-prompt"><code>/model-business-context
+
+Conduza a SP1 do DAIA-E neste projeto. Antes de gravar qualquer artefato, me entreviste, uma pergunta por vez, sobre: o problema, quem participa do processo, o que cada pessoa quer e o que teme, os números que eu tenho e o que fica fora do sistema.
+
+Regras:
+- use só o que eu responder; onde faltar um número, escreva "a medir";
+- não proponha tecnologia nem telas nesta sprint;
+- grave docs/negocio/contexto.md com problema, tabela BACCM, cinco porquês, mapa de partes interessadas, escopo, regras de negócio e glossário;
+- grave as partes interessadas (STK), as preocupações (CON) e os direcionadores (BD) em .daia/model/, conforme os schemas de .daia/schemas/;
+- cada direcionador traz uma hipótese com número, prazo e forma de medir.</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 3</span>
+          <h2 class="deck-title">Etapa 3: personas e processos</h2>
+        </div>
+        <pre class="deck-prompt"><code>/model-business-processes
+
+Com base em docs/negocio/contexto.md, modele os processos da SP1:
+1. as personas, cada uma com a evidência de onde veio;
+2. o processo atual (as-is) e o processo proposto (to-be) em BPMN 2.0, um arquivo .bpmn por processo em docs/negocio/, com uma raia por persona e com o diagrama (BPMNDI) para abrir no bpmn.io;
+3. a decomposição IDEF0: o nó A0 com entradas, controles, saídas e mecanismos, e de três a seis atividades filhas, cada uma marcada como system, manual ou external;
+4. docs/negocio/idef0.md com as tabelas da decomposição.
+
+Antes de gravar, mostre a lista de atividades com a fronteira de automação e espere a minha confirmação.</code></pre>
+        <p class="deck-note">Conferência: abrir cada <code>.bpmn</code> em demo.bpmn.io e ler o fluxo em voz alta, do evento de início ao evento de fim.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 4</span>
+          <h2 class="deck-title">Etapa 4: gate da SP1</h2>
+          <p class="deck-summary">O Claude roda o gate e corrige os bloqueios. Quando todas as regras passam, a saída é esta.</p>
+        </div>
+        <pre class="deck-prompt"><code>Gate SP1 — Modelagem de Negocio
+-------------------------------
+Por que o sistema deve existir e para quem?
+11 regras | 21 artefatos | 0 bloqueio(s) | 0 alerta(s) | 0 informativo(s)
+
+PASSOU — o gate nao encerra a baseline. Art. II exige assinatura humana:
+  daia baseline sign SP1 --by "&lt;nome&gt;" --rationale "&lt;razao&gt;"</code></pre>
+        <p class="deck-note">Bloqueios comuns: raia do BPMN com nome diferente da persona, direcionador sem processo que o sustente e IDEF0 com menos de três atividades.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 5</span>
+          <h2 class="deck-title">Etapa 5: assinatura da linha de base 1</h2>
+          <p class="deck-summary">O aluno relê o contexto, os diagramas e a fronteira de automação. Se o modelo descreve o negócio, a assinatura é digitada pelo próprio aluno no terminal.</p>
+        </div>
+        <pre class="deck-prompt"><code>daia baseline sign SP1 --by "Seu Nome" --rationale "Modelo de negócio revisado: personas, processos e fronteira conferidos"</code></pre>
+        <p class="deck-note">O comando <code>daia status</code> passa a mostrar a SP1 como assinada, e <code>daia next</code> apresenta as exigências da SP2.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada</span>
+          <h2 class="deck-title">A pasta do projeto ao final da aula</h2>
+        </div>
+        <pre class="deck-prompt"><code>crm-casa-lume/
+  .claude/skills/        21 skills do método
+  .daia/
+    guide.md             guia das cinco sprints
+    schemas/             formato de cada artefato
+    model/               stakeholders, concerns, drivers, personas,
+                         processes, idef0, views
+    baselines/sp1.json   assinatura da linha de base 1
+  docs/negocio/
+    contexto.md          problema, BACCM, causa raiz, escopo, regras
+    idef0.md             decomposição funcional
+    *.bpmn               processo atual e processos propostos</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada</span>
+          <h2 class="deck-title">Cuidados com dados e permissões</h2>
+        </div>
+        <div class="quality-gates">
+          <div class="quality-gate"><strong>Dado de cliente</strong><span>Nome, e-mail, telefone e valor negociado de cliente real ficam fora do projeto.</span></div>
+          <div class="quality-gate"><strong>Caso fictício</strong><span>O processo pode ser real; os nomes e os números são inventados.</span></div>
+          <div class="quality-gate"><strong>Política da empresa</strong><span>Vale conferir se o empregador autoriza descrever o processo numa ferramenta de IA.</span></div>
+          <div class="quality-gate"><strong>Permissões</strong><span>O modo Manual pede confirmação a cada edição e comando, e é o indicado na primeira aula.</span></div>
+          <div class="quality-gate"><strong>Sem atalho</strong><span>O modo que dispensa todas as permissões fica desligado.</span></div>
+          <div class="quality-gate"><strong>Leitura</strong><span>Todo arquivo gerado é aberto e lido antes da assinatura.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Fechamento</span>
+          <h2 class="deck-title">Síntese da aula</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>O DAIA-E divide a construção do sistema em cinco sprints, cada uma encerrada por uma linha de base assinada por uma pessoa.</li>
+          <li>O BABOK fornece as perguntas da SP1: mudança, necessidade, solução, parte interessada, valor e contexto.</li>
+          <li>O BPMN mostra a sequência do trabalho e quem o executa; o IDEF0 mostra as funções e a fronteira de automação.</li>
+          <li>A hipótese com número e prazo, registrada hoje, é o critério da validação na Aula 05.</li>
+          <li>A IA redige e o gate confere a completude. A correção do conteúdo é responsabilidade de quem conhece o negócio.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Fechamento</span>
+          <h2 class="deck-title">Preparação para a Aula 02</h2>
+          <p class="deck-summary">A Aula 02, em 27/02, parte da linha de base 1 para levantar os requisitos e os cenários de qualidade do CRM.</p>
+        </div>
+        <ol class="deck-steps">
+          <li>Terminar a SP1 do próprio projeto, com o gate sem bloqueios e a linha de base assinada.</li>
+          <li>Mostrar os diagramas a uma pessoa que executa o processo e anotar o que ela corrigir.</li>
+          <li>Listar três situações em que o sistema não pode falhar, como perder um pedido ou enviar mensagem sem revisão.</li>
+          <li>Manter a pasta do projeto no computador que será usado nas próximas aulas.</li>
+        </ol>
+        <p class="deck-note">Material de apoio: <a href="../material/material_aula_01_modelagem_do_negocio_com_babok_bpmn_e_idef0.html">material da Aula 01</a>.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <img class="slide-logo-mini" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png" alt="Mackenzie">
+
+  <div class="slide-footer">
+    <div class="footer-links">
+      <a href="../../../../index.html" class="back-home">Hub</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html" class="back-home">IA nos Negócios</a>
+      <a href="../material/material_aula_01_modelagem_do_negocio_com_babok_bpmn_e_idef0.html" class="material-link">Material</a>
+    </div>
+    <div class="nav-wrapper">
+      <div class="nav-buttons"><button id="prev-btn" onclick="previousSlide()">&#8592; Anterior</button></div>
+      <div class="slide-counter"><span id="current-slide">1</span> / <span id="total-slides">1</span></div>
+      <div class="nav-buttons"><button id="next-btn" onclick="nextSlide()">Próximo &#8594;</button></div>
+    </div>
+    <button class="fullscreen-btn" onclick="toggleFullScreen()" title="Tela cheia">&#9974;</button>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll(".slide");
+    const totalSlides = slides.length;
+    document.getElementById("total-slides").textContent = totalSlides;
+    function showSlide(i) {
+      slides.forEach(slide => slide.classList.remove("active"));
+      slides[i].classList.add("active");
+      currentSlide = i;
+      document.getElementById("current-slide").textContent = i + 1;
+      document.getElementById("prev-btn").disabled = i === 0;
+      document.getElementById("next-btn").disabled = i === totalSlides - 1;
+    }
+    function nextSlide() { if (currentSlide < totalSlides - 1) showSlide(currentSlide + 1); }
+    function previousSlide() { if (currentSlide > 0) showSlide(currentSlide - 1); }
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    document.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight" || event.key === " ") {
+        event.preventDefault();
+        nextSlide();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        previousSlide();
+      } else if (event.key.toLowerCase() === "f") {
+        toggleFullScreen();
+      }
+    });
+    showSlide(0);
+  </script>
+</body>
+</html>

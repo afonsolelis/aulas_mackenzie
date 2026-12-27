@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png">
+  <title>Material Aula 01 — Modelagem do Negócio com BABOK, BPMN e IDEF0</title>
+  <link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="material-nav">
+      <a href="../../../../index.html">&larr; Hub de Disciplinas</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html">&larr; IA nos Negócios</a>
+      <a href="../slides/slide_aula_01_modelagem_do_negocio_com_babok_bpmn_e_idef0.html">Ver Slide &rarr;</a>
+    </div>
+
+    <header class="hero">
+      <img class="logo-full" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_e4vyyw.png" alt="Universidade Presbiteriana Mackenzie">
+      <span class="kicker">Hands-on na Aplicação de IA nos Negócios &middot; Inteligência Artificial para Negócios Digitais</span>
+      <h1>Aula 01 — Modelagem do Negócio com BABOK, BPMN e IDEF0</h1>
+      <p class="meta">Aula 01 &middot; 20/02/2027 &middot; Sábado &middot; 8h30 &ndash; 12h10 &middot; online ao vivo</p>
+      <p>Apresentação do método DAIA-E e do roteiro de construção de um CRM com o Claude. A aula percorre a primeira sprint: contexto do negócio pelo BABOK, processos em BPMN, decomposição funcional em IDEF0 e a linha de base assinada pelo aluno.</p>
+    </header>
+
+    <article class="material">
+
+      <section class="content-block" id="sumario">
+        <h2>Sumário</h2>
+        <ol>
+          <li><a href="#s1">Como a disciplina funciona</a></li>
+          <li><a href="#s2">O método DAIA-E</a></li>
+          <li><a href="#s3">BABOK: a análise de negócios como referência</a></li>
+          <li><a href="#s4">Contexto do negócio</a></li>
+          <li><a href="#s5">Modelagem de processos com BPMN</a></li>
+          <li><a href="#s6">Decomposição funcional com IDEF0</a></li>
+          <li><a href="#s7">Ambiente: Claude Desktop, Node.js e daia</a></li>
+          <li><a href="#s8">Orientação para a atividade prática em sala</a></li>
+          <li><a href="#s9">Referências</a></li>
+        </ol>
+      </section>
+
+      <section class="content-block" id="s1">
+        <h2>1. Como a disciplina funciona</h2>
+        <p>A disciplina tem seis aulas online ao vivo, aos sábados, das 8h30 às 12h10. Em cada aula, um bloco de teoria de oitenta minutos antecede um bloco de prática guiada de cem minutos, feito no computador de cada aluno enquanto o professor executa as mesmas etapas na tela compartilhada. O slide projeta o roteiro da aula; este material aprofunda cada tópico e traz o passo a passo da prática, para ser consultado durante a aula e relido depois.</p>
+        <p>O produto da disciplina é um CRM construído com o Claude. CRM é a sigla em inglês de gestão do relacionamento com o cliente, e o sistema da disciplina cuida de uma parte delimitada desse relacionamento: registra os pedidos que chegam por e-mail, controla a etapa de cada pedido, lembra a data do próximo retorno e mostra a carteira de pedidos. O sistema roda no computador do aluno, tem interface completa e se liga ao Gmail, ao Google Agenda e ao Google Drive pelos conectores do Claude.</p>
+        <p>A construção segue o método DAIA-E, uma sprint por aula. A consequência prática é que o sistema só começa a ser programado na Aula 04. As três primeiras aulas produzem a documentação que orienta a geração do código: o modelo do negócio, os requisitos e a especificação técnica. Os arquivos dessa documentação são gerados na pasta do projeto, e o aluno os vê aparecer e os lê a cada etapa.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Aula</th><th>Data</th><th>Sprint</th><th>Pergunta</th><th>Linha de base</th></tr></thead>
+            <tbody>
+              <tr><td>01</td><td>20/02/2027</td><td>SP1 Negócio</td><td>Por que o sistema deve existir e para quem?</td><td>Negócio aprovado</td></tr>
+              <tr><td>02</td><td>27/02/2027</td><td>SP2 Requisitos</td><td>O que o sistema precisa fazer e com que qualidade?</td><td>Requisitos aprovados</td></tr>
+              <tr><td>03</td><td>06/03/2027</td><td>SP3 Especificação técnica</td><td>Como o sistema será estruturado e por quê?</td><td>Especificação aprovada</td></tr>
+              <tr><td>04</td><td>13/03/2027</td><td>SP4 Implementação</td><td>A estrutura decidida se sustenta na prática?</td><td>Produto verificado</td></tr>
+              <tr><td>05</td><td>20/03/2027</td><td>SP5 Validação</td><td>A hipótese inicial se confirma?</td><td>Resultado validado</td></tr>
+              <tr><td>06</td><td>03/04/2027</td><td>Acompanhamento</td><td>Acompanhamento e entrega do projeto</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Não há aula em 27/03/2027.</p>
+        <h3>1.1 Caso de referência</h3>
+        <p>O caso de demonstração é a Casa Lume, loja virtual fictícia de móveis e decoração que abriu uma frente de vendas corporativas para escritórios, hotéis e escritórios de arquitetura. Os pedidos de orçamento chegam numa caixa de e-mail compartilhada por duas vendedoras. Em novembro chegaram 180 pedidos, e 63 deles (35%) não tiveram segunda mensagem da Casa Lume em dez dias úteis. A gerente comercial gasta três horas por semana para montar, à mão, a planilha de carteira que leva à reunião de segunda-feira.</p>
+        <p>Cada aluno pode acompanhar a prática com a Casa Lume ou modelar um processo do próprio trabalho, desde que o processo tenha pedidos que chegam por mensagem, etapas e retornos. Nos dois caminhos, os nomes e os números são inventados.</p>
+        <div class="note">
+          <strong>Resultado esperado ao fim da aula</strong>
+          <p>Uma pasta de projeto com o contexto do negócio documentado, as personas, os processos em BPMN, a decomposição IDEF0 com a fronteira de automação, o gate da SP1 sem bloqueios e a linha de base 1 assinada pelo aluno.</p>
+        </div>
+      </section>
+
+      <section class="content-block" id="s2">
+        <h2>2. O método DAIA-E</h2>
+        <p>O pedido "faça um CRM", enviado a um assistente de código, devolve em poucos minutos um sistema que funciona. O sistema tem cadastro de clientes, funil de vendas e relatório, porque esses são os elementos mais frequentes nos CRMs que o modelo viu. Ele não sabe que na Casa Lume a proposta é elaborada fora do sistema, que a gerente aprova as condições acima de R$ 50 mil ou que o problema a resolver é o retorno esquecido. O resultado atende a um negócio médio, suposto pelo modelo, e a diferença para o negócio real só aparece quando alguém tenta usar o sistema.</p>
+        <p>O DAIA-E, sigla de Desenvolvimento Assistido por Inteligência Artificial Orientado por Especificação, trata esse problema pela ordem do trabalho. O método organiza a construção em cinco sprints. Cada sprint é delimitada por uma pergunta, apoia-se num corpo de conhecimento reconhecido e termina numa linha de base assinada por uma pessoa. A IA participa de todas as sprints como redatora dos artefatos, e a geração de código só começa na quarta, depois de a especificação estar assinada.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Sprint</th><th>Pergunta</th><th>Corpo de conhecimento</th><th>O que entrega</th></tr></thead>
+            <tbody>
+              <tr><td>SP1 Negócio</td><td>Por que o sistema deve existir e para quem?</td><td>BABOK v3</td><td>Partes interessadas, preocupações, direcionadores com hipótese, personas, processos em BPMN, decomposição IDEF0</td></tr>
+              <tr><td>SP2 Requisitos</td><td>O que o sistema precisa fazer e com que qualidade?</td><td>SWEBOK, SEBoK, ISO/IEC 25010:2023</td><td>Requisitos funcionais e não funcionais, cenários de qualidade mensuráveis, modelo de dados</td></tr>
+              <tr><td>SP3 Especificação técnica</td><td>Como o sistema será estruturado e por quê?</td><td>ISO/IEC/IEEE 42010:2022, SEBoK, SWEBOK</td><td>Visões de arquitetura, decisões com alternativas rejeitadas, contratos de teste</td></tr>
+              <tr><td>SP4 Implementação</td><td>A estrutura decidida se sustenta na prática?</td><td>SWEBOK</td><td>Código, testes aprovados, relatório de qualidade</td></tr>
+              <tr><td>SP5 Validação</td><td>A hipótese inicial se confirma?</td><td>SEBoK</td><td>Demonstração, confronto com a hipótese, limitações</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>2.1 Artefato, gate e linha de base</h3>
+        <p>Um artefato é um arquivo pequeno, em formato JSON, que registra um elemento do modelo: uma parte interessada, uma persona, um processo, um requisito. Cada artefato tem um identificador com prefixo, como <code>PER-vendedora</code> ou <code>BD-retorno</code>, e aponta para os artefatos de que depende. Os artefatos ficam na pasta <code>.daia/model/</code>, e os documentos legíveis, como o contexto do negócio e os diagramas, ficam na pasta <code>docs/</code>.</p>
+        <p>O gate é uma verificação automática executada pelo comando <code>daia gate</code>. Ele confere se os artefatos exigidos pela sprint existem, se seguem o formato e se as ligações estão completas. Na SP1, por exemplo, o gate bloqueia um processo cuja raia não corresponde a nenhuma persona e um direcionador que nenhum processo sustenta. O gate não avalia se o conteúdo está certo para a empresa: um processo inventado, mas bem formado, passa.</p>
+        <p>A linha de base é a decisão de uma pessoa. Depois de o gate passar, alguém lê os artefatos e assina, com nome e justificativa, pelo comando <code>daia baseline sign</code>. A assinatura registra o estado do modelo naquele momento. Quando um artefato assinado muda, a assinatura deixa de valer e a sprint precisa ser assinada de novo. A ferramenta <code>daia</code> não chama nenhum modelo de IA, e nenhuma skill do método assina em nome do usuário.</p>
+        <h3>2.2 Papel da IA e papel da pessoa</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Atividade</th><th>IA</th><th>Pessoa</th></tr></thead>
+            <tbody>
+              <tr><td>Levantar informação</td><td>Entrevista, uma pergunta por vez, e aponta lacunas</td><td>Responde com fatos e números do negócio</td></tr>
+              <tr><td>Registrar</td><td>Redige documentos, diagramas e artefatos no formato exigido</td><td>Lê e corrige o que foi entendido errado</td></tr>
+              <tr><td>Verificar</td><td>Roda o gate e corrige os bloqueios de formato e ligação</td><td>Confere se o conteúdo corresponde à empresa</td></tr>
+              <tr><td>Decidir</td><td>Apresenta alternativas e consequências</td><td>Escolhe e assina a linha de base</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A divisão tem uma regra de preenchimento: onde a pessoa não tem o dado, o artefato registra "a medir". Um número plausível escrito pela IA no lugar da lacuna passa pelo gate e contamina as sprints seguintes, já que os requisitos e os testes são derivados dele.</p>
+      </section>
+
+      <section class="content-block" id="s3">
+        <h2>3. BABOK: a análise de negócios como referência</h2>
+        <p>O BABOK, sigla de <em>Business Analysis Body of Knowledge</em>, é o guia do corpo de conhecimento de análise de negócios publicado pelo IIBA (<em>International Institute of Business Analysis</em>). A versão 3, de 2015, é a referência usada na disciplina. O guia define a análise de negócios como a prática de viabilizar mudança numa organização, pela definição das necessidades e pela recomendação de soluções que entregam valor às partes interessadas.</p>
+        <p>A definição não menciona software. O analista de negócios do BABOK pode concluir que a necessidade se resolve com uma mudança de processo, sem sistema nenhum. Essa abertura é o motivo de o DAIA-E apoiar a primeira sprint no guia: antes de decidir o que o sistema faz, verifica-se qual é a necessidade e se um sistema é a resposta para ela.</p>
+        <p>O guia se organiza em seis conceitos centrais, seis áreas de conhecimento, trinta tarefas e cinquenta técnicas.</p>
+        <h3>3.1 Os seis conceitos centrais</h3>
+        <p>O BACCM (<em>Business Analysis Core Concept Model</em>) reúne seis conceitos que se definem uns pelos outros. O guia propõe usá-los como lista de conferência: uma descrição de problema que deixa um dos seis em branco está incompleta.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Conceito</th><th>Pergunta</th><th>Na Casa Lume</th></tr></thead>
+            <tbody>
+              <tr><td>Mudança</td><td>O que vai ser transformado?</td><td>Registrar cada pedido num CRM e lembrar o retorno</td></tr>
+              <tr><td>Necessidade</td><td>Qual problema ou oportunidade motiva a mudança?</td><td>Nenhum pedido de orçamento sem retorno no prazo</td></tr>
+              <tr><td>Solução</td><td>Como a necessidade é atendida?</td><td>CRM local, com leitura do e-mail e agenda de retornos</td></tr>
+              <tr><td>Parte interessada</td><td>Quem tem relação com a mudança, a necessidade ou a solução?</td><td>Vendedora, gerente comercial, diretoria, cliente corporativo</td></tr>
+              <tr><td>Valor</td><td>O que se ganha, e quem ganha?</td><td>Pedidos sem retorno abaixo de 10%; três horas semanais da gerente liberadas</td></tr>
+              <tr><td>Contexto</td><td>Em que circunstâncias a mudança acontece?</td><td>Duas vendedoras, caixa de e-mail compartilhada, nenhum sistema de vendas corporativas, LGPD</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A linha da solução é preenchida por último. Quando ela é a primeira a ser escrita, as outras cinco tendem a ser redigidas para justificá-la.</p>
+        <h3>3.2 As seis áreas de conhecimento</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Área de conhecimento</th><th>O que responde</th><th>Onde aparece na disciplina</th></tr></thead>
+            <tbody>
+              <tr><td>Planejamento e monitoramento da análise de negócios</td><td>Como o trabalho de análise será conduzido e acompanhado?</td><td>Roteiro das sprints e critérios de cada linha de base</td></tr>
+              <tr><td>Elicitação e colaboração</td><td>Como obter a informação das pessoas e confirmar o que foi entendido?</td><td>Entrevistas conduzidas pelo Claude nas Aulas 01 e 02</td></tr>
+              <tr><td>Gerenciamento do ciclo de vida de requisitos</td><td>Como rastrear, manter, priorizar e aprovar requisitos?</td><td>Rastreabilidade e linhas de base, das Aulas 02 a 05</td></tr>
+              <tr><td>Análise da estratégia</td><td>Qual é a necessidade, qual é o estado atual e qual é o estado desejado?</td><td>Aula 01: direcionadores, processo atual e processo proposto</td></tr>
+              <tr><td>Análise de requisitos e definição de design</td><td>Como especificar, modelar e verificar os requisitos e as opções de solução?</td><td>Aulas 02 e 03</td></tr>
+              <tr><td>Avaliação da solução</td><td>A solução entregou o valor esperado, e o que limita esse valor?</td><td>Aula 05</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>As áreas não formam uma sequência. O guia as trata como conjuntos de tarefas executadas na ordem que a situação pedir, e é o DAIA-E que impõe uma ordem ao distribuí-las em sprints.</p>
+        <h3>3.3 As quatro classes de requisito</h3>
+        <p>O BABOK classifica os requisitos em quatro classes, e a de solução se divide em funcional e não funcional. A classificação mostra a ordem do raciocínio: um requisito de solução só se justifica quando remete a um requisito de parte interessada, e este, a um requisito de negócio.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Classe</th><th>O que declara</th><th>Na Casa Lume</th><th>Sprint</th></tr></thead>
+            <tbody>
+              <tr><td>Requisito de negócio</td><td>Objetivo da organização</td><td>Reduzir os pedidos sem retorno de 35% para menos de 10%</td><td>SP1</td></tr>
+              <tr><td>Requisito de parte interessada</td><td>Necessidade de uma pessoa ou de um grupo</td><td>A vendedora quer saber, ao abrir o dia, quais clientes esperam retorno</td><td>SP1 e SP2</td></tr>
+              <tr><td>Requisito de solução, funcional</td><td>O que o sistema faz</td><td>Listar os retornos vencidos e os do dia</td><td>SP2</td></tr>
+              <tr><td>Requisito de solução, não funcional</td><td>Com que qualidade o sistema faz</td><td>Nenhuma mensagem é enviada ao cliente sem revisão da vendedora</td><td>SP2</td></tr>
+              <tr><td>Requisito de transição</td><td>O que é preciso para sair do estado atual</td><td>Importar para o CRM os pedidos abertos na planilha</td><td>SP5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>3.4 As técnicas usadas na SP1</h3>
+        <p>Das cinquenta técnicas do capítulo 10 do guia, sete são usadas nesta aula. Cada uma responde a uma pergunta e deixa um arquivo na pasta do projeto.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Técnica</th><th>Seção</th><th>Pergunta que responde</th><th>Arquivo gerado</th></tr></thead>
+            <tbody>
+              <tr><td>Lista, mapa de partes interessadas e personas</td><td>10.43</td><td>Quem participa e o que cada um quer?</td><td>Artefatos STK e PER; tabela em <code>contexto.md</code></td></tr>
+              <tr><td>Análise de causa raiz</td><td>10.40</td><td>Por que o problema acontece?</td><td>Cinco porquês em <code>contexto.md</code></td></tr>
+              <tr><td>Modelagem de escopo</td><td>10.41</td><td>O que fica dentro e o que fica fora?</td><td>Tabela de escopo em <code>contexto.md</code></td></tr>
+              <tr><td>Análise de regras de negócio</td><td>10.9</td><td>Que regra o processo obedece?</td><td>Regras RN1 a RN6 em <code>contexto.md</code></td></tr>
+              <tr><td>Glossário</td><td>10.23</td><td>O que cada termo significa nesta empresa?</td><td>Glossário em <code>contexto.md</code></td></tr>
+              <tr><td>Modelagem de processos</td><td>10.35</td><td>Como o trabalho acontece, e quem o executa?</td><td>Arquivos <code>.bpmn</code> e artefatos BP</td></tr>
+              <tr><td>Decomposição funcional</td><td>10.22</td><td>Que funções compõem o processo?</td><td>Artefatos IDF e <code>idef0.md</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Entrevista (10.25), observação (10.31), análise de documentos (10.18), análise de requisitos não funcionais (10.30), priorização (10.33) e prototipagem (10.36) entram nas próximas aulas.</p>
+      </section>
+
+      <section class="content-block" id="s4">
+        <h2>4. Contexto do negócio</h2>
+        <h3>4.1 Partes interessadas</h3>
+        <p>Parte interessada é um papel com interesse na mudança ou influência sobre ela. O levantamento começa pela lista e segue para o mapa, que cruza a influência de cada papel sobre a decisão com o interesse no resultado. O cruzamento orienta o envolvimento: quem tem influência alta e interesse alto participa das decisões; quem tem interesse alto e influência baixa precisa ser ouvido, porque é quem sente o efeito.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Parte interessada</th><th>Influência</th><th>Interesse</th><th>Como envolver</th></tr></thead>
+            <tbody>
+              <tr><td>Vendedora consultiva</td><td>Média</td><td>Alto</td><td>Participa da modelagem e valida cada tela</td></tr>
+              <tr><td>Gerente comercial</td><td>Alta</td><td>Alto</td><td>Aprova o processo e as alçadas</td></tr>
+              <tr><td>Diretoria</td><td>Alta</td><td>Médio</td><td>Aprova a linha de base e a política de dados</td></tr>
+              <tr><td>Cliente corporativo</td><td>Baixa</td><td>Alto</td><td>Representado pelas conversas de e-mail lidas</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Cada parte interessada tem preocupações, escritas como pergunta. No caso, três foram registradas: como garantir que todo pedido receba retorno no prazo combinado (preocupação de negócio), como a gerente enxerga a carteira sem montar planilha (operacional) e como os dados dos clientes são protegidos (regulatória, por causa da LGPD). No DAIA-E, cada preocupação é um artefato de prefixo CON, e as visões de arquitetura das próximas sprints declaram quais preocupações atendem.</p>
+        <h3>4.2 Personas</h3>
+        <p>A persona descreve quem executa o processo: o contexto de trabalho, os objetivos, as dificuldades e a evidência de onde a descrição veio. A evidência separa a persona levantada da persona imaginada. Na Casa Lume, a persona Vendedora foi escrita a partir da entrevista com as duas vendedoras e da leitura de quarenta conversas da caixa de e-mail de novembro.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Campo</th><th>Persona Vendedora</th></tr></thead>
+            <tbody>
+              <tr><td>Contexto</td><td>Duas vendedoras dividem cerca de 180 pedidos por mês, recebidos numa caixa de e-mail compartilhada. Cada uma controla os próprios retornos numa planilha pessoal</td></tr>
+              <tr><td>Objetivos</td><td>Saber, ao abrir o dia, quais clientes esperam retorno; registrar um pedido novo sem redigitar o que já está no e-mail</td></tr>
+              <tr><td>Dificuldades</td><td>Descobre o retorno esquecido quando o cliente reclama ou fecha com o concorrente; perde o histórico quando a conversa muda de assunto no e-mail</td></tr>
+              <tr><td>Evidência</td><td>Entrevista com as duas vendedoras e leitura de 40 conversas da caixa de e-mail de novembro</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>No DAIA-E, o nome da persona é usado como nome da raia no diagrama de processo. A exigência obriga a coerência entre os dois artefatos: uma tarefa só pode ser desenhada na raia de alguém que foi descrito.</p>
+        <h3>4.3 Direcionador e hipótese</h3>
+        <p>O direcionador de negócio declara o que a organização quer mudar e por quê. A hipótese declara o efeito que se espera do sistema, com número, prazo e forma de medir. Na SP5, a demonstração do sistema é confrontada com a hipótese, e o resultado pode ser que ela se sustenta, que não se sustenta ou que a evidência não permite concluir.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Campo</th><th>BD-retorno</th><th>BD-visibilidade</th></tr></thead>
+            <tbody>
+              <tr><td>Declaração</td><td>Reduzir os pedidos de orçamento corporativo que ficam sem retorno</td><td>Dar à gerência a visão da carteira de pedidos por etapa</td></tr>
+              <tr><td>Justificativa</td><td>63 dos 180 pedidos de novembro (35%) sem segunda mensagem em dez dias úteis</td><td>A gerente monta a planilha da carteira à mão toda segunda-feira, a partir da caixa de e-mail e das planilhas das vendedoras, e gasta 3 horas por semana nisso</td></tr>
+              <tr><td>Hipótese</td><td>Registrar cada pedido no dia em que chega e lembrar o retorno em até dois dias úteis reduz os pedidos sem retorno de 35% para menos de 10% em um mês de uso</td><td>Com a etapa de cada pedido atualizada no CRM, a reunião semanal de carteira dispensa a planilha montada à mão</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Uma hipótese como "melhorar o atendimento" não pode ser refutada, e por isso não serve de critério. A redação com número também expõe o que ainda não se sabe: se a empresa não mede os pedidos sem retorno, o primeiro trabalho é medir.</p>
+        <h3>4.4 Causa raiz</h3>
+        <p>A técnica dos cinco porquês parte do problema observado e pergunta a causa de cada resposta, até chegar a algo sobre o qual a organização pode agir.</p>
+        <ol class="steps">
+          <li>Por que 35% dos pedidos ficam sem retorno? Porque a vendedora não lembra de retomar a conversa.</li>
+          <li>Por que não lembra? Porque a data de retorno não está registrada em lugar nenhum.</li>
+          <li>Por que não está registrada? Porque o pedido vive só no e-mail e na planilha pessoal.</li>
+          <li>Por que só ali? Porque não há um registro único do pedido, com etapa e próxima ação.</li>
+          <li>Por que não há? Porque a frente corporativa começou sem processo definido.</li>
+        </ol>
+        <p>A cadeia indica o que o sistema precisa guardar: um registro único por pedido, com etapa e data do próximo retorno. Ela também mostra um limite. A quinta resposta é de processo, e um sistema implantado sem que a empresa defina o processo repete o problema em outro lugar. Os cinco porquês registram a explicação dada pelas pessoas entrevistadas; a confirmação depende de dado, que no caso é a contagem dos pedidos sem retorno.</p>
+        <h3>4.5 Escopo, regras de negócio e glossário</h3>
+        <p>A modelagem de escopo separa o que a solução cobre do que continua como está. A coluna "fora" tem o mesmo peso da coluna "dentro", porque impede o sistema de crescer sobre decisões que são de pessoas ou de outros sistemas.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Dentro</th><th>Fora</th></tr></thead>
+            <tbody>
+              <tr><td>Registrar contato e pedido a partir do e-mail</td><td>Elaborar a proposta, que segue no modelo do Google Drive</td></tr>
+              <tr><td>Qualificar o pedido e controlar a etapa</td><td>Emitir nota fiscal, que é do sistema de gestão da loja</td></tr>
+              <tr><td>Agendar e lembrar o retorno</td><td>Atendimento pós-venda do varejo</td></tr>
+              <tr><td>Mostrar a carteira por etapa</td><td>Envio de mensagem sem revisão da vendedora</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>As regras de negócio são restrições que valem com ou sem sistema. No caso, seis foram levantadas:</p>
+        <ul>
+          <li>RN1. Todo pedido tem uma vendedora responsável.</li>
+          <li>RN2. Todo pedido aberto tem uma data de próximo retorno.</li>
+          <li>RN3. O primeiro retorno acontece em até dois dias úteis depois do pedido.</li>
+          <li>RN4. Condição comercial de pedido acima de R$ 50 mil exige aprovação da gerente.</li>
+          <li>RN5. Nenhuma mensagem sai para o cliente sem revisão da vendedora.</li>
+          <li>RN6. Pedido perdido registra o motivo.</li>
+        </ul>
+        <p>O glossário fixa o sentido dos termos na empresa. Na Casa Lume, "retorno" é o contato da vendedora depois da proposta, para saber a decisão do cliente, e "etapa" é a situação do pedido no funil: Novo, Qualificado, Proposta enviada, Em negociação, Ganho ou Perdido. Termos sem definição acordada aparecem depois como requisitos ambíguos.</p>
+      </section>
+
+      <section class="content-block" id="s5">
+        <h2>5. Modelagem de processos com BPMN</h2>
+        <p>BPMN (<em>Business Process Model and Notation</em>) é a notação de modelagem de processos mantida pela OMG e publicada como norma ISO/IEC 19510:2013. O diagrama mostra a sequência do trabalho, as decisões e quem executa cada tarefa. A notação completa tem dezenas de elementos; para a SP1, seis são suficientes.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Elemento</th><th>Desenho</th><th>O que representa</th><th>Na Casa Lume</th></tr></thead>
+            <tbody>
+              <tr><td>Evento de início</td><td>Círculo de linha fina</td><td>O que dispara o processo</td><td>Pedido chega por e-mail</td></tr>
+              <tr><td>Tarefa</td><td>Retângulo de cantos arredondados</td><td>Um trabalho executado por alguém</td><td>Qualificar pedido</td></tr>
+              <tr><td>Gateway exclusivo</td><td>Losango com X</td><td>Uma decisão em que só um caminho é seguido</td><td>Valor acima de R$ 50 mil?</td></tr>
+              <tr><td>Fluxo de sequência</td><td>Seta contínua</td><td>A ordem entre os elementos</td><td></td></tr>
+              <tr><td>Evento de fim</td><td>Círculo de linha grossa</td><td>O resultado que encerra o processo</td><td>Proposta enviada com retorno agendado</td></tr>
+              <tr><td>Raia</td><td>Faixa horizontal</td><td>Quem executa as tarefas da faixa</td><td>Vendedora; Gerente comercial</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>5.1 Processo atual e processo proposto</h3>
+        <p>O processo atual (<em>as-is</em>) descreve o trabalho como ele acontece hoje, com os desvios. O processo proposto (<em>to-be</em>) descreve o trabalho depois da mudança. Modelar o atual antes do proposto tem uma função: a diferença entre os dois diagramas é a lista do que o sistema precisa mudar.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th></th><th>Processo atual</th><th>Processo proposto</th></tr></thead>
+            <tbody>
+              <tr><td>Raias</td><td>Vendedora</td><td>Vendedora e Gerente comercial</td></tr>
+              <tr><td>Registro do pedido</td><td>Fica no e-mail e na planilha pessoal</td><td>O pedido já chega registrado no CRM, e a vendedora confere</td></tr>
+              <tr><td>Aprovação acima de R$ 50 mil</td><td>Combinada por mensagem, sem registro</td><td>Decisão explícita, com tarefa da gerente</td></tr>
+              <tr><td>Fim do processo</td><td>Proposta enviada</td><td>Proposta enviada com retorno agendado</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>No caso, um terceiro processo foi modelado à parte: acompanhar o retorno do cliente, que começa com a data de retorno vencida e termina com o pedido ganho, perdido ou com novo retorno agendado.</p>
+        <h3>5.2 O arquivo .bpmn</h3>
+        <p>Um diagrama BPMN é gravado num arquivo XML de extensão <code>.bpmn</code>. O arquivo tem duas partes: a definição do processo, com os eventos, as tarefas, os fluxos e as raias, e a descrição gráfica (BPMNDI), com a posição de cada elemento. O Claude escreve as duas partes. A segunda é necessária para o diagrama abrir num visualizador como o <a href="https://demo.bpmn.io" target="_blank" rel="noopener noreferrer">demo.bpmn.io</a>, em que o arquivo é arrastado para a página.</p>
+        <p>O gate da SP1 lê o arquivo e exige evento de início, ao menos uma atividade, fluxo de sequência, evento de fim e uma raia com o nome exato de cada persona declarada no processo. A posição dos elementos não é conferida pelo gate; é conferida pelo aluno ao abrir o diagrama.</p>
+        <div class="note">
+          <strong>Como ler um diagrama gerado pela IA</strong>
+          <p>Ler o fluxo em voz alta, do evento de início ao evento de fim, passando por todos os caminhos de cada decisão. A leitura mostra a etapa que a empresa não executa, a decisão com um caminho só e a tarefa colocada na raia errada.</p>
+        </div>
+      </section>
+
+      <section class="content-block" id="s6">
+        <h2>6. Decomposição funcional com IDEF0</h2>
+        <p>O IDEF0 (<em>Integration Definition for Function Modeling</em>) descreve as funções de um processo e o que cada uma transforma, sem a ordem no tempo. A notação foi publicada pelo NIST como FIPS 183, em 1993; a norma foi retirada do catálogo federal americano em 2008, e a notação continuou em uso, com texto equivalente na IEEE 1320.1-1998. O BABOK cita BPMN e IDEF entre as notações de modelagem de processos (seção 10.35) e trata a decomposição funcional na seção 10.22.</p>
+        <h3>6.1 A caixa e as quatro setas</h3>
+        <p>Cada função é uma caixa, nomeada com um verbo. Quatro tipos de seta se ligam à caixa, cada um por um lado, e são conhecidos pela sigla ICOM.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Seta</th><th>Lado</th><th>O que é</th><th>Na função A0 da Casa Lume</th></tr></thead>
+            <tbody>
+              <tr><td>Entrada (<em>input</em>)</td><td>Esquerda</td><td>O que a função transforma</td><td>Pedido de orçamento por e-mail; resposta do cliente</td></tr>
+              <tr><td>Controle (<em>control</em>)</td><td>Acima</td><td>O que regula a função sem ser transformado</td><td>Tabela de preços corporativos; política de desconto e alçadas; LGPD</td></tr>
+              <tr><td>Saída (<em>output</em>)</td><td>Direita</td><td>O que a função produz</td><td>Proposta enviada; retorno agendado; carteira de pedidos por etapa</td></tr>
+              <tr><td>Mecanismo (<em>mechanism</em>)</td><td>Abaixo</td><td>Quem ou o que executa a função</td><td>Vendedora; Gerente comercial; CRM; Gmail; Google Agenda; Google Drive</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A distinção entre entrada e controle costuma gerar dúvida. O critério é o que acontece com o item: o pedido de orçamento entra e sai transformado em proposta, e por isso é entrada; a tabela de preços é consultada e continua igual, e por isso é controle.</p>
+        <h3>6.2 Decomposição</h3>
+        <p>O diagrama de contexto mostra uma função só, chamada A0, que resume o sistema de interesse. A função é decomposta em atividades filhas, numeradas A1, A2 e assim por diante. A norma pede de três a seis caixas por diagrama: menos de três indica decomposição desnecessária, e mais de seis, um nível que deveria ser dividido.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Nó</th><th>Atividade</th><th>Entradas</th><th>Controles</th><th>Saídas</th><th>Mecanismos</th><th>Fronteira</th></tr></thead>
+            <tbody>
+              <tr><td>A1</td><td>Registrar pedido de orçamento</td><td>Pedido por e-mail</td><td>LGPD</td><td>Contato e pedido na etapa Novo</td><td>Vendedora, CRM, Gmail</td><td>Sistema</td></tr>
+              <tr><td>A2</td><td>Qualificar pedido</td><td>Pedido na etapa Novo</td><td>Política de desconto e alçadas</td><td>Pedido qualificado, com valor estimado e prazo</td><td>Vendedora, CRM</td><td>Sistema</td></tr>
+              <tr><td>A3</td><td>Elaborar proposta comercial</td><td>Pedido qualificado</td><td>Tabela de preços, política de desconto</td><td>Proposta enviada</td><td>Vendedora, Gerente comercial, Google Drive</td><td>Manual</td></tr>
+              <tr><td>A4</td><td>Acompanhar retorno do cliente</td><td>Proposta enviada, resposta do cliente</td><td>Prazo de retorno de dois dias úteis</td><td>Retorno agendado, carteira por etapa</td><td>Vendedora, Gerente comercial, CRM, Gmail, Google Agenda</td><td>Sistema</td></tr>
+              <tr><td>A5</td><td>Faturar pedido fechado</td><td>Pedido na etapa Ganho</td><td>Regras fiscais</td><td>Nota fiscal emitida</td><td>Sistema de gestão da loja</td><td>Externa</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A saída de cada atividade é entrada da seguinte: o pedido registrado em A1 entra em A2, o pedido qualificado entra em A3, a proposta enviada entra em A4 e o pedido ganho entra em A5. Quando uma saída não é entrada de ninguém nem saída do A0, a decomposição tem uma atividade faltando ou uma saída sem uso.</p>
+        <h3>6.3 Fronteira de automação</h3>
+        <p>No DAIA-E, cada atividade IDEF0 declara de que lado da fronteira está. O campo se chama <code>automation</code> e aceita três valores.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Valor</th><th>Significado</th><th>Na Casa Lume</th><th>Motivo</th></tr></thead>
+            <tbody>
+              <tr><td><code>system</code></td><td>A atividade fica dentro do sistema</td><td>A1, A2 e A4</td><td>São registro, controle de etapa e lembrete</td></tr>
+              <tr><td><code>manual</code></td><td>A atividade continua com as pessoas</td><td>A3</td><td>Preço e desconto são decisão da vendedora e da gerente</td></tr>
+              <tr><td><code>external</code></td><td>A atividade pertence a outro sistema</td><td>A5</td><td>A nota fiscal é emitida pelo sistema de gestão da loja</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A fronteira é a decisão de maior consequência da SP1. Na SP2, o gate exige ao menos um requisito funcional para cada atividade marcada como <code>system</code> e alerta quando um requisito cobre uma atividade marcada como <code>manual</code> ou <code>external</code>. Mover a fronteira depois de assinada a linha de base obriga a refazer a assinatura e a rever os requisitos.</p>
+        <h3>6.4 BPMN e IDEF0 no mesmo processo</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th></th><th>BPMN</th><th>IDEF0</th></tr></thead>
+            <tbody>
+              <tr><td>Pergunta</td><td>Quem faz o quê, e em que ordem?</td><td>Que funções existem, e o que cada uma transforma?</td></tr>
+              <tr><td>Mostra</td><td>Sequência, decisão e responsável</td><td>Entradas, controles, saídas e mecanismos</td></tr>
+              <tr><td>Não mostra</td><td>Regras e recursos de cada tarefa</td><td>Ordem no tempo e decisões</td></tr>
+              <tr><td>Serve para</td><td>Conferir o fluxo com quem executa</td><td>Definir a fronteira do sistema e derivar requisitos</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>As duas notações descrevem o mesmo trabalho por ângulos diferentes, e por isso uma serve de conferência da outra. Uma tarefa do BPMN que não cabe em nenhuma função do IDEF0 indica função esquecida; uma função sem tarefa correspondente indica processo incompleto. No projeto, cada processo aponta para a função IDEF0 que realiza, e o gate confere a ligação.</p>
+      </section>
+
+      <section class="content-block" id="s7">
+        <h2>7. Ambiente: Claude Desktop, Node.js e daia</h2>
+        <p>A prática usa três peças no computador do aluno. O Claude Desktop é o aplicativo do Claude; a aba Code do aplicativo abre uma pasta do computador, lê e grava arquivos nela e executa comandos, sempre com pedido de permissão. O Node.js executa a ferramenta <code>daia</code> e, a partir da Aula 04, o próprio CRM. O <code>daia</code> é a ferramenta de linha de comando do método.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Item</th><th>Para quê</th><th>Como conferir</th></tr></thead>
+            <tbody>
+              <tr><td>Claude Desktop, aba Code</td><td>Conversar com o Claude numa pasta do computador</td><td>A aba Code aparece no aplicativo. A aba exige plano pago do Claude (Pro ou superior)</td></tr>
+              <tr><td>Node.js 18 ou superior</td><td>Rodar o <code>daia</code> e o CRM</td><td><code>node --version</code> num terminal</td></tr>
+              <tr><td><code>daia</code> 0.2.0</td><td>Criar o projeto, rodar o gate, assinar a linha de base</td><td><code>daia --version</code></td></tr>
+              <tr><td>Navegador</td><td>Abrir os diagramas em demo.bpmn.io</td><td></td></tr>
+              <tr><td>Conta Google de teste</td><td>Ligar Gmail e Agenda ao Claude, a partir da Aula 04</td><td>Opcional; a aula tem conversas de exemplo em arquivo</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>7.1 Instalação</h3>
+        <ol class="steps">
+          <li>Instalar o Claude Desktop pela página <a href="https://claude.com/download" target="_blank" rel="noopener noreferrer">claude.com/download</a> e entrar com a conta do Claude.</li>
+          <li>Instalar o Node.js, versão LTS, pela página <a href="https://nodejs.org" target="_blank" rel="noopener noreferrer">nodejs.org</a>. No Windows, aceitar as opções padrão do instalador.</li>
+          <li>Abrir um terminal (PowerShell no Windows, Terminal no macOS) e conferir a instalação com <code>node --version</code> e <code>npm --version</code>.</li>
+          <li>Instalar o <code>daia</code> com o comando abaixo e conferir com <code>daia --version</code>.</li>
+          <li>Fechar e abrir de novo o Claude Desktop, para o aplicativo enxergar os comandos recém-instalados.</li>
+        </ol>
+        <pre class="is-wrap"><code>npm install -g github:afonsolelis/daia-e-core</code></pre>
+        <p>O <code>daia</code> não tem dependências e não chama nenhum modelo de IA. O código é aberto e está em <a href="https://github.com/afonsolelis/daia-e-core" target="_blank" rel="noopener noreferrer">github.com/afonsolelis/daia-e-core</a>.</p>
+        <h3>7.2 A aba Code</h3>
+        <p>Na aba Code, o seletor de ambiente fica em Local e a opção de abrir pasta aponta para a pasta do projeto. A conversa passa a acontecer dentro da pasta: o Claude lê os arquivos, propõe edições e executa comandos no terminal do computador. Três recursos do aplicativo são usados na disciplina.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Recurso</th><th>O que mostra</th><th>Uso na disciplina</th></tr></thead>
+            <tbody>
+              <tr><td>Cartão de alterações</td><td>As diferenças de cada arquivo criado ou editado</td><td>Ler o que foi gravado antes de aceitar</td></tr>
+              <tr><td>Terminal integrado</td><td>Um terminal na pasta do projeto</td><td>Assinar a linha de base e rodar comandos <code>daia</code> à mão</td></tr>
+              <tr><td>Skills do projeto</td><td>Comandos que começam com barra, como <code>/model-business-context</code></td><td>Acionar a rotina do método para cada etapa</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>As skills ficam na pasta <code>.claude/skills/</code>, criada pelo <code>daia init</code>. Cada skill é um arquivo de texto com as instruções que o Claude segue naquela etapa, e pode ser aberta e lida. Como o aplicativo carrega as skills ao abrir a pasta, o projeto é criado no terminal antes de a pasta ser aberta na aba Code.</p>
+        <h3>7.3 Modos de permissão</h3>
+        <p>O aplicativo tem modos de permissão que definem o que o Claude faz sem perguntar. No modo Manual, cada edição de arquivo e cada comando pedem confirmação. No modo de aceitar edições, os arquivos são gravados sem pergunta e os comandos continuam pedindo confirmação. O modo Manual é o indicado para a primeira aula, porque obriga a ler cada arquivo no momento em que ele é criado. O modo que dispensa todas as permissões foi feito para ambientes isolados e fica desligado na disciplina.</p>
+        <h3>7.4 Caminho alternativo, sem a aba Code</h3>
+        <p>Quem não tiver plano pago acompanha a prática pela tela do professor e produz os documentos da SP1 numa conversa comum do Claude. A entrevista e os prompts das etapas 2 e 3 funcionam na conversa, sem a linha que começa com barra. O aluno pede que o Claude devolva o texto de <code>contexto.md</code>, de <code>idef0.md</code> e de cada arquivo <code>.bpmn</code>, salva os arquivos à mão numa pasta e abre os diagramas em demo.bpmn.io. Nesse caminho não há artefatos em <code>.daia/model/</code> nem gate; a conferência é feita pela lista da etapa 4 da seção 8.</p>
+      </section>
+
+      <section class="content-block" id="s8">
+        <h2>8. Orientação para a atividade prática em sala</h2>
+        <p>A prática dura cem minutos e percorre a SP1 inteira. O professor executa cada etapa com a Casa Lume na tela compartilhada, e cada aluno repete a etapa no próprio projeto, com a Casa Lume ou com um processo do próprio trabalho.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Horário</th><th>Etapa</th><th>O que fica na pasta do projeto</th></tr></thead>
+            <tbody>
+              <tr><td>10h20 &ndash; 10h35</td><td>0. Ambiente</td><td>Node.js e <code>daia</code> instalados</td></tr>
+              <tr><td>10h35 &ndash; 10h45</td><td>1. Projeto</td><td>Pasta criada, com <code>.daia/</code> e <code>.claude/skills/</code></td></tr>
+              <tr><td>10h45 &ndash; 11h10</td><td>2. Contexto do negócio</td><td><code>contexto.md</code>, partes interessadas, preocupações, direcionadores</td></tr>
+              <tr><td>11h10 &ndash; 11h35</td><td>3. Personas e processos</td><td>Personas, arquivos <code>.bpmn</code>, decomposição IDEF0</td></tr>
+              <tr><td>11h35 &ndash; 11h50</td><td>4. Gate</td><td><code>daia gate SP1</code> sem bloqueios</td></tr>
+              <tr><td>11h50 &ndash; 12h00</td><td>5. Linha de base 1</td><td>Assinatura registrada em <code>.daia/baselines/</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Etapa 0. Ambiente</h3>
+        <ol class="steps">
+          <li>Seguir a instalação da seção 7.1.</li>
+          <li>Conferir no terminal: <code>node --version</code> responde 18 ou mais, e <code>daia --version</code> responde 0.2.0.</li>
+          <li>Escolher o processo a modelar. Quem usar um processo próprio anota, em três linhas, o problema, quem participa e um número que descreve a situação atual.</li>
+        </ol>
+        <h3>Etapa 1. Criar o projeto</h3>
+        <ol class="steps">
+          <li>No terminal, entrar na pasta em que os projetos ficam, como Documentos.</li>
+          <li>Rodar o comando abaixo, trocando o nome da pasta, o nome do projeto e o objetivo quando o caso for outro.</li>
+          <li>No Claude Desktop, abrir a aba Code, escolher o ambiente Local e abrir a pasta criada.</li>
+          <li>Enviar o primeiro pedido, que está depois do comando.</li>
+        </ol>
+        <pre class="is-wrap"><code>daia init crm-casa-lume --yes --mode new --runtime claude --name "CRM Casa Lume" --objective "Reduzir os pedidos de orçamento corporativo que ficam sem retorno"</code></pre>
+        <pre class="is-wrap"><code>Rode daia next e explique, em português e em até dez linhas, o que a SP1 exige e quais artefatos faltam.</code></pre>
+        <p>O <code>daia init</code> cria a pasta <code>.daia/</code>, com o guia, os formatos dos artefatos e o modelo ainda vazio, e a pasta <code>.claude/skills/</code>, com as 21 skills do método. O <code>daia next</code> lista quatro bloqueios nesse momento: nenhum direcionador e nenhuma parte interessada, nenhuma persona, nenhum processo e nenhuma atividade IDEF0. A lista de bloqueios é o roteiro do restante da prática.</p>
+        <h3>Etapa 2. Contexto do negócio</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo. A primeira linha aciona a skill do método.</li>
+          <li>Responder à entrevista com fatos. Onde não houver número, responder que não há.</li>
+          <li>Abrir <code>docs/negocio/contexto.md</code> e ler o documento inteiro.</li>
+          <li>Pedir a correção do que foi entendido errado, citando a seção.</li>
+        </ol>
+        <pre class="is-wrap"><code>/model-business-context
+
+Conduza a SP1 do DAIA-E neste projeto. Antes de gravar qualquer artefato, me entreviste, uma pergunta por vez, sobre: o problema, quem participa do processo, o que cada pessoa quer e o que teme, os números que eu tenho e o que fica fora do sistema.
+
+Regras:
+- use só o que eu responder; onde faltar um número, escreva "a medir";
+- não proponha tecnologia nem telas nesta sprint;
+- grave docs/negocio/contexto.md com problema, tabela BACCM, cinco porquês, mapa de partes interessadas, escopo, regras de negócio e glossário;
+- grave as partes interessadas (STK), as preocupações (CON) e os direcionadores (BD) em .daia/model/, conforme os schemas de .daia/schemas/;
+- cada direcionador traz uma hipótese com número, prazo e forma de medir.</code></pre>
+        <p>Conferência da etapa:</p>
+        <ul>
+          <li>a tabela BACCM tem as seis linhas preenchidas, e a linha da solução não cita tecnologia;</li>
+          <li>cada direcionador tem hipótese com número, prazo e forma de medir;</li>
+          <li>nenhum número do documento veio de fora das respostas dadas na entrevista;</li>
+          <li>a tabela de escopo tem ao menos três itens na coluna "fora";</li>
+          <li>cada regra de negócio é uma frase que vale com ou sem sistema.</li>
+        </ul>
+        <h3>Etapa 3. Personas e processos</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo.</li>
+          <li>Ler a lista de atividades e a fronteira de automação que o Claude apresenta antes de gravar. Corrigir e confirmar.</li>
+          <li>Abrir cada arquivo <code>.bpmn</code> em <a href="https://demo.bpmn.io" target="_blank" rel="noopener noreferrer">demo.bpmn.io</a>, arrastando o arquivo para a página.</li>
+          <li>Ler o fluxo em voz alta, do evento de início ao evento de fim, e pedir a correção do que não corresponder ao processo.</li>
+          <li>Abrir <code>docs/negocio/idef0.md</code> e conferir se a saída de cada atividade é entrada de outra ou saída do A0.</li>
+        </ol>
+        <pre class="is-wrap"><code>/model-business-processes
+
+Com base em docs/negocio/contexto.md, modele os processos da SP1:
+1. as personas, cada uma com a evidência de onde veio;
+2. o processo atual (as-is) e o processo proposto (to-be) em BPMN 2.0, um arquivo .bpmn por processo em docs/negocio/, com uma raia por persona e com o diagrama (BPMNDI) para abrir no bpmn.io;
+3. a decomposição IDEF0: o nó A0 com entradas, controles, saídas e mecanismos, e de três a seis atividades filhas, cada uma marcada como system, manual ou external;
+4. docs/negocio/idef0.md com as tabelas da decomposição.
+
+Antes de gravar, mostre a lista de atividades com a fronteira de automação e espere a minha confirmação.</code></pre>
+        <p>Conferência da etapa:</p>
+        <ul>
+          <li>cada persona tem evidência, e a evidência é algo que aconteceu (entrevista, leitura de mensagens, observação);</li>
+          <li>o processo atual mostra o trabalho como ele é, com os desvios;</li>
+          <li>cada raia do BPMN tem o nome exato de uma persona;</li>
+          <li>o A0 tem de três a seis atividades filhas, cada uma com verbo no infinitivo;</li>
+          <li>toda atividade marcada como sistema é registro, cálculo, lembrete ou consulta, e nenhuma decisão de negócio foi colocada dentro do sistema.</li>
+        </ul>
+        <h3>Etapa 4. Gate da SP1</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo.</li>
+          <li>Acompanhar as correções no cartão de alterações. Uma correção que muda o conteúdo, e não só o formato, é conferida com o mesmo cuidado da etapa anterior.</li>
+          <li>Repetir até a saída mostrar zero bloqueios.</li>
+        </ol>
+        <pre class="is-wrap"><code>Rode daia gate SP1. Para cada bloqueio, explique a regra em uma frase, corrija o artefato e rode o gate de novo. Não assine a linha de base: a assinatura é minha.</code></pre>
+        <p>Saída do gate no projeto de referência, com os 21 artefatos da SP1:</p>
+        <pre class="is-wrap"><code>Gate SP1 — Modelagem de Negocio
+-------------------------------
+Por que o sistema deve existir e para quem?
+11 regras | 21 artefatos | 0 bloqueio(s) | 0 alerta(s) | 0 informativo(s)
+
+PASSOU — o gate nao encerra a baseline. Art. II exige assinatura humana:
+  daia baseline sign SP1 --by "&lt;nome&gt;" --rationale "&lt;razao&gt;"</code></pre>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Regra</th><th>O que bloqueia</th><th>Correção</th></tr></thead>
+            <tbody>
+              <tr><td>SP1-FOUNDATION</td><td>Nenhum direcionador ou nenhuma parte interessada declarada</td><td>Refazer a etapa 2</td></tr>
+              <tr><td>BIZ-PERSONA</td><td>Persona sem parte interessada, sem objetivo ou sem evidência</td><td>Completar a persona</td></tr>
+              <tr><td>BIZ-BPMN</td><td>Arquivo <code>.bpmn</code> ausente, sem evento de início ou de fim, ou raia com nome diferente da persona</td><td>Corrigir o arquivo ou o nome da raia</td></tr>
+              <tr><td>BIZ-IDEF0</td><td>Decomposição sem o nó A0 ou com numeração quebrada</td><td>Renumerar as atividades</td></tr>
+              <tr><td>BIZ-DRIVER-PROCESS</td><td>Direcionador que nenhum processo sustenta</td><td>Ligar o processo ao direcionador</td></tr>
+              <tr><td>BIZ-IDEF0-SPAN (alerta)</td><td>Nível com menos de três ou mais de seis atividades</td><td>Agrupar ou dividir atividades</td></tr>
+              <tr><td>BIZ-PERSONA-USED (alerta)</td><td>Persona que não executa nenhum processo</td><td>Incluir a persona num processo ou retirá-la</td></tr>
+              <tr><td>HYPOTHESIS-DECLARED (alerta)</td><td>Nenhum direcionador com hipótese declarada</td><td>Escrever a hipótese com número e prazo</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Etapa 5. Linha de base 1</h3>
+        <ol class="steps">
+          <li>Reler <code>contexto.md</code>, os diagramas e <code>idef0.md</code> uma última vez.</li>
+          <li>Abrir o terminal integrado do aplicativo, ou um terminal comum na pasta do projeto.</li>
+          <li>Digitar o comando abaixo, com o próprio nome e uma justificativa que diga o que foi conferido.</li>
+          <li>Rodar <code>daia status</code> e conferir que a SP1 aparece como assinada.</li>
+        </ol>
+        <pre class="is-wrap"><code>daia baseline sign SP1 --by "Seu Nome" --rationale "Modelo de negócio revisado: personas, processos e fronteira conferidos"</code></pre>
+        <p>A assinatura é digitada pelo aluno, e não pedida ao Claude. O método reserva essa decisão a uma pessoa, e a justificativa fica registrada em <code>.daia/baselines/sp1.json</code>, com o nome, a data e o estado do modelo.</p>
+        <h3>A pasta do projeto ao final da aula</h3>
+        <pre class="is-wrap"><code>crm-casa-lume/
+  .claude/skills/            21 skills do método
+  .daia/
+    guide.md                 guia das cinco sprints
+    schemas/                 formato de cada artefato
+    model/
+      stakeholders/          STK-vendedora, STK-gerente-comercial, ...
+      concerns/              CON-retorno, CON-visibilidade, ...
+      drivers/               BD-retorno, BD-visibilidade
+      personas/              PER-vendedora, PER-gerente
+      processes/             BP-atender-pedido-atual, BP-atender-pedido, ...
+      idef0/                 IDF-A0, IDF-A1 ... IDF-A5
+      views/                 VW-enterprise
+    baselines/sp1.json       assinatura da linha de base 1
+  docs/negocio/
+    contexto.md              problema, BACCM, causa raiz, escopo, regras
+    idef0.md                 decomposição funcional
+    atender-pedido-atual.bpmn
+    atender-pedido.bpmn
+    acompanhar-retorno.bpmn</code></pre>
+        <h3>Cuidados com dados</h3>
+        <ul>
+          <li>Nome, e-mail, telefone e valor negociado de cliente real ficam fora do projeto. O processo pode ser real; os nomes e os números são inventados.</li>
+          <li>Antes de descrever um processo do empregador numa ferramenta de IA, vale conferir se a empresa tem regra sobre o assunto.</li>
+          <li>Todo arquivo gerado é aberto e lido antes da assinatura.</li>
+        </ul>
+        <h3>Problemas comuns</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr></thead>
+            <tbody>
+              <tr><td><code>daia</code> não é reconhecido como comando</td><td>O terminal foi aberto antes da instalação</td><td>Fechar e abrir o terminal; conferir com <code>npm list -g --depth=0</code></td></tr>
+              <tr><td>O Claude responde que não encontra o <code>daia</code></td><td>O aplicativo foi aberto antes da instalação</td><td>Fechar e abrir o Claude Desktop</td></tr>
+              <tr><td>A skill com barra não aparece</td><td>A pasta foi aberta antes do <code>daia init</code></td><td>Iniciar uma sessão nova na mesma pasta</td></tr>
+              <tr><td>O diagrama não abre em demo.bpmn.io</td><td>O arquivo não tem a descrição gráfica (BPMNDI)</td><td>Pedir ao Claude que acrescente o BPMNDI ao arquivo</td></tr>
+              <tr><td>O gate acusa raia sem persona</td><td>O nome da raia difere do nome da persona</td><td>Igualar os nomes, letra por letra</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Para a Aula 02</h3>
+        <ol class="steps">
+          <li>Terminar a SP1 do próprio projeto, com o gate sem bloqueios e a linha de base assinada.</li>
+          <li>Mostrar os diagramas a uma pessoa que executa o processo e anotar o que ela corrigir.</li>
+          <li>Listar três situações em que o sistema não pode falhar, como perder um pedido ou enviar mensagem sem revisão.</li>
+          <li>Manter a pasta do projeto no computador que será usado nas próximas aulas.</li>
+        </ol>
+      </section>
+
+      <section class="content-block" id="s9">
+        <h2>9. Referências</h2>
+        <ul>
+          <li>International Institute of Business Analysis. <em>A Guide to the Business Analysis Body of Knowledge (BABOK Guide)</em>, versão 3. Toronto: IIBA, 2015. Conceitos centrais, áreas de conhecimento, classes de requisito e técnicas das seções 10.9, 10.22, 10.23, 10.35, 10.40, 10.41 e 10.43.</li>
+          <li>Object Management Group. <a href="https://www.omg.org/spec/BPMN/2.0.2/" target="_blank" rel="noopener noreferrer">Business Process Model and Notation (BPMN), versão 2.0.2</a>. Publicada também como ISO/IEC 19510:2013.</li>
+          <li>National Institute of Standards and Technology. <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub183.pdf" target="_blank" rel="noopener noreferrer">Integration Definition for Function Modeling (IDEF0)</a>. FIPS PUB 183, 21/12/1993; retirada em 2008. Texto equivalente na IEEE 1320.1-1998.</li>
+          <li>Brandão, A. <a href="https://github.com/afonsolelis/daia-e-core" target="_blank" rel="noopener noreferrer">DAIA-E: núcleo e ferramenta de linha de comando</a>, versão 0.2.0. Guia das sprints, formatos dos artefatos e regras do gate.</li>
+          <li>Anthropic. <a href="https://code.claude.com/docs/en/desktop" target="_blank" rel="noopener noreferrer">Documentação do Claude Code no aplicativo de desktop</a>. Aba Code, pastas locais, skills e modos de permissão.</li>
+          <li>bpmn.io. <a href="https://demo.bpmn.io" target="_blank" rel="noopener noreferrer">Visualizador e editor de diagramas BPMN</a>.</li>
+          <li>Brasil. <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener noreferrer">Lei 13.709, de 14 de agosto de 2018</a>. Lei Geral de Proteção de Dados Pessoais.</li>
+        </ul>
+      </section>
+
+    </article>
+
+    <div class="material-nav">
+      <a href="../../../../index.html">&larr; Hub de Disciplinas</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html">&larr; IA nos Negócios</a>
+      <a href="../slides/slide_aula_01_modelagem_do_negocio_com_babok_bpmn_e_idef0.html">Ver Slide &rarr;</a>
+    </div>
+  </main>
+</body>
+</html>

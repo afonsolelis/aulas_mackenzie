@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png">
+  <title>Aula 04 — Implementação do CRM com Claude</title>
+  <link href="../../../../assets/slides.css" rel="stylesheet">
+</head>
+<body>
+  <div class="slide-container">
+
+    <div class="slide">
+      <div class="deck-shell" data-aula-number="04" data-year="2027">
+        <div>
+          <img class="deck-logo-full" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_e4vyyw.png" alt="Universidade Presbiteriana Mackenzie">
+          <span class="deck-kicker">Hands-on na Aplicação de IA nos Negócios &middot; IA para Negócios Digitais</span>
+          <h1 class="deck-title">Implementação do CRM com Claude</h1>
+          <p class="deck-meta">Aula 04 &nbsp;&bull;&nbsp; 13/03/2027 &nbsp;&bull;&nbsp; 8h30 &ndash; 12h10</p>
+          <p class="deck-year">2027</p>
+          <p class="deck-subtitle">A quarta sprint do CRM: o Claude implementa a especificação assinada, os testes passam de vermelho para verde e o sistema roda na tela.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">Agenda da aula</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Horário</th><th>Bloco</th><th>Conteúdo</th></tr></thead>
+          <tbody>
+            <tr><td>8h30 &ndash; 8h40</td><td>Abertura</td><td>O que a linha de base 3 fixou e a pergunta da SP4</td></tr>
+            <tr><td>8h40 &ndash; 9h05</td><td>Geração guiada</td><td>Contratos de teste, do vermelho ao verde, e o que fazer quando um teste falha</td></tr>
+            <tr><td>9h05 &ndash; 9h30</td><td>O CRM</td><td>Peças, regras no código, ligação com Gmail e Agenda, evidência de qualidade</td></tr>
+            <tr><td>9h30 &ndash; 10h00</td><td>Prática, parte 1</td><td>Implementação conduzida pelo Claude, contrato por contrato</td></tr>
+            <tr><td>10h00 &ndash; 10h20</td><td>Intervalo</td><td></td></tr>
+            <tr><td>10h20 &ndash; 12h00</td><td>Prática, parte 2</td><td>Testes, CRM no ar, importação, rotinas, relatório, gate e linha de base 4</td></tr>
+            <tr><td>12h00 &ndash; 12h10</td><td>Fechamento</td><td>Síntese e preparação para a Aula 05</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A teoria é mais curta e a prática ocupa dois blocos. O passo a passo está na seção 8 do <a href="../material/material_aula_04_implementacao_do_crm_com_claude.html">material da aula</a>.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">O que a linha de base 3 fixou</h2>
+          <p class="deck-summary">A especificação assinada na Aula 03 é a autoridade de escopo desta aula. O Claude implementa o que ela descreve, e nada além.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Item</th><th>Quantidade</th><th>Onde está</th></tr></thead>
+          <tbody>
+            <tr><td>Decisões de arquitetura, com alternativas rejeitadas</td><td>4</td><td><code>.daia/model/decisions/</code></td></tr>
+            <tr><td>Rotas do contrato de interface</td><td>12</td><td><code>docs/especificacao/api.md</code></td></tr>
+            <tr><td>Telas especificadas</td><td>4</td><td><code>docs/especificacao/interface.md</code></td></tr>
+            <tr><td>Contratos de teste, todos em vermelho</td><td>7</td><td><code>.daia/model/tests/</code> e <code>tests/</code></td></tr>
+            <tr><td>Esqueleto de código, sem comportamento</td><td>2 arquivos</td><td><code>src/</code></td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Vermelho significa que o teste existe, roda e falha, porque o comportamento ainda não foi escrito.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">As quatro decisões de arquitetura</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Decisão</th><th>O que fixa</th><th>Alternativa rejeitada</th></tr></thead>
+          <tbody>
+            <tr><td>AD-aplicativo-local</td><td>Aplicativo web local em Node.js, sem dependências</td><td>Página na nuvem; planilha com macros</td></tr>
+            <tr><td>AD-arquivo-json</td><td>Dados num arquivo JSON, com gravação atômica</td><td>SQLite; planilha no Google Sheets</td></tr>
+            <tr><td>AD-conectores-claude</td><td>Gmail, Agenda e Drive pelos conectores do Claude</td><td>API do Gmail com OAuth; IMAP com senha de aplicativo</td></tr>
+            <tr><td>AD-somente-rascunho</td><td>O CRM produz rascunhos e não tem função de envio</td><td>Envio automático com janela de cancelamento</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Cada decisão registra um risco aceito. Na primeira, a perda do computador leva a base, porque não há cópia de segurança automática.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">A pergunta da SP4</h2>
+          <p class="deck-summary">A quarta sprint pergunta se a estrutura decidida se sustenta na prática. A resposta é dada por evidência, e a aula produz três.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Evidência</th><th>Como é obtida</th><th>Quem confere</th></tr></thead>
+          <tbody>
+            <tr><td>Sete contratos em verde</td><td><code>npm test</code> e <code>daia verify SP4</code></td><td>O gate</td></tr>
+            <tr><td>Relatório de qualidade</td><td>Medida de cada cenário contra o limiar, com limitações</td><td>O aluno, pela leitura</td></tr>
+            <tr><td>CRM em uso na tela</td><td>Pedido importado, qualificado, com proposta e retorno</td><td>O aluno, pelo uso</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O aluno não escreve código nesta aula. Conduz o Claude, lê o que foi gerado e confere pelos testes e pela tela.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Geração guiada</span>
+          <h2 class="deck-title">Geração guiada pela especificação</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>O Claude lê as visões de arquitetura, as decisões, o contrato de interface e os testes antes de editar qualquer arquivo.</li>
+          <li>A implementação segue um contrato de teste por vez, sem função que a especificação não pede.</li>
+          <li>Depois de cada contrato, o teste correspondente é executado e passa de vermelho para verde.</li>
+          <li>O comando <code>daia verify SP4</code> executa os sete contratos e grava o resultado como evidência.</li>
+          <li>O aluno lê o resumo de cada etapa e confere o comportamento na tela.</li>
+        </ol>
+        <p class="deck-note">A skill do método se chama <code>/implement-from-baseline</code> e só roda com a SP3 assinada.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Geração guiada</span>
+          <h2 class="deck-title">Os sete contratos de teste</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Contrato</th><th>O que verifica</th><th>Testes</th></tr></thead>
+          <tbody>
+            <tr><td>TC-pedidos</td><td>Registro, qualificação e histórico de pedidos</td><td>4</td></tr>
+            <tr><td>TC-retornos</td><td>Etapas, agenda de retorno e retornos do dia</td><td>4</td></tr>
+            <tr><td>TC-carteira</td><td>Carteira por etapa, indicadores e tempo de cálculo</td><td>3</td></tr>
+            <tr><td>TC-sem-duplicar</td><td>Importação repetida não duplica pedido</td><td>2</td></tr>
+            <tr><td>TC-gravacao</td><td>Gravação interrompida não corrompe a base</td><td>2</td></tr>
+            <tr><td>TC-rascunho</td><td>Mensagem de retorno sai como rascunho</td><td>2</td></tr>
+            <tr><td>TC-escuta-local</td><td>Servidor escuta apenas o endereço local</td><td>1</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">São 18 testes em sete arquivos. Cada contrato aponta para os requisitos e os cenários de qualidade da Aula 02 que ele verifica.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Geração guiada</span>
+          <h2 class="deck-title">Quando um teste falha</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Situação</th><th>O que fazer</th><th>O que evitar</th></tr></thead>
+          <tbody>
+            <tr><td>O código não faz o que o teste pede</td><td>O Claude corrige o código e roda o teste de novo</td><td>Aceitar o teste vermelho como detalhe</td></tr>
+            <tr><td>O teste parece errado</td><td>Parar, voltar à SP3, corrigir a especificação e assinar de novo</td><td>Editar o teste para ele passar</td></tr>
+            <tr><td>O requisito mudou</td><td>Voltar à SP2, rever o requisito e as sprints seguintes</td><td>Mudar o código sem mudar o requisito</td></tr>
+            <tr><td>Surgiu uma ideia nova</td><td>Anotar para uma próxima rodada</td><td>Implementar o que nenhum requisito pede</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O teste foi escrito antes do código para servir de critério. Um teste editado para passar deixa de conferir a regra de negócio.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Geração guiada</span>
+          <h2 class="deck-title">Como conferir sem programar</h2>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>Pelos testes</strong>
+            <ul>
+              <li>O nome de cada teste é uma frase de negócio, em português</li>
+              <li>O resultado é verde ou vermelho, sem interpretação</li>
+              <li>O relatório mostra a medida de cada cenário contra o limiar</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>Pela tela e pelas explicações</strong>
+            <ul>
+              <li>Cada regra tem um caso que pode ser repetido na interface</li>
+              <li>O cartão de alterações lista os arquivos criados em cada etapa</li>
+              <li>O Claude explica um arquivo em linguagem de negócio quando solicitado</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">Pergunta útil a cada etapa: "que regra de negócio este arquivo implementa, e qual teste a confere?".</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; O CRM</span>
+          <h2 class="deck-title">As peças do CRM</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Peça</th><th>Arquivo</th><th>Tamanho</th><th>O que faz</th></tr></thead>
+          <tbody>
+            <tr><td>Núcleo</td><td><code>src/crm.js</code></td><td>193 linhas</td><td>Aplica as regras de negócio e grava os dados</td></tr>
+            <tr><td>Servidor local</td><td><code>src/servidor.js</code></td><td>84 linhas</td><td>Atende a tela e as rotinas em 127.0.0.1:3210</td></tr>
+            <tr><td>Interface</td><td><code>public/index.html</code></td><td>133 linhas</td><td>Mostra as quatro telas no navegador</td></tr>
+            <tr><td>Testes</td><td><code>tests/</code></td><td>7 arquivos, 18 testes</td><td>Conferem as regras e os cenários de qualidade</td></tr>
+            <tr><td>Rotinas do Claude</td><td><code>.claude/skills/</code></td><td>2 rotinas</td><td>Importam pedidos e preparam os retornos</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O sistema inteiro tem cerca de 410 linhas de código e nenhuma biblioteca de terceiros. O tamanho permite ler e explicar cada arquivo.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; O CRM</span>
+          <h2 class="deck-title">Caminho de um pedido</h2>
+        </div>
+        <svg viewBox="0 0 1000 250" role="img" aria-label="Caminho de um pedido: e-mail, rotina do Claude, servidor local, núcleo, arquivo de dados e tela" style="width:100%;max-height:38vh;font-family:Inter,Arial,sans-serif;">
+          <defs><marker id="seta4" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#111"/></marker></defs>
+          <rect x="398" y="6" width="596" height="238" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="6 5"/>
+          <text x="984" y="236" text-anchor="end" font-size="12" fill="#111">Computador da vendedora</text>
+          <rect x="6" y="40" width="166" height="64" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <text x="89" y="66" text-anchor="middle" font-size="14" font-weight="600" fill="#111">Gmail</text>
+          <text x="89" y="86" text-anchor="middle" font-size="11.5" fill="#111">marcador crm-orcamento</text>
+          <text x="89" y="124" text-anchor="middle" font-size="11.5" fill="#111">ou conversas de exemplo</text>
+          <line x1="172" y1="72" x2="208" y2="72" stroke="#111" stroke-width="1.5" marker-end="url(#seta4)"/>
+          <rect x="210" y="40" width="166" height="64" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <text x="293" y="66" text-anchor="middle" font-size="14" font-weight="600" fill="#111">Claude</text>
+          <text x="293" y="86" text-anchor="middle" font-size="11.5" fill="#111">rotina importar-pedidos</text>
+          <line x1="376" y1="72" x2="416" y2="72" stroke="#111" stroke-width="1.5" marker-end="url(#seta4)"/>
+          <rect x="418" y="40" width="166" height="64" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="501" y="66" text-anchor="middle" font-size="14" font-weight="600" fill="#111">Servidor local</text>
+          <text x="501" y="86" text-anchor="middle" font-size="11.5" fill="#111">127.0.0.1:3210</text>
+          <line x1="584" y1="72" x2="620" y2="72" stroke="#111" stroke-width="1.5" marker-end="url(#seta4)"/>
+          <rect x="622" y="40" width="166" height="64" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="705" y="66" text-anchor="middle" font-size="14" font-weight="600" fill="#111">Núcleo</text>
+          <text x="705" y="86" text-anchor="middle" font-size="11.5" fill="#111">regras de negócio</text>
+          <line x1="788" y1="72" x2="822" y2="72" stroke="#111" stroke-width="1.5" marker-end="url(#seta4)"/>
+          <rect x="824" y="40" width="160" height="64" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="904" y="66" text-anchor="middle" font-size="14" font-weight="600" fill="#111">Arquivo de dados</text>
+          <text x="904" y="86" text-anchor="middle" font-size="11.5" fill="#111">dados/crm.json</text>
+          <line x1="501" y1="158" x2="501" y2="106" stroke="#111" stroke-width="1.5" marker-end="url(#seta4)"/>
+          <rect x="418" y="160" width="166" height="64" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="501" y="186" text-anchor="middle" font-size="14" font-weight="600" fill="#111">Tela</text>
+          <text x="501" y="206" text-anchor="middle" font-size="11.5" fill="#111">navegador da vendedora</text>
+          <text x="512" y="138" font-size="11.5" fill="#111">consulta e ação</text>
+        </svg>
+        <p class="deck-note">O Claude lê o e-mail e entrega o pedido ao servidor local. As regras são aplicadas pelo núcleo, e os dados não saem do computador.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; O CRM</span>
+          <h2 class="deck-title">Regras de negócio no código</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Regra</th><th>Comportamento do CRM</th></tr></thead>
+          <tbody>
+            <tr><td>Um pedido por conversa de e-mail</td><td>Importar a mesma conversa de novo devolve o pedido que já existe</td></tr>
+            <tr><td>Alçada de R$ 50 mil</td><td>Pedido qualificado acima do valor fica com aprovação pendente</td></tr>
+            <tr><td>Retorno em dois dias úteis</td><td>Proposta registrada na sexta, 05/03, agenda o retorno para terça, 09/03</td></tr>
+            <tr><td>Motivo na perda</td><td>Mover para Perdido sem motivo é recusado</td></tr>
+            <tr><td>Mensagem com revisão</td><td>O texto de retorno sai como rascunho, com revisão pendente; não existe operação de envio</td></tr>
+            <tr><td>Gravação segura</td><td>Os dados vão para um arquivo temporário, que substitui o anterior de uma vez</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Cada linha corresponde a uma regra levantada na Aula 01 ou a um cenário de qualidade da Aula 02, e tem teste que a confere.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; O CRM</span>
+          <h2 class="deck-title">As quatro telas</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Tela</th><th>Para quem</th><th>Mostra</th><th>Ações</th></tr></thead>
+          <tbody>
+            <tr><td>Retornos do dia</td><td>Vendedora</td><td>Pedidos com retorno vencido ou do dia</td><td>Abrir pedido, registrar interação, agendar retorno</td></tr>
+            <tr><td>Carteira</td><td>Gerente comercial</td><td>Seis colunas por etapa, com quantidade e valor</td><td>Abrir pedido, mover etapa</td></tr>
+            <tr><td>Pedido</td><td>Vendedora</td><td>Contato, resumo, valor, prazo, etapa, retorno e histórico</td><td>Qualificar, registrar proposta, mover etapa</td></tr>
+            <tr><td>Indicadores</td><td>Gerente e diretoria</td><td>Pedidos sem retorno em dez dias úteis, por mês</td><td>Escolher o mês</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A tela inicial é Retornos do dia, porque a persona Vendedora quer saber, ao abrir o dia, quais clientes esperam retorno.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; O CRM</span>
+          <h2 class="deck-title">Ligação com Gmail, Agenda e Drive</h2>
+          <p class="deck-summary">O CRM não guarda senha nem chave de acesso. Quem fala com os serviços do Google é o Claude, pelos conectores ligados à conta do aluno.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Conector</th><th>Uso no caso</th><th>Limite</th></tr></thead>
+          <tbody>
+            <tr><td>Gmail</td><td>Ler os pedidos com o marcador <code>crm-orcamento</code>; salvar o retorno como rascunho</td><td>Não envia, não responde e não apaga</td></tr>
+            <tr><td>Google Agenda</td><td>Criar o evento do próximo retorno</td><td>Só com autorização da pessoa</td></tr>
+            <tr><td>Google Drive</td><td>Guarda o modelo de proposta, que fica fora do sistema</td><td>As rotinas do caso não leem o Drive</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Os conectores são ligados no Claude Desktop pelo botão + ao lado do campo de mensagem, na opção de conectores.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; O CRM</span>
+          <h2 class="deck-title">Rotina importar-pedidos</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>Lê as conversas da fonte indicada: o Gmail, só com o marcador informado, ou o arquivo de conversas de exemplo.</li>
+          <li>Monta, para cada conversa, o identificador, o remetente, o assunto, a data e um resumo de até 200 caracteres.</li>
+          <li>Entrega cada pedido ao CRM. A resposta 201 indica pedido novo, e a resposta 200, pedido que já existia.</li>
+          <li>Mostra uma tabela com conversa, cliente, situação e o que ficou sem dado.</li>
+        </ol>
+        <p class="deck-note">Limites escritos na rotina: não inventa empresa, valor nem prazo; não envia, não responde e não apaga e-mails; não qualifica pedidos.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; O CRM</span>
+          <h2 class="deck-title">Rotina retornos-do-dia</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>Consulta no CRM os pedidos com retorno vencido ou marcado para o dia.</li>
+          <li>Obtém o texto de retorno de cada pedido e mostra destinatário, assunto e corpo.</li>
+          <li>Com o conector do Gmail e autorização, salva um rascunho por pedido na conversa original. Sem conector, grava os textos em <code>dados/rascunhos/</code>.</li>
+          <li>Com o conector da Agenda e autorização, propõe a nova data, cria o evento e registra a data no CRM.</li>
+          <li>Entrega a lista dos rascunhos, para revisão.</li>
+        </ol>
+        <p class="deck-note">Limites escritos na rotina: nunca envia mensagem, não cita preço que não esteja no pedido e não muda a etapa.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; O CRM</span>
+          <h2 class="deck-title">Dois caminhos para a aula</h2>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>Caminho padrão: arquivo de exemplo</strong>
+            <ul>
+              <li>Oito conversas fictícias em <code>dados/exemplos/conversas.json</code></li>
+              <li>Não exige conta Google nem conector</li>
+              <li>Os textos de retorno são gravados em <code>dados/rascunhos/</code></li>
+              <li>É o caminho verificado no caso de referência</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>Caminho opcional: conta Google de teste</strong>
+            <ul>
+              <li>Conta criada para a disciplina, sem e-mail real de cliente</li>
+              <li>Marcador <code>crm-orcamento</code> em duas ou três mensagens fictícias</li>
+              <li>Conectores do Gmail e da Agenda ligados no Claude</li>
+              <li>Depende da conta e das permissões de cada aluno</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">Se a ligação com Gmail e Agenda não couber no tempo da aula, ela é concluída no começo da Aula 05.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; O CRM</span>
+          <h2 class="deck-title">Evidência de qualidade</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Característica</th><th>Medida</th><th>Limiar</th><th>Resultado</th></tr></thead>
+          <tbody>
+            <tr><td>Segurança de operação</td><td>Mensagens enviadas sem revisão</td><td>0</td><td>0 em 10 rascunhos</td></tr>
+            <tr><td>Segurança da informação</td><td>Endereços de escuta diferentes de 127.0.0.1</td><td>0</td><td>0</td></tr>
+            <tr><td>Confiabilidade</td><td>Pedidos duplicados na importação repetida</td><td>0</td><td>0 em 20 conversas importadas duas vezes</td></tr>
+            <tr><td>Confiabilidade</td><td>Pedidos confirmados que se perdem</td><td>0</td><td>0 de 100</td></tr>
+            <tr><td>Eficiência de desempenho</td><td>Tempo de cálculo da carteira (p95)</td><td>menos de 200 ms</td><td>13 ms com 2.200 pedidos</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">As medidas são do caso de referência e ficam em <code>.daia/evidence/quality-report.md</code>, organizadas pelas características da ISO/IEC 25010:2023.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; O CRM</span>
+          <h2 class="deck-title">Limitações registradas no relatório</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>Quatro características ficaram sem cenário: compatibilidade, capacidade de interação, manutenibilidade e flexibilidade.</li>
+          <li>A interface não tem teste automatizado e foi conferida à mão nas quatro telas.</li>
+          <li>As rotinas do Claude não são cobertas pelos contratos, porque dependem do conector e de quem as executa.</li>
+          <li>O teste de tempo mede o cálculo em memória, sem a gravação em disco.</li>
+          <li>A medida de segurança confere o endereço de escuta. Não houve teste de invasão.</li>
+        </ol>
+        <p class="deck-note">O relatório que lista só os acertos não permite decidir. A assinatura da linha de base 4 aceita o resultado e as limitações.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; O CRM</span>
+          <h2 class="deck-title">Cuidados com dados e permissões</h2>
+        </div>
+        <div class="quality-gates">
+          <div class="quality-gate"><strong>Dados fictícios</strong><span>As conversas de exemplo e as mensagens da conta de teste são inventadas.</span></div>
+          <div class="quality-gate"><strong>Conta de teste</strong><span>O conector não é ligado à caixa de e-mail do trabalho nem à caixa pessoal.</span></div>
+          <div class="quality-gate"><strong>Marcador</strong><span>A leitura do Gmail fica restrita às conversas com o marcador <code>crm-orcamento</code>.</span></div>
+          <div class="quality-gate"><strong>Permissões</strong><span>Modo Manual ou de aceitar edições. O modo que dispensa permissões fica desligado.</span></div>
+          <div class="quality-gate"><strong>Servidor local</strong><span>O CRM só responde no próprio computador, em 127.0.0.1.</span></div>
+          <div class="quality-gate"><strong>Rascunho</strong><span>Cada rascunho é lido e corrigido antes de qualquer envio, que é feito à mão.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Roteiro</span>
+          <h2 class="deck-title">Roteiro da prática guiada</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Horário</th><th>Etapa</th><th>O que fica pronto</th></tr></thead>
+          <tbody>
+            <tr><td>9h30 &ndash; 9h40</td><td>1. Ponto de partida</td><td>Bloqueios da SP4 lidos em <code>daia next</code></td></tr>
+            <tr><td>9h40 &ndash; 10h00</td><td>2. Implementação</td><td>Núcleo, servidor e interface escritos pelo Claude</td></tr>
+            <tr><td>10h20 &ndash; 10h35</td><td>3. Testes</td><td>18 testes passando e sete contratos em verde</td></tr>
+            <tr><td>10h35 &ndash; 11h15</td><td>4 e 5. CRM no ar, rotinas e uso</td><td>Oito pedidos importados, qualificados e com proposta</td></tr>
+            <tr><td>11h15 &ndash; 11h35</td><td>6. Retornos do dia</td><td>Rascunhos de retorno gerados para revisão</td></tr>
+            <tr><td>11h35 &ndash; 12h00</td><td>7 e 8. Relatório, gate e assinatura</td><td>Linha de base 4 assinada</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A implementação pode continuar rodando durante o intervalo. O aluno aprova os comandos antes de sair e lê o resultado na volta.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 1</span>
+          <h2 class="deck-title">Etapa 1: ponto de partida</h2>
+        </div>
+        <pre class="deck-prompt"><code>SP4 — Implementacao e verificacao
+---------------------------------
+Estado: em-producao
+Skills: implement-from-baseline, validate-system-evidence
+Entradas: baseline SP3
+Entregas: codigo, testes executados, quality-report.md
+Verificacao: daia gate SP4
+
+x TEST-PHASE-GREEN (Art. VIII)
+   TC-carteira contrato ainda em fase "red" no encerramento da SP4
+   (o mesmo para os outros seis contratos)
+   A baseline executavel exige os testes em verde.
+
+x REVIEW-EVIDENCE (Art. VII)
+   SP4 Forneca quality-report.md com resultados e limitacoes (revisao humana necessaria)</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 2</span>
+          <h2 class="deck-title">Etapa 2: implementação</h2>
+        </div>
+        <pre class="deck-prompt"><code>/implement-from-baseline
+
+Implemente a SP4 deste projeto a partir da linha de base 3. Antes de editar, rode daia status e leia docs/arquitetura/, docs/especificacao/ e os testes em tests/.
+
+Regras:
+- implemente contrato por contrato, nesta ordem: TC-pedidos, TC-retornos, TC-carteira, TC-sem-duplicar, TC-gravacao, TC-rascunho, TC-escuta-local;
+- depois de cada contrato, rode o teste dele e diga, em uma frase de negócio, o que passou a funcionar;
+- não edite nenhum arquivo de tests/ e não acrescente função que a especificação não pede;
+- se um teste parecer errado ou faltar uma decisão, pare e explique, sem contornar;
+- ao final, escreva public/index.html conforme docs/especificacao/interface.md e rode npm test.</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 3</span>
+          <h2 class="deck-title">Etapa 3: testes em verde</h2>
+          <p class="deck-summary">O comando <code>npm test</code> roda os 18 testes. Com todos passando, o Claude atualiza a fase dos contratos e roda <code>daia verify SP4</code>.</p>
+        </div>
+        <pre class="deck-prompt"><code>✔ registra contato e pedido na etapa Novo
+✔ qualifica o pedido e marca a aprovação acima de R$ 50 mil
+✔ proposta enviada agenda retorno em dois dias úteis
+✔ perda exige motivo e etapa desconhecida é recusada
+✔ QS-importacao-sem-duplicar: importar duas vezes as mesmas 20 conversas
+✔ QS-sem-envio-automatico: dez retornos vencidos viram dez rascunhos
+✔ QS-escuta-local: o servidor escuta apenas 127.0.0.1
+(mais 11 testes)
+ℹ tests 18
+ℹ pass 18
+ℹ fail 0</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 4</span>
+          <h2 class="deck-title">Etapa 4: CRM no ar</h2>
+          <p class="deck-summary">O servidor é iniciado pelo Claude e continua rodando enquanto o CRM é usado. A tela abre no painel de navegador do Claude Desktop ou num navegador comum.</p>
+        </div>
+        <pre class="deck-prompt"><code>Suba o CRM com npm start e deixe o servidor rodando. Confirme o endereço em que ele responde e abra http://127.0.0.1:3210 no painel de navegador.</code></pre>
+        <p class="deck-note">Atalho do painel de navegador: Ctrl+Shift+B no Windows e Cmd+Shift+B no macOS. O endereço <code>http://127.0.0.1:3210</code> também abre no navegador do computador.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 4</span>
+          <h2 class="deck-title">Etapa 4: rotinas do projeto</h2>
+        </div>
+        <pre class="deck-prompt"><code>Crie as duas rotinas previstas na decisão AD-conectores-claude, como skills do projeto em .claude/skills/:
+
+1. importar-pedidos: lê as conversas do Gmail com o marcador informado (padrão crm-orcamento) ou, sem conector, o arquivo dados/exemplos/conversas.json; envia cada conversa para POST /api/pedidos; mostra a tabela do que foi importado. Não inventa dado, não envia, não responde, não apaga e não qualifica pedidos.
+
+2. retornos-do-dia: consulta GET /api/retornos, obtém o rascunho de cada pedido e, com conector e autorização, salva como rascunho no Gmail; sem conector, grava os textos em dados/rascunhos/. Nunca envia mensagem e não muda a etapa.
+
+Mostre o texto das duas rotinas antes de gravar.</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 5</span>
+          <h2 class="deck-title">Etapa 5: importação e uso</h2>
+        </div>
+        <pre class="deck-prompt"><code>/importar-pedidos
+
+Importe as conversas de dados/exemplos/conversas.json. Depois importe o mesmo arquivo de novo e mostre, pela resposta de cada chamada, que nenhum pedido foi duplicado.</code></pre>
+        <p class="deck-note">Na tela: qualificar seis pedidos, dois deles acima de R$ 50 mil; registrar a proposta de quatro, com data de 08/03/2027; mover um pedido para Perdido, com motivo.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 6</span>
+          <h2 class="deck-title">Etapa 6: retornos do dia</h2>
+          <p class="deck-summary">A proposta registrada em 08/03 tem retorno em 10/03, que aparece como vencido na tela inicial. A rotina prepara o texto de cada retorno.</p>
+        </div>
+        <pre class="deck-prompt"><code>/retornos-do-dia
+
+Prepare os retornos de hoje. Não use conector: grave os textos em dados/rascunhos/ e mostre a lista para revisão. Não mude a etapa de nenhum pedido.</code></pre>
+        <p class="deck-note">Com conta de teste e conectores ligados, a rotina salva os rascunhos no Gmail e propõe o evento na Agenda. Os prompts estão na seção 8 do material.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 7</span>
+          <h2 class="deck-title">Etapa 7: relatório de qualidade e gate</h2>
+        </div>
+        <pre class="deck-prompt"><code>/validate-system-evidence
+
+Escreva .daia/evidence/quality-report.md para a SP4. Rode daia trace --matrix e organize o relatório por característica da ISO/IEC 25010: cenário, medida, limiar e resultado, com os números da execução dos testes.
+
+Liste as características sem cenário e as limitações do que foi verificado. Não escreva resultado que não tenha sido medido. Depois rode daia gate SP4 e não assine a linha de base.</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 8</span>
+          <h2 class="deck-title">Etapa 8: assinatura da linha de base 4</h2>
+          <p class="deck-summary">Com o gate sem bloqueios, o aluno lê o relatório de qualidade, confere as limitações e digita a assinatura no terminal.</p>
+        </div>
+        <pre class="deck-prompt"><code>Gate SP4 — Geracao Guiada, Verificacao e Refinamento
+----------------------------------------------------
+A estrutura decidida se sustenta na pratica?
+30 regras | 59 artefatos | 0 bloqueio(s) | 0 alerta(s) | 1 informativo(s)
+
+PASSOU — o gate nao encerra a baseline. Art. II exige assinatura humana:
+  daia baseline sign SP4 --by "&lt;nome&gt;" --rationale "&lt;razao&gt;"</code></pre>
+        <p class="deck-note">Comando: <code>daia baseline sign SP4 --by "Seu Nome" --rationale "..."</code>. A justificativa diz o que foi conferido e quais limitações foram aceitas.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Fechamento</span>
+          <h2 class="deck-title">Síntese da aula</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>A implementação partiu da linha de base 3: quatro decisões, doze rotas, quatro telas e sete contratos de teste.</li>
+          <li>O Claude escreveu o código contrato por contrato, e os 18 testes passaram de vermelho para verde.</li>
+          <li>As regras de negócio da Aula 01 estão no núcleo, e cada uma tem teste que a confere.</li>
+          <li>A ligação com Gmail e Agenda é feita pelo Claude, com leitura restrita a um marcador e mensagem sempre em rascunho.</li>
+          <li>O relatório de qualidade registra as medidas e as limitações, e a linha de base 4 foi assinada pelo aluno.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Fechamento</span>
+          <h2 class="deck-title">Preparação para a Aula 05</h2>
+          <p class="deck-summary">A Aula 05, em 20/03, valida o CRM: uma demonstração com roteiro e o confronto do resultado com a hipótese registrada na Aula 01.</p>
+        </div>
+        <ol class="deck-steps">
+          <li>Terminar a SP4 do próprio projeto, com o gate sem bloqueios e a linha de base 4 assinada.</li>
+          <li>Usar o CRM por alguns dias com pedidos fictícios e anotar o que atrapalhou.</li>
+          <li>Reler a hipótese do direcionador e pensar em como ela seria medida com dados reais.</li>
+          <li>Quem optou pela conta Google de teste deixa os conectores ligados e o marcador criado.</li>
+        </ol>
+        <p class="deck-note">Material de apoio: <a href="../material/material_aula_04_implementacao_do_crm_com_claude.html">material da Aula 04</a>.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <img class="slide-logo-mini" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png" alt="Mackenzie">
+
+  <div class="slide-footer">
+    <div class="footer-links">
+      <a href="../../../../index.html" class="back-home">Hub</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html" class="back-home">IA nos Negócios</a>
+      <a href="../material/material_aula_04_implementacao_do_crm_com_claude.html" class="material-link">Material</a>
+    </div>
+    <div class="nav-wrapper">
+      <div class="nav-buttons"><button id="prev-btn" onclick="previousSlide()">&#8592; Anterior</button></div>
+      <div class="slide-counter"><span id="current-slide">1</span> / <span id="total-slides">1</span></div>
+      <div class="nav-buttons"><button id="next-btn" onclick="nextSlide()">Próximo &#8594;</button></div>
+    </div>
+    <button class="fullscreen-btn" onclick="toggleFullScreen()" title="Tela cheia">&#9974;</button>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll(".slide");
+    const totalSlides = slides.length;
+    document.getElementById("total-slides").textContent = totalSlides;
+    function showSlide(i) {
+      slides.forEach(slide => slide.classList.remove("active"));
+      slides[i].classList.add("active");
+      currentSlide = i;
+      document.getElementById("current-slide").textContent = i + 1;
+      document.getElementById("prev-btn").disabled = i === 0;
+      document.getElementById("next-btn").disabled = i === totalSlides - 1;
+    }
+    function nextSlide() { if (currentSlide < totalSlides - 1) showSlide(currentSlide + 1); }
+    function previousSlide() { if (currentSlide > 0) showSlide(currentSlide - 1); }
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    document.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight" || event.key === " ") {
+        event.preventDefault();
+        nextSlide();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        previousSlide();
+      } else if (event.key.toLowerCase() === "f") {
+        toggleFullScreen();
+      }
+    });
+    showSlide(0);
+  </script>
+</body>
+</html>

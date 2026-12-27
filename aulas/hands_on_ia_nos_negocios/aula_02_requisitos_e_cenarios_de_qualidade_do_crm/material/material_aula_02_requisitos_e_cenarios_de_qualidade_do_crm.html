@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png">
+  <title>Material Aula 02 — Requisitos e Cenários de Qualidade do CRM</title>
+  <link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="material-nav">
+      <a href="../../../../index.html">&larr; Hub de Disciplinas</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html">&larr; IA nos Negócios</a>
+      <a href="../slides/slide_aula_02_requisitos_e_cenarios_de_qualidade_do_crm.html">Ver Slide &rarr;</a>
+    </div>
+
+    <header class="hero">
+      <img class="logo-full" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_e4vyyw.png" alt="Universidade Presbiteriana Mackenzie">
+      <span class="kicker">Hands-on na Aplicação de IA nos Negócios &middot; Inteligência Artificial para Negócios Digitais</span>
+      <h1>Aula 02 — Requisitos e Cenários de Qualidade do CRM</h1>
+      <p class="meta">Aula 02 &middot; 27/02/2027 &middot; Sábado &middot; 8h30 &ndash; 12h10 &middot; online ao vivo</p>
+      <p>A aula percorre a segunda sprint do método DAIA-E. A partir da linha de base 1, são levantados os requisitos funcionais das atividades dentro do sistema, os requisitos não funcionais com cenário de qualidade mensurável, a prioridade de cada um e o modelo de dados, até a linha de base 2 assinada pelo aluno.</p>
+    </header>
+
+    <article class="material">
+
+      <section class="content-block" id="sumario">
+        <h2>Sumário</h2>
+        <ol>
+          <li><a href="#s1">Retomada e objetivo da aula</a></li>
+          <li><a href="#s2">Requisitos: conceito e processo</a></li>
+          <li><a href="#s3">Do modelo de negócio aos requisitos funcionais</a></li>
+          <li><a href="#s4">Requisitos não funcionais e cenários de qualidade</a></li>
+          <li><a href="#s5">Priorização dos cenários de qualidade</a></li>
+          <li><a href="#s6">Modelo de dados e rastreabilidade</a></li>
+          <li><a href="#s7">A IA na engenharia de requisitos</a></li>
+          <li><a href="#s8">Orientação para a atividade prática em sala</a></li>
+          <li><a href="#s9">Referências</a></li>
+        </ol>
+      </section>
+
+      <section class="content-block" id="s1">
+        <h2>1. Retomada e objetivo da aula</h2>
+        <p>A Aula 01 terminou com a linha de base 1 assinada. No projeto de referência, a Casa Lume, a assinatura cobre 21 artefatos: quatro partes interessadas, três preocupações, dois direcionadores com hipótese, duas personas, três processos em BPMN, seis atividades IDEF0 e a visão de negócio. Esse conjunto responde por que o sistema deve existir e para quem.</p>
+        <p>A SP2 responde à pergunta seguinte: o que o sistema precisa fazer e com que qualidade. A sprint transforma o modelo do negócio em requisitos, que são afirmações sobre o sistema escritas de modo que alguém possa conferir se foram cumpridas. Nenhuma tecnologia é escolhida nesta aula. Linguagem de programação, telas, forma de gravar os dados e forma de ligar o sistema ao e-mail são decisões da SP3, tomadas depois de os requisitos estarem assinados.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Elemento fixado na linha de base 1</th><th>Na Casa Lume</th><th>Uso na SP2</th></tr></thead>
+            <tbody>
+              <tr><td>Direcionadores</td><td>BD-retorno: reduzir os pedidos sem retorno de 35% para menos de 10%. BD-visibilidade: dar à gerente a carteira por etapa sem montagem manual</td><td>Todo requisito remete a um direcionador ou a uma preocupação</td></tr>
+              <tr><td>Personas</td><td>Vendedora e Gerente comercial</td><td>Fontes das entrevistas</td></tr>
+              <tr><td>Processos</td><td>Atender pedido de orçamento (atual e proposto) e acompanhar retorno</td><td>Cada tarefa de persona é uma pergunta sobre o que o sistema faz por ela</td></tr>
+              <tr><td>Atividades dentro do sistema</td><td>A1 Registrar pedido de orçamento, A2 Qualificar pedido, A4 Acompanhar retorno do cliente</td><td>Cada uma exige ao menos um requisito funcional</td></tr>
+              <tr><td>Atividades fora do sistema</td><td>A3 Elaborar proposta comercial (manual) e A5 Faturar pedido fechado (externa)</td><td>Não geram requisito funcional</td></tr>
+              <tr><td>Regras de negócio</td><td>RN1 a RN6</td><td>Origem de requisitos funcionais e não funcionais</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Uma mudança num artefato da SP1 feita agora, como mover a atividade A3 para dentro do sistema, invalida a assinatura da linha de base 1. O comando <code>daia baseline list</code> passa a mostrar a linha de base como inválida, e ela precisa ser assinada de novo antes de a SP2 continuar.</p>
+        <div class="note">
+          <strong>Resultado esperado ao fim da aula</strong>
+          <p>A pasta do projeto com os requisitos funcionais e não funcionais, os cenários de qualidade com medida e prioridade, o modelo de dados, o gate da SP2 sem bloqueios e a linha de base 2 assinada pelo aluno.</p>
+        </div>
+      </section>
+
+      <section class="content-block" id="s2">
+        <h2>2. Requisitos: conceito e processo</h2>
+        <p>O SWEBOK (<em>Software Engineering Body of Knowledge</em>) é o guia do corpo de conhecimento de engenharia de software, publicado pela IEEE Computer Society. A versão 4, de 2024, tem 18 áreas de conhecimento, e a primeira é requisitos de software. O guia trata o requisito como a expressão de uma necessidade ou de uma restrição que o software precisa atender para resolver um problema do mundo real. A definição tem duas consequências para a aula. A primeira é que o requisito parte do problema, e por isso só pode ser escrito depois da SP1. A segunda é que ele precisa ser verificável: um requisito que ninguém consegue conferir não orienta quem constrói nem quem aceita o sistema.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Tipo</th><th>O que declara</th><th>Na Casa Lume</th></tr></thead>
+            <tbody>
+              <tr><td>Requisito funcional</td><td>Um comportamento: o que o sistema faz</td><td>O sistema deve listar, por vendedora, os pedidos com retorno vencido ou marcado para o dia</td></tr>
+              <tr><td>Requisito não funcional</td><td>Uma qualidade: como o sistema se comporta ao fazer</td><td>Nenhuma mensagem é enviada ao cliente sem revisão da vendedora</td></tr>
+              <tr><td>Restrição</td><td>Um limite imposto de fora à solução</td><td>O tratamento dos dados de clientes obedece à LGPD</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>2.1 As quatro atividades de requisitos</h3>
+        <p>O capítulo de requisitos do SWEBOK organiza o trabalho em quatro atividades, além dos fundamentos e do gerenciamento. Elas não formam uma linha reta: a validação costuma devolver perguntas para a elicitação, e a análise costuma mostrar que dois requisitos se contradizem.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Atividade</th><th>Pergunta</th><th>Como aparece na aula</th></tr></thead>
+            <tbody>
+              <tr><td>Elicitação</td><td>O que as pessoas e o processo precisam?</td><td>Entrevista conduzida pelo Claude sobre cada atividade da fronteira e cada tarefa das personas</td></tr>
+              <tr><td>Análise</td><td>Os requisitos se contradizem? Qual vem primeiro?</td><td>Prioridade MoSCoW dos requisitos e priorização dos cenários de qualidade</td></tr>
+              <tr><td>Especificação</td><td>Como registrar de forma que possa ser conferido?</td><td>Artefatos RF, RNF e QS em <code>.daia/model/</code>; tabela em <code>docs/requisitos/requisitos.md</code></td></tr>
+              <tr><td>Validação</td><td>O que foi escrito é o que o negócio precisa?</td><td>Parecer da camada de requisitos, gate da SP2 e leitura do aluno antes da assinatura</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>2.2 Ligação com as classes de requisito do BABOK</h3>
+        <p>As classes de requisito do BABOK, vistas na Aula 01, correspondem a artefatos do projeto. A correspondência mostra o que a SP2 acrescenta: os requisitos de solução. Os requisitos de negócio e de parte interessada já estão na linha de base 1.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Classe do BABOK</th><th>Artefato no projeto</th><th>Sprint</th><th>Exemplo</th></tr></thead>
+            <tbody>
+              <tr><td>Requisito de negócio</td><td>Direcionador (BD)</td><td>SP1</td><td>BD-retorno</td></tr>
+              <tr><td>Requisito de parte interessada</td><td>Persona (PER) e preocupação (CON)</td><td>SP1</td><td>A vendedora quer saber, ao abrir o dia, quais clientes esperam retorno</td></tr>
+              <tr><td>Requisito de solução, funcional</td><td>Requisito funcional (RF)</td><td>SP2</td><td>RF-retornos-do-dia</td></tr>
+              <tr><td>Requisito de solução, não funcional</td><td>Requisito não funcional (RNF) e cenário de qualidade (QS)</td><td>SP2</td><td>RNF-revisao-humana e QS-sem-envio-automatico</td></tr>
+              <tr><td>Requisito de transição</td><td>Registrado na validação</td><td>SP5</td><td>Importar para o CRM os pedidos abertos na planilha</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O método torna a ligação obrigatória. Todo requisito tem o campo <code>traces_to</code>, que aponta para o direcionador, a preocupação, o processo ou a atividade de que ele deriva. O gate bloqueia o requisito sem origem, e o comando <code>daia trace</code> mostra a cadeia inteira.</p>
+      </section>
+
+      <section class="content-block" id="s3">
+        <h2>3. Do modelo de negócio aos requisitos funcionais</h2>
+        <h3>3.1 A fronteira define a cobertura</h3>
+        <p>Na Aula 01, cada atividade da decomposição IDEF0 foi marcada como dentro do sistema, manual ou externa. Na SP2, essa marcação vira regra de cobertura. Cada atividade folha dentro do sistema precisa de ao menos um requisito funcional; se não tiver, o gate bloqueia com a regra ELI-ACTIVITY-COVERAGE. No sentido inverso, um requisito que deriva de atividade manual ou externa gera o alerta ELI-BOUNDARY, com o pedido de confirmar se a fronteira mudou.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Atividade</th><th>Fronteira</th><th>Requisitos funcionais</th></tr></thead>
+            <tbody>
+              <tr><td>A1 Registrar pedido de orçamento</td><td>Sistema</td><td>RF-registrar-pedido</td></tr>
+              <tr><td>A2 Qualificar pedido</td><td>Sistema</td><td>RF-qualificar-pedido</td></tr>
+              <tr><td>A3 Elaborar proposta comercial</td><td>Manual</td><td>Nenhum</td></tr>
+              <tr><td>A4 Acompanhar retorno do cliente</td><td>Sistema</td><td>RF-agendar-retorno, RF-retornos-do-dia, RF-mover-etapa, RF-carteira, RF-historico, RF-rascunho-retorno, RF-indicadores</td></tr>
+              <tr><td>A5 Faturar pedido fechado</td><td>Externa</td><td>Nenhum</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O alerta de fronteira trata um desvio frequente. Durante a entrevista, é comum alguém pedir que o sistema também gere a proposta, com preço e desconto. O pedido pode ser legítimo, mas ele contradiz o que foi assinado: a atividade A3 ficou com as pessoas porque preço e desconto são decisão da vendedora e da gerente. O caminho correto é voltar à SP1, mudar a fronteira e assinar de novo. Aceitar o requisito sem mudar a fronteira faz o sistema crescer sobre uma decisão que ninguém tomou.</p>
+        <h3>3.2 Técnicas de elicitação e fontes</h3>
+        <p>Cada requisito registra, no campo <code>elicitation</code>, a técnica pela qual foi levantado e as fontes consultadas. As fontes são artefatos da SP1: personas, partes interessadas, processos ou atividades. O registro é feito no momento da elicitação, e o gate bloqueia o requisito sem técnica ou sem fonte (regra ELI-SOURCE). O método aceita nove técnicas.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Técnica</th><th>Identificador</th><th>De onde vem o requisito</th><th>No caso</th></tr></thead>
+            <tbody>
+              <tr><td>Entrevista</td><td><code>interview</code></td><td>Do que a pessoa diz que precisa</td><td>RF-retornos-do-dia, RF-qualificar-pedido, RF-carteira</td></tr>
+              <tr><td>Análise de processo</td><td><code>process-analysis</code></td><td>Das tarefas do BPMN e das atividades IDEF0</td><td>RF-registrar-pedido, RF-agendar-retorno, RF-mover-etapa</td></tr>
+              <tr><td>Análise de documentos</td><td><code>document-analysis</code></td><td>De planilhas, mensagens e relatórios em uso</td><td>RF-historico, RF-indicadores</td></tr>
+              <tr><td>Cenário de uso</td><td><code>usage-scenario</code></td><td>De uma situação narrada passo a passo</td><td>RF-rascunho-retorno</td></tr>
+              <tr><td>Oficina</td><td><code>workshop</code></td><td>De uma sessão com várias partes interessadas</td><td>Não usada</td></tr>
+              <tr><td>Observação</td><td><code>observation</code></td><td>Do acompanhamento do trabalho real</td><td>Não usada</td></tr>
+              <tr><td>Prototipagem</td><td><code>prototyping</code></td><td>Da reação das pessoas a um esboço</td><td>Não usada</td></tr>
+              <tr><td>Questionário</td><td><code>survey</code></td><td>De respostas de muitas pessoas às mesmas perguntas</td><td>Não usada</td></tr>
+              <tr><td>Mapeamento de histórias de usuário</td><td><code>user-story-mapping</code></td><td>Da jornada da pessoa, dividida em passos</td><td>Não usada</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A técnica mais forte para um requisito é aquela em que a fonte é a própria pessoa que executa a tarefa. A análise de processo, sozinha, tende a produzir o requisito que o diagrama sugere, e o diagrama foi escrito por quem modelou. Por isso, na prática, a entrevista é conduzida com as respostas do aluno, que fala pelo negócio, e a análise de processo serve de roteiro para a entrevista não esquecer nenhuma tarefa.</p>
+        <h3>3.3 Anatomia de um requisito funcional</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Campo do arquivo</th><th>RF-registrar-pedido</th></tr></thead>
+            <tbody>
+              <tr><td><code>type</code></td><td>functional</td></tr>
+              <tr><td><code>statement</code></td><td>O sistema deve registrar o contato e o pedido de orçamento a partir de uma conversa de e-mail, guardando remetente, assunto, data, resumo e o identificador da conversa, na etapa Novo</td></tr>
+              <tr><td><code>traces_to</code></td><td>IDF-A1, BP-atender-pedido, BD-retorno</td></tr>
+              <tr><td><code>elicitation.technique</code></td><td>process-analysis</td></tr>
+              <tr><td><code>elicitation.sources</code></td><td>BP-atender-pedido, IDF-A1, PER-vendedora</td></tr>
+              <tr><td><code>priority</code></td><td>must</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O enunciado diz o que é guardado (remetente, assunto, data, resumo e identificador da conversa) e em que estado o pedido fica (etapa Novo). Ele não diz como a conversa é lida nem em que tela o pedido aparece. O identificador da conversa aparece no enunciado porque é ele que permite reconhecer, numa segunda importação, que o pedido já existe.</p>
+        <h3>3.4 Redação do enunciado</h3>
+        <p>Quatro defeitos de redação se repetem nos requisitos escritos pela primeira vez, por pessoas ou pela IA.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Redação fraca</th><th>Problema</th><th>Redação que pode ser conferida</th></tr></thead>
+            <tbody>
+              <tr><td>O sistema deve gerenciar os pedidos</td><td>O verbo não diz o que acontece</td><td>O sistema deve mover o pedido entre as etapas Novo, Qualificado, Proposta enviada, Em negociação, Ganho e Perdido, exigindo o motivo quando a etapa for Perdido</td></tr>
+              <tr><td>A tela inicial mostra os retornos em vermelho</td><td>Descreve a tela, que é decisão da SP3</td><td>O sistema deve listar, por vendedora, os pedidos com retorno vencido ou marcado para o dia</td></tr>
+              <tr><td>O sistema deve ler o Gmail pela API</td><td>Escolhe a tecnologia antes da comparação de alternativas</td><td>O sistema deve registrar o contato e o pedido de orçamento a partir de uma conversa de e-mail</td></tr>
+              <tr><td>O sistema deve cadastrar, qualificar e acompanhar o pedido</td><td>Três comportamentos num requisito só</td><td>Um requisito para cada comportamento</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O teste de leitura é o mesmo para os quatro: uma pessoa que não participou da conversa consegue dizer, olhando o sistema, se o enunciado foi cumprido? Quando a resposta depende de interpretar um verbo como "gerenciar" ou "apoiar", o enunciado precisa ser reescrito.</p>
+        <h3>3.5 Os nove requisitos funcionais do caso</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Requisito</th><th>Enunciado</th><th>Origem</th><th>Técnica</th><th>Prioridade</th></tr></thead>
+            <tbody>
+              <tr><td>RF-registrar-pedido</td><td>O sistema deve registrar o contato e o pedido de orçamento a partir de uma conversa de e-mail, guardando remetente, assunto, data, resumo e o identificador da conversa, na etapa Novo</td><td>A1</td><td>Análise de processo</td><td>must</td></tr>
+              <tr><td>RF-qualificar-pedido</td><td>O sistema deve registrar valor estimado, prazo desejado e vendedora responsável de um pedido e movê-lo para a etapa Qualificado; pedido com valor estimado acima de R$ 50 mil fica marcado como aguardando aprovação da gerente</td><td>A2</td><td>Entrevista</td><td>must</td></tr>
+              <tr><td>RF-agendar-retorno</td><td>O sistema deve manter, em todo pedido aberto, a data do próximo retorno; ao registrar a proposta enviada, a data sugerida é de dois dias úteis</td><td>A4</td><td>Análise de processo</td><td>must</td></tr>
+              <tr><td>RF-retornos-do-dia</td><td>O sistema deve listar, por vendedora, os pedidos com retorno vencido ou marcado para o dia</td><td>A4</td><td>Entrevista</td><td>must</td></tr>
+              <tr><td>RF-mover-etapa</td><td>O sistema deve mover o pedido entre as etapas Novo, Qualificado, Proposta enviada, Em negociação, Ganho e Perdido, exigindo o motivo quando a etapa for Perdido</td><td>A4</td><td>Análise de processo</td><td>must</td></tr>
+              <tr><td>RF-carteira</td><td>O sistema deve mostrar a carteira de pedidos abertos por etapa e por vendedora, com a soma do valor estimado de cada etapa</td><td>A4</td><td>Entrevista</td><td>must</td></tr>
+              <tr><td>RF-historico</td><td>O sistema deve registrar as interações de cada pedido (e-mail, ligação ou reunião), com data, autor e resumo</td><td>A4</td><td>Análise de documentos</td><td>should</td></tr>
+              <tr><td>RF-rascunho-retorno</td><td>O sistema deve preparar, para um pedido com retorno vencido, o texto de uma mensagem de retorno a ser salvo como rascunho no e-mail da vendedora</td><td>A4</td><td>Cenário de uso</td><td>should</td></tr>
+              <tr><td>RF-indicadores</td><td>O sistema deve calcular, por mês, o percentual de pedidos sem retorno em dez dias úteis e o tempo médio até o primeiro retorno</td><td>A4</td><td>Análise de documentos</td><td>should</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A lista pode ser lida contra a linha de base 1. As regras RN1 e RN2 (todo pedido tem responsável e data de próximo retorno) aparecem em RF-qualificar-pedido e RF-agendar-retorno. A regra RN4 (aprovação acima de R$ 50 mil) aparece em RF-qualificar-pedido. A regra RN6 (pedido perdido registra o motivo) aparece em RF-mover-etapa. O requisito RF-indicadores existe para a hipótese do direcionador BD-retorno poder ser medida na SP5: sem ele, o sistema seria entregue sem meio de conferir se os pedidos sem retorno caíram.</p>
+        <h3>3.6 Prioridade pelo MoSCoW</h3>
+        <p>A técnica MoSCoW, difundida pelo método DSDM, classifica cada requisito em quatro níveis. O nome vem das iniciais em inglês: <em>must</em>, <em>should</em>, <em>could</em> e <em>won't</em>.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Nível</th><th>Significado</th><th>No caso</th></tr></thead>
+            <tbody>
+              <tr><td><code>must</code></td><td>Sem ele a entrega não resolve o problema</td><td>Registrar, qualificar, agendar retorno, retornos do dia, mover etapa e carteira</td></tr>
+              <tr><td><code>should</code></td><td>Importante, mas a entrega funciona sem ele</td><td>Histórico, rascunho de retorno e indicadores</td></tr>
+              <tr><td><code>could</code></td><td>Desejável, entra se houver tempo</td><td>Nenhum requisito nesta versão</td></tr>
+              <tr><td><code>wont</code></td><td>Fica fora desta versão, por decisão registrada</td><td>Nenhum requisito nesta versão</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>No caso, as prioridades foram decididas pela gerente comercial. No método, a prioridade é sempre decisão de uma pessoa do negócio, e o prompt da prática instrui o Claude a perguntar, sem atribuir. O nível <code>wont</code> tem uma função própria: registra o que foi pedido e recusado, com a decisão de quem recusou. Sem o registro, o mesmo pedido volta semanas depois como se fosse novo.</p>
+      </section>
+
+      <section class="content-block" id="s4">
+        <h2>4. Requisitos não funcionais e cenários de qualidade</h2>
+        <p>O requisito não funcional declara uma qualidade do sistema. Ele costuma nascer de uma preocupação registrada na SP1 ou de uma regra de negócio. Na Casa Lume, a preocupação com os dados dos clientes e a regra RN5, de que nenhuma mensagem sai sem revisão da vendedora, deram origem aos dois requisitos não funcionais de maior prioridade.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Requisito</th><th>Enunciado</th><th>Origem</th><th>Técnica</th><th>Prioridade</th></tr></thead>
+            <tbody>
+              <tr><td>RNF-revisao-humana</td><td>Nenhuma mensagem é enviada ao cliente sem revisão da vendedora</td><td>CON-retorno, CON-dados-clientes</td><td>Entrevista</td><td>must</td></tr>
+              <tr><td>RNF-dados-locais</td><td>Os dados de contato e as mensagens dos clientes ficam no computador da Casa Lume e não são expostos na rede</td><td>CON-dados-clientes</td><td>Entrevista</td><td>must</td></tr>
+              <tr><td>RNF-sem-duplicidade</td><td>Importar a mesma conversa de e-mail mais de uma vez não cria pedido duplicado</td><td>CON-retorno, CON-visibilidade</td><td>Cenário de uso</td><td>must</td></tr>
+              <tr><td>RNF-gravacao-segura</td><td>Uma falha durante a gravação não corrompe os dados já registrados</td><td>CON-visibilidade</td><td>Análise de processo</td><td>should</td></tr>
+              <tr><td>RNF-tempo-carteira</td><td>A carteira abre sem espera perceptível com o volume de um ano de pedidos</td><td>CON-visibilidade</td><td>Entrevista</td><td>should</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>4.1 ISO/IEC 25010:2023 como vocabulário</h3>
+        <p>A norma ISO/IEC 25010:2023 define um modelo de qualidade de produto com nove características, cada uma dividida em subcaracterísticas. A edição de 2023 substituiu a de 2011, que tinha oito: usabilidade passou a se chamar capacidade de interação, portabilidade passou a se chamar flexibilidade, e a segurança de operação foi acrescentada. No método, a norma serve de lista de conferência para nenhuma qualidade ser esquecida, e não de formulário a preencher por inteiro.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Característica</th><th>Nome na norma</th><th>Pergunta</th><th>No caso</th></tr></thead>
+            <tbody>
+              <tr><td>Adequação funcional</td><td><em>functional suitability</em></td><td>O sistema faz o que o processo precisa?</td><td>Coberta pelos requisitos funcionais</td></tr>
+              <tr><td>Eficiência de desempenho</td><td><em>performance efficiency</em></td><td>Responde no tempo, com os recursos disponíveis?</td><td>QS-carteira-tempo</td></tr>
+              <tr><td>Compatibilidade</td><td><em>compatibility</em></td><td>Convive e troca dados com outros sistemas?</td><td>Sem cenário</td></tr>
+              <tr><td>Capacidade de interação</td><td><em>interaction capability</em></td><td>As pessoas conseguem usar o sistema?</td><td>Sem cenário</td></tr>
+              <tr><td>Confiabilidade</td><td><em>reliability</em></td><td>Funciona sem falhar e sem perder dado?</td><td>QS-importacao-sem-duplicar, QS-gravacao-atomica</td></tr>
+              <tr><td>Segurança da informação</td><td><em>security</em></td><td>Protege o dado de acesso indevido?</td><td>QS-escuta-local</td></tr>
+              <tr><td>Manutenibilidade</td><td><em>maintainability</em></td><td>Pode ser alterado sem quebrar?</td><td>Sem cenário</td></tr>
+              <tr><td>Flexibilidade</td><td><em>flexibility</em></td><td>Adapta-se a outro ambiente ou a outro volume?</td><td>Sem cenário</td></tr>
+              <tr><td>Segurança de operação</td><td><em>safety</em></td><td>Evita dano a pessoas e ao negócio?</td><td>QS-sem-envio-automatico</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O português usa a mesma palavra para dois termos da norma. Neste material, segurança da informação traduz <em>security</em>, a proteção contra acesso indevido, e segurança de operação traduz <em>safety</em>, a prevenção de dano causado pelo próprio funcionamento do sistema. O envio de uma mensagem errada a um cliente, sem que ninguém tenha lido, é um dano do segundo tipo.</p>
+        <h3>4.2 O problema do adjetivo</h3>
+        <p>O requisito RNF-tempo-carteira diz que a carteira abre "sem espera perceptível". A frase registra o que a gerente disse, mas não pode ser testada: não informa com quantos pedidos, em quanto tempo nem o que conta como espera. O mesmo vale para "os dados ficam seguros" e "a importação é confiável". Enquanto a qualidade é um adjetivo, quem constrói escolhe o próprio critério, e a divergência aparece na entrega.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Adjetivo</th><th>Pergunta sem resposta</th><th>Medida no caso</th></tr></thead>
+            <tbody>
+              <tr><td>A carteira abre rápido</td><td>Rápido com quantos pedidos? Em quanto tempo?</td><td>Tempo de cálculo da carteira (p95) abaixo de 200 ms, com 2.200 pedidos</td></tr>
+              <tr><td>Os dados ficam seguros</td><td>Seguros contra quem? O que conta como violação?</td><td>0 endereços de escuta diferentes de 127.0.0.1</td></tr>
+              <tr><td>A importação é confiável</td><td>O que acontece na segunda importação?</td><td>0 pedidos duplicados ao importar duas vezes as mesmas 20 conversas</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O método resolve o problema com duas regras do gate. A regra NFR-SCENARIO bloqueia o requisito não funcional sem cenário de qualidade. A regra SCENARIO-MEASURABLE bloqueia o cenário cujo limiar está vazio ou preenchido com um marcador como "a definir" ou "tbd". A segunda regra só reconhece marcadores literais. Um limiar numérico inventado, ou um limiar vago escrito de outro modo, passa pelo gate, e a conferência cabe a quem assina.</p>
+        <p>A sigla p95, que aparece na medida do tempo, indica o percentil 95: o valor abaixo do qual ficam 95% das medições. Ele é usado no lugar da média porque a média esconde as aberturas lentas, que são as que a pessoa percebe.</p>
+        <h3>4.3 O cenário em seis partes</h3>
+        <p>O cenário de qualidade descreve uma situação concreta em que a qualidade é posta à prova. A estrutura em seis partes é a de Bass, Clements e Kazman, em <em>Software Architecture in Practice</em>.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Parte</th><th>Pergunta</th><th>QS-sem-envio-automatico</th></tr></thead>
+            <tbody>
+              <tr><td>Fonte do estímulo</td><td>Quem ou o que provoca a situação?</td><td>Rotina de retornos do dia</td></tr>
+              <tr><td>Estímulo</td><td>O que acontece?</td><td>Prepara mensagens de retorno para dez pedidos com retorno vencido</td></tr>
+              <tr><td>Artefato</td><td>Que parte do sistema é atingida?</td><td>Módulo de retornos</td></tr>
+              <tr><td>Ambiente</td><td>Em que condição o sistema está?</td><td>Operação normal</td></tr>
+              <tr><td>Resposta</td><td>O que o sistema faz?</td><td>Cada mensagem é devolvida como rascunho, com a marca de revisão pendente, e nenhuma é enviada</td></tr>
+              <tr><td>Medida da resposta</td><td>Que número decide se a resposta foi adequada?</td><td>Mensagens enviadas sem revisão: igual a 0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A medida da resposta tem quatro campos no arquivo: métrica, operador, limiar e unidade. O ambiente costuma carregar a condição que torna a medida significativa. No cenário do tempo da carteira, o ambiente é a base com 2.200 pedidos, o volume de um ano; o mesmo limiar de 200 ms medido com dez pedidos não diria nada.</p>
+        <h3>4.4 Os cinco cenários do caso</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Cenário</th><th>Característica e subcaracterística</th><th>Estímulo e ambiente</th><th>Métrica</th><th>Operador e limiar</th></tr></thead>
+            <tbody>
+              <tr><td>QS-sem-envio-automatico</td><td>Segurança de operação (<em>operational constraint</em>)</td><td>A rotina de retornos prepara mensagens para dez pedidos com retorno vencido, em operação normal</td><td>Mensagens enviadas sem revisão</td><td>== 0 mensagens</td></tr>
+              <tr><td>QS-escuta-local</td><td>Segurança da informação (<em>confidentiality</em>)</td><td>Outro computador da mesma rede tenta abrir o endereço do CRM, em execução no computador da vendedora</td><td>Endereços de escuta diferentes de 127.0.0.1</td><td>== 0 endereços</td></tr>
+              <tr><td>QS-importacao-sem-duplicar</td><td>Confiabilidade (<em>faultlessness</em>)</td><td>A rotina de importação importa duas vezes as mesmas 20 conversas, numa base com pedidos já registrados</td><td>Pedidos duplicados</td><td>== 0 pedidos</td></tr>
+              <tr><td>QS-gravacao-atomica</td><td>Confiabilidade (<em>recoverability</em>)</td><td>A gravação é interrompida depois de escrever o arquivo temporário, numa base com 100 pedidos</td><td>Pedidos confirmados que se perdem</td><td>== 0 pedidos</td></tr>
+              <tr><td>QS-carteira-tempo</td><td>Eficiência de desempenho (<em>time behaviour</em>)</td><td>A gerente abre a carteira por etapa, numa base com 2.200 pedidos</td><td>Tempo de cálculo da carteira (p95)</td><td>&lt; 200 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Os cenários já antecipam o trabalho das próximas aulas. Na SP3, cada um vira um contrato de teste, escrito antes do código. Na SP4, o teste é executado, e o relatório de qualidade registra a medida obtida ao lado do limiar.</p>
+      </section>
+
+      <section class="content-block" id="s5">
+        <h2>5. Priorização dos cenários de qualidade</h2>
+        <p>Os cenários não têm o mesmo peso. Alguns são obrigatórios e simples de garantir; outros são importantes e difíceis, e são esses que decidem a arquitetura. A priorização dá a cada cenário duas notas, na escala H (alta), M (média) e L (baixa): a importância para o negócio e a dificuldade técnica de atender.</p>
+        <p>A classificação por importância e dificuldade vem da árvore de utilidade do ATAM (<em>Architecture Tradeoff Analysis Method</em>), e a oficina em que as partes interessadas produzem e priorizam os cenários é o QAW (<em>Quality Attribute Workshop</em>). Os dois são do SEI, o instituto de engenharia de software da Universidade Carnegie Mellon. Na oficina, a importância é dada por quem responde pelo negócio, e a dificuldade, por quem conhece a técnica. Na disciplina, o aluno fala pelo negócio e decide a importância; o Claude propõe a dificuldade, com uma frase de justificativa, e o aluno confirma.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Cenário</th><th>Importância</th><th>Dificuldade</th><th>Leitura</th></tr></thead>
+            <tbody>
+              <tr><td>QS-importacao-sem-duplicar</td><td>H</td><td>M</td><td>Principal direcionador de arquitetura do caso: a forma de identificar o pedido precisa ser decidida</td></tr>
+              <tr><td>QS-sem-envio-automatico</td><td>H</td><td>L</td><td>Obrigatório e simples de garantir</td></tr>
+              <tr><td>QS-escuta-local</td><td>H</td><td>L</td><td>Obrigatório e simples de garantir</td></tr>
+              <tr><td>QS-gravacao-atomica</td><td>M</td><td>M</td><td>Pede cuidado na forma de gravar os dados</td></tr>
+              <tr><td>QS-carteira-tempo</td><td>M</td><td>L</td><td>Conferido por teste, sem decisão especial</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O par (H,H), importância alta e dificuldade alta, marca o cenário que pode inviabilizar o projeto e que a arquitetura precisa resolver primeiro. O caso não tem nenhum, o que é compatível com um sistema local para duas usuárias. O par (L,L) pede outra pergunta: se o cenário importa pouco e é fácil, vale a pena mantê-lo? Quando duas pessoas discordam da nota, a divergência é registrada; calcular uma média esconde a informação de que o negócio não está de acordo.</p>
+        <h3>5.1 Características sem cenário</h3>
+        <p>No caso, quatro das oito características não funcionais ficaram sem cenário: compatibilidade, capacidade de interação, manutenibilidade e flexibilidade. O gate informa a ausência pela regra CHARACTERISTIC-COVERAGE, de nível informativo, e não bloqueia. A mensagem do gate diz que a cobertura total não é exigida e que a ausência deliberada é uma decisão registrável.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Característica</th><th>Viraria cenário se</th></tr></thead>
+            <tbody>
+              <tr><td>Compatibilidade</td><td>O CRM tivesse de trocar dados diretamente com o sistema de gestão da loja</td></tr>
+              <tr><td>Capacidade de interação</td><td>Houvesse meta de tempo de aprendizado ou exigência de acessibilidade a medir</td></tr>
+              <tr><td>Manutenibilidade</td><td>Outra equipe fosse manter o código</td></tr>
+              <tr><td>Flexibilidade</td><td>O CRM tivesse de rodar em outro ambiente ou atender dezenas de vendedoras</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A diferença entre ausência deliberada e esquecimento está no registro. Quem assina a linha de base 2 leu a lista e aceitou as quatro ausências, e a aceitação aparece na justificativa da assinatura. Na Aula 04, o relatório de qualidade repete as quatro características na seção de limitações, para quem receber o sistema saber o que não foi medido.</p>
+      </section>
+
+      <section class="content-block" id="s6">
+        <h2>6. Modelo de dados e rastreabilidade</h2>
+        <h3>6.1 Modelo de dados</h3>
+        <p>Os requisitos citam coisas que o sistema guarda: contato, pedido, etapa, data de retorno, interação. O modelo de dados reúne essas coisas em entidades, com atributos e relações. No método, ele é a visão de informação do sistema, registrada no artefato <code>VW-information</code> e no documento <code>docs/requisitos/modelo-de-dados.md</code>. A visão diz o que é guardado, e ainda não diz onde nem em que formato, que são decisões da SP3.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Entidade</th><th>Atributos</th><th>Regra</th></tr></thead>
+            <tbody>
+              <tr><td>Contato</td><td>id, nome, email, empresa</td><td>O e-mail identifica o contato</td></tr>
+              <tr><td>Pedido</td><td>id, conversaId, assunto, etapa, valorEstimado, prazoDesejado, responsavel, proximoRetorno, aguardaAprovacao, motivoPerda</td><td>O identificador da conversa de e-mail identifica o pedido; pedido aberto tem responsável e próximo retorno</td></tr>
+              <tr><td>Interação</td><td>id, tipo, data, autor, resumo</td><td>Pertence a um pedido; o tipo é e-mail, ligação ou reunião</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Um contato faz vários pedidos, e um pedido registra várias interações. Cada atributo tem origem num requisito: <code>conversaId</code> vem de RF-registrar-pedido e sustenta o cenário de não duplicar; <code>aguardaAprovacao</code> vem de RF-qualificar-pedido e da regra RN4; <code>motivoPerda</code> vem de RF-mover-etapa e da regra RN6; <code>proximoRetorno</code> vem de RF-agendar-retorno e da regra RN2. Um atributo sem requisito que o justifique é candidato a sair do modelo, e um requisito que cita um dado ausente do modelo indica atributo faltando.</p>
+        <p>O documento traz o diagrama em Mermaid, uma notação de texto para diagramas. Para ver o desenho, o bloco de código é colado em <a href="https://mermaid.live" target="_blank" rel="noopener noreferrer">mermaid.live</a>.</p>
+        <h3>6.2 Rastreabilidade</h3>
+        <p>Como cada artefato aponta para os artefatos de que depende, a ferramenta consegue percorrer a cadeia. O comando abaixo parte de um requisito e sobe até o negócio.</p>
+        <pre class="is-wrap"><code>daia trace RF-registrar-pedido --up</code></pre>
+        <pre class="is-wrap"><code>Rastreio a montante de RF-registrar-pedido
+------------------------------------------
+RF-registrar-pedido Requirement O sistema deve registrar o contato e o pedido de orçamento
+  BD-retorno BusinessDriver Reduzir os pedidos de orçamento corporativo que ficam sem
+    STK-cliente Stakeholder Cliente corporativo
+    STK-gerente-comercial
+    STK-vendedora
+  BP-atender-pedido BusinessProcess Atender pedido de orçamento
+    BD-retorno
+    IDF-A0 Idef0Activity Gerir o relacionamento com clientes corporativos
+    PER-gerente Persona Gerente comercial
+    PER-vendedora Persona Vendedora
+  IDF-A1 Idef0Activity Registrar pedido de orçamento
+    IDF-A0
+  PER-vendedora</code></pre>
+        <p>A saída foi resumida: no terminal, cada parte interessada aparece seguida das suas preocupações. A leitura é de cima para baixo. O requisito de registrar o pedido existe porque sustenta o direcionador BD-retorno, realiza a atividade A1 e faz parte do processo Atender pedido de orçamento, executado pelas personas Vendedora e Gerente comercial.</p>
+        <p>A rastreabilidade tem dois usos práticos. O primeiro é responder à pergunta "por que o sistema faz isso?", que aparece meses depois, quando ninguém lembra a conversa. O segundo é medir o efeito de uma mudança: o comando <code>daia impact</code>, usado nas próximas aulas, mostra o que é afetado quando um artefato muda.</p>
+      </section>
+
+      <section class="content-block" id="s7">
+        <h2>7. A IA na engenharia de requisitos</h2>
+        <p>A entrevista de requisitos é uma tarefa em que o modelo de linguagem ajuda de forma direta: ele não se cansa de perguntar, percorre todas as atividades da fronteira e reescreve a fala solta no formato do enunciado. Os mesmos mecanismos produzem três erros previsíveis, e os três têm aparência de trabalho bem feito.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Erro</th><th>Como aparece</th><th>Como conferir</th></tr></thead>
+            <tbody>
+              <tr><td>Requisito além da fronteira</td><td>O sistema passa a gerar a proposta ou a emitir a nota, porque CRMs costumam fazer isso</td><td>Comparar a origem de cada requisito com a fronteira assinada; o gate emite o alerta ELI-BOUNDARY</td></tr>
+              <tr><td>Requisito sem fonte</td><td>Função comum em sistemas do mesmo tipo, como relatório de comissão, que ninguém pediu na entrevista</td><td>Perguntar, para cada requisito, quem pediu e em que resposta; a fonte registrada precisa ser verdadeira</td></tr>
+              <tr><td>Limiar inventado</td><td>Número plausível, como 200 ms ou 99,9%, que ninguém informou</td><td>Perguntar de onde veio o número; se não veio de ninguém, o cenário fica pendente até ser medido ou decidido</td></tr>
+              <tr><td>Prioridade atribuída</td><td>Todos os requisitos marcados como must, ou prioridade decidida pelo que parece mais importante</td><td>Refazer a pergunta a quem responde pelo negócio</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O gate cobre parte da conferência. Ele verifica se o requisito tem origem em processo ou atividade, se registra técnica e fontes, se toda atividade dentro do sistema está coberta e se todo requisito não funcional tem cenário com limiar. Ele não verifica se a fonte registrada disse aquilo, se o requisito é necessário nem se o limiar é o certo para o negócio. A skill de validação da SP2 faz uma segunda leitura e escreve um parecer com as perguntas que dependem de decisão humana, mas o parecer também é produzido pela IA.</p>
+        <p>Por isso a leitura do aluno antes da assinatura tem um roteiro: ler a tabela de requisitos linha por linha, perguntar de cada um quem pediu, e ler o limiar de cada cenário perguntando de onde veio o número.</p>
+      </section>
+
+      <section class="content-block" id="s8">
+        <h2>8. Orientação para a atividade prática em sala</h2>
+        <p>A prática dura cem minutos e percorre a SP2 inteira. O professor executa cada etapa com a Casa Lume na tela compartilhada, e cada aluno repete a etapa no próprio projeto, na pasta em que a linha de base 1 foi assinada. O ambiente é o da Aula 01: aba Code do Claude Desktop, Node.js e <code>daia</code>.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Horário</th><th>Etapa</th><th>O que fica na pasta do projeto</th></tr></thead>
+            <tbody>
+              <tr><td>10h20 &ndash; 10h30</td><td>0. Retomada</td><td>Bloqueios iniciais da SP2 lidos</td></tr>
+              <tr><td>10h30 &ndash; 10h55</td><td>1. Requisitos funcionais</td><td>Artefatos RF e <code>docs/requisitos/requisitos.md</code></td></tr>
+              <tr><td>10h55 &ndash; 11h20</td><td>2. Cenários de qualidade</td><td>Artefatos RNF e QS</td></tr>
+              <tr><td>11h20 &ndash; 11h40</td><td>3. Prioridades e modelo de dados</td><td>Prioridade dos cenários, <code>modelo-de-dados.md</code> e VW-information</td></tr>
+              <tr><td>11h40 &ndash; 11h52</td><td>4. Parecer e gate</td><td><code>daia gate SP2</code> sem bloqueios</td></tr>
+              <tr><td>11h52 &ndash; 12h00</td><td>5. Linha de base 2</td><td>Assinatura registrada em <code>.daia/baselines/</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Etapa 0. Retomada do projeto</h3>
+        <ol class="steps">
+          <li>Abrir o Claude Desktop, aba Code, ambiente Local, e abrir a pasta do projeto.</li>
+          <li>Enviar o pedido abaixo.</li>
+          <li>Conferir que a SP1 aparece como assinada. Se aparecer como inválida, um artefato mudou depois da assinatura: reler a mudança e assinar de novo, como na etapa 5 da Aula 01.</li>
+        </ol>
+        <pre class="is-wrap"><code>Rode daia status e daia next. Explique, em português e em até dez linhas, o que a SP2 exige e quais atividades da fronteira ainda não têm requisito.</code></pre>
+        <p>No projeto de referência, a saída do <code>daia next</code> no início da SP2 é esta:</p>
+        <pre class="is-wrap"><code>SP2 — Requisitos e qualidade
+----------------------------
+Estado: em-producao
+Skills: elicit-requirements-from-business, specify-quality-scenarios, prioritize-architecture-drivers, validate-requirements-layer
+Entradas: baseline SP1
+Entregas: Requirement, QualityScenario
+Verificacao: daia gate SP2
+
+x ELI-ACTIVITY-COVERAGE (Art. X)
+   IDF-A1 atividade A1 "Registrar pedido de orçamento" dentro da fronteira sem requisito funcional
+   IDF-A2 atividade A2 "Qualificar pedido" dentro da fronteira sem requisito funcional
+   IDF-A4 atividade A4 "Acompanhar retorno do cliente" dentro da fronteira sem requisito funcional
+   Derive o requisito ou mude automation para manual/external, registrando a fronteira.
+
+x STAGE-CONTENT (Art. VII)
+   SP2 Falta Requirement</code></pre>
+        <p>Os dois bloqueios são o roteiro da prática. O primeiro lista as atividades que a linha de base 1 colocou dentro do sistema e que ainda não têm requisito funcional. O segundo diz que a sprint ainda não tem nenhum requisito.</p>
+        <h3>Etapa 1. Requisitos funcionais</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo. A primeira linha aciona a skill do método.</li>
+          <li>Responder à entrevista pelo negócio. Quando o Claude sugerir uma função que ninguém pediu, recusar.</li>
+          <li>Ler a tabela proposta antes de confirmar a gravação. Corrigir enunciado, origem e fontes.</li>
+          <li>Decidir a prioridade de cada requisito quando o Claude perguntar.</li>
+          <li>Abrir <code>docs/requisitos/requisitos.md</code> e um dos arquivos de <code>.daia/model/requirements/</code> para ver como o requisito ficou registrado.</li>
+        </ol>
+        <pre class="is-wrap"><code>/elicit-requirements-from-business
+
+Conduza a elicitação da SP2 a partir da linha de base 1.
+
+1. Liste as atividades IDEF0 marcadas como system e as tarefas de cada persona nos arquivos .bpmn.
+2. Para cada uma, pergunte, uma pergunta por vez, o que o sistema precisa fazer. Use só o que eu responder.
+3. Proponha os requisitos funcionais numa tabela (identificador, enunciado, origem, técnica, fontes) e espere a minha confirmação antes de gravar.
+
+Regras:
+- enunciado no formato "O sistema deve ...", com um comportamento por requisito, sem citar tela, tecnologia ou componente;
+- todo requisito aponta para um processo (BP) ou atividade (IDF) e registra a técnica e as fontes da elicitação;
+- atividade manual ou external não gera requisito; se eu pedir algo fora da fronteira, avise;
+- a prioridade (must, should, could, wont) é decisão minha: pergunte, não atribua;
+- grave os artefatos RF em .daia/model/requirements/ e a tabela em docs/requisitos/requisitos.md.</code></pre>
+        <p>Conferência da etapa:</p>
+        <ul>
+          <li>cada atividade marcada como sistema tem ao menos um requisito funcional;</li>
+          <li>nenhum requisito deriva de atividade manual ou externa;</li>
+          <li>cada enunciado tem um comportamento só e não cita tela, tecnologia ou componente;</li>
+          <li>a fonte registrada em cada requisito corresponde ao que foi dito na entrevista;</li>
+          <li>existe um requisito que permite medir a hipótese do direcionador, como o de indicadores no caso de referência.</li>
+        </ul>
+        <h3>Etapa 2. Cenários de qualidade</h3>
+        <ol class="steps">
+          <li>Ter à mão as três situações em que o sistema não pode falhar, listadas como preparação na Aula 01.</li>
+          <li>Enviar o prompt abaixo.</li>
+          <li>Para cada cenário proposto, ler as seis partes e perguntar de onde veio o limiar.</li>
+          <li>Deixar como pendência o cenário cujo limiar ninguém sabe informar, e anotar como ele seria medido.</li>
+        </ol>
+        <pre class="is-wrap"><code>/specify-quality-scenarios
+
+Com base nas preocupações (CON) e nas regras de negócio de docs/negocio/contexto.md, levante os requisitos não funcionais.
+
+1. Pergunte, uma pergunta por vez, em que situações o sistema não pode falhar e o que contaria como falha.
+2. Para cada resposta, proponha um requisito não funcional (RNF) e um cenário de qualidade (QS) com seis partes: fonte, estímulo, artefato, ambiente, resposta e medida da resposta.
+3. A medida tem métrica, operador, limiar numérico e unidade. Se eu não souber o limiar, pergunte como ele seria medido e deixe o cenário na lista de pendências, sem gravar.
+
+Regras:
+- use as características da ISO/IEC 25010:2023 como vocabulário, só as que importam neste caso;
+- não escolha tecnologia nem escreva teste;
+- grave os RNF em .daia/model/requirements/ e os QS em .daia/model/scenarios/, e acrescente os RNF à tabela de docs/requisitos/requisitos.md.</code></pre>
+        <p>Conferência da etapa:</p>
+        <ul>
+          <li>todo requisito não funcional aponta para ao menos um cenário;</li>
+          <li>toda medida tem métrica, operador, limiar numérico e unidade;</li>
+          <li>o ambiente de cada cenário dá a condição da medida, como o volume de dados;</li>
+          <li>nenhum limiar foi escolhido pelo Claude sem pergunta;</li>
+          <li>o cenário descreve uma situação que pode ser reproduzida num teste.</li>
+        </ul>
+        <h3>Etapa 3. Prioridades e modelo de dados</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo.</li>
+          <li>Responder a importância de cada cenário. Ler a justificativa da dificuldade proposta e confirmar ou corrigir.</li>
+          <li>Responder, para cada característica sem cenário, se a ausência é deliberada.</li>
+          <li>Abrir <code>docs/requisitos/modelo-de-dados.md</code>, colar o bloco Mermaid em <a href="https://mermaid.live" target="_blank" rel="noopener noreferrer">mermaid.live</a> e conferir se cada atributo tem um requisito que o justifique.</li>
+        </ol>
+        <pre class="is-wrap"><code>/prioritize-architecture-drivers
+
+Conduza a priorização dos cenários de qualidade.
+
+1. Para cada cenário (QS), pergunte a importância para o negócio: H, M ou L. A resposta é minha.
+2. Proponha a dificuldade técnica (H, M ou L) com uma frase de justificativa, para eu confirmar.
+3. Grave utility_tree.importance e utility_tree.difficulty em cada cenário e mostre a lista ordenada, com os pares (H,H) em destaque.
+4. Liste as características da ISO/IEC 25010 que ficaram sem cenário e pergunte se a ausência é deliberada.
+
+Depois, com base nos requisitos, grave docs/requisitos/modelo-de-dados.md, com as entidades, os atributos e as relações (diagrama entidade-relacionamento em Mermaid e uma tabela de regras), e a view VW-information em .daia/model/views/.</code></pre>
+        <h3>Etapa 4. Parecer e gate da SP2</h3>
+        <ol class="steps">
+          <li>Enviar o primeiro prompt abaixo. A skill de validação confere e escreve o parecer em <code>.daia/evidence/review-requirements-layer.md</code>, sem corrigir os artefatos.</li>
+          <li>Ler o parecer. Responder às perguntas que dependem de decisão.</li>
+          <li>Enviar o segundo prompt, para as correções, e acompanhar cada mudança no cartão de alterações.</li>
+          <li>Repetir até a saída do gate mostrar zero bloqueios.</li>
+        </ol>
+        <pre class="is-wrap"><code>/validate-requirements-layer
+
+Rode daia gate SP2 e escreva o parecer da camada de requisitos. Liste os bloqueios, os alertas e as perguntas que dependem de decisão minha. Aponte também o que o gate não confere: requisito que descreve funcionalidade presumida e conflito entre fontes. Não corrija os artefatos e não assine a linha de base.</code></pre>
+        <pre class="is-wrap"><code>Corrija os bloqueios apontados no parecer, um por vez. Para cada um, explique a regra em uma frase e mostre o que mudou no artefato. Ao final, rode daia gate SP2 de novo.</code></pre>
+        <p>Saída do gate no projeto de referência, com os 41 artefatos das duas sprints:</p>
+        <pre class="is-wrap"><code>Gate SP2 — Requisitos e Eixos de Qualidade
+------------------------------------------
+O que o sistema precisa fazer e com que qualidade?
+19 regras | 41 artefatos | 0 bloqueio(s) | 0 alerta(s) | 1 informativo(s)
+
+i CHARACTERISTIC-COVERAGE (Art. V)
+   ISO25010 4 de 8 caracteristicas nao funcionais sem cenario: compatibility, interaction_capability, maintainability, flexibility
+   Cobertura total nao e exigida — a ausencia deliberada e decisao registravel.
+
+PASSOU — o gate nao encerra a baseline. Art. II exige assinatura humana:
+  daia baseline sign SP2 --by "&lt;nome&gt;" --rationale "&lt;razao&gt;"</code></pre>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Regra</th><th>O que acusa</th><th>Correção</th></tr></thead>
+            <tbody>
+              <tr><td>ELI-ACTIVITY-COVERAGE</td><td>Atividade dentro da fronteira sem requisito funcional</td><td>Derivar o requisito ou voltar à SP1 e mudar a fronteira</td></tr>
+              <tr><td>ELI-FROM-BUSINESS</td><td>Requisito funcional sem origem em processo ou atividade</td><td>Apontar a origem em <code>traces_to</code> ou retirar o requisito</td></tr>
+              <tr><td>ELI-SOURCE</td><td>Requisito sem técnica ou sem fontes de elicitação</td><td>Registrar a técnica e as fontes verdadeiras</td></tr>
+              <tr><td>REQ-TRACE</td><td>Requisito que não deriva de direcionador nem de preocupação</td><td>Ligar o requisito ao direcionador ou à preocupação que ele atende</td></tr>
+              <tr><td>NFR-SCENARIO</td><td>Requisito não funcional sem cenário de qualidade</td><td>Escrever o cenário em seis partes</td></tr>
+              <tr><td>SCENARIO-MEASURABLE</td><td>Cenário com limiar vazio ou preenchido com marcador</td><td>Informar o limiar ou retirar o cenário até a medida ser decidida</td></tr>
+              <tr><td>ELI-BOUNDARY (alerta)</td><td>Requisito que deriva de atividade manual ou externa</td><td>Retirar o requisito ou voltar à SP1 e mudar a fronteira</td></tr>
+              <tr><td>CHARACTERISTIC-COVERAGE (informativo)</td><td>Características da ISO/IEC 25010 sem cenário</td><td>Decidir se a ausência é deliberada e registrar na assinatura</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Etapa 5. Linha de base 2</h3>
+        <ol class="steps">
+          <li>Reler <code>docs/requisitos/requisitos.md</code> linha por linha, perguntando de cada requisito quem pediu.</li>
+          <li>Reler o limiar de cada cenário, perguntando de onde veio o número.</li>
+          <li>Abrir o terminal integrado do aplicativo, ou um terminal comum na pasta do projeto.</li>
+          <li>Digitar o comando abaixo, com o próprio nome e uma justificativa que diga o que foi conferido e quais ausências foram aceitas.</li>
+          <li>Rodar <code>daia status</code> e conferir que a SP2 aparece como assinada.</li>
+        </ol>
+        <pre class="is-wrap"><code>daia baseline sign SP2 --by "Seu Nome" --rationale "Requisitos, prioridades e limiares dos cenários conferidos"</code></pre>
+        <p>Como na Aula 01, a assinatura é digitada pelo aluno. A justificativa fica registrada em <code>.daia/baselines/sp2.json</code>, com o nome, a data e o estado do modelo.</p>
+        <h3>A pasta do projeto ao final da aula</h3>
+        <pre class="is-wrap"><code>crm-casa-lume/
+  .daia/
+    model/
+      requirements/
+        RF-registrar-pedido.json      RF-qualificar-pedido.json
+        RF-agendar-retorno.json       RF-retornos-do-dia.json
+        RF-mover-etapa.json           RF-carteira.json
+        RF-historico.json             RF-rascunho-retorno.json
+        RF-indicadores.json
+        RNF-revisao-humana.json       RNF-dados-locais.json
+        RNF-sem-duplicidade.json      RNF-gravacao-segura.json
+        RNF-tempo-carteira.json
+      scenarios/
+        QS-sem-envio-automatico.json  QS-escuta-local.json
+        QS-importacao-sem-duplicar.json
+        QS-gravacao-atomica.json      QS-carteira-tempo.json
+      views/
+        VW-enterprise.json            VW-information.json
+    evidence/
+      review-requirements-layer.md    parecer da camada de requisitos
+    baselines/
+      sp1.json                        linha de base 1
+      sp2.json                        linha de base 2
+  docs/requisitos/
+    requisitos.md                     tabela dos 14 requisitos
+    modelo-de-dados.md                entidades, atributos e regras</code></pre>
+        <p>O modelo passa de 21 para 41 artefatos: 14 requisitos, 5 cenários de qualidade e a visão de informação.</p>
+        <h3>Caminho alternativo, sem a aba Code</h3>
+        <p>Quem acompanha pela conversa comum do Claude envia os prompts das etapas 1 a 3 sem a linha que começa com barra, depois de colar na conversa o conteúdo de <code>contexto.md</code> e de <code>idef0.md</code>. O aluno pede que o Claude devolva o texto de <code>requisitos.md</code> e de <code>modelo-de-dados.md</code> e salva os arquivos à mão. Nesse caminho não há gate; a conferência é feita pelas listas das etapas 1 e 2 e pela tabela de regras da etapa 4, lida como lista de verificação.</p>
+        <h3>Cuidados com dados</h3>
+        <ul>
+          <li>Os exemplos usados nos cenários, como nomes de clientes e valores, são inventados.</li>
+          <li>O limiar de um cenário pode revelar informação da empresa, como o volume anual de pedidos. No projeto da disciplina, os volumes são fictícios.</li>
+          <li>Todo arquivo gerado é aberto e lido antes da assinatura.</li>
+        </ul>
+        <h3>Problemas comuns</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr></thead>
+            <tbody>
+              <tr><td><code>daia next</code> ainda mostra a SP1</td><td>A linha de base 1 não foi assinada ou ficou inválida</td><td>Rodar <code>daia baseline list</code>; reler a mudança e assinar a SP1 de novo</td></tr>
+              <tr><td>O gate acusa erro de formato no requisito</td><td>Campo obrigatório ausente ou lista de fontes vazia</td><td>Pedir ao Claude que confira o arquivo contra <code>.daia/schemas/requirement.schema.json</code></td></tr>
+              <tr><td>Todos os requisitos saíram como must</td><td>A prioridade foi atribuída sem pergunta</td><td>Pedir que o Claude refaça a pergunta de prioridade, requisito por requisito</td></tr>
+              <tr><td>O cenário tem limiar, mas ninguém sabe de onde veio</td><td>Número proposto pelo Claude</td><td>Trocar pelo número informado pelo negócio ou retirar o cenário até a medida existir</td></tr>
+              <tr><td>A skill com barra não aparece</td><td>A sessão foi aberta fora da pasta do projeto</td><td>Abrir a pasta do projeto na aba Code e iniciar uma sessão nova</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Para a Aula 03</h3>
+        <ol class="steps">
+          <li>Terminar a SP2 do próprio projeto, com o gate sem bloqueios e a linha de base assinada.</li>
+          <li>Ler a tabela de requisitos com uma pessoa que executa o processo e anotar o que ela estranhar.</li>
+          <li>Anotar as restrições do ambiente: em que computador o CRM vai rodar, o que pode ser instalado e onde os dados podem ficar.</li>
+          <li>Para cada cenário de qualidade, pensar em como alguém conferiria a medida.</li>
+        </ol>
+      </section>
+
+      <section class="content-block" id="s9">
+        <h2>9. Referências</h2>
+        <ul>
+          <li>Washizaki, H. (ed.). <a href="https://www.computer.org/education/bodies-of-knowledge/software-engineering" target="_blank" rel="noopener noreferrer">Guide to the Software Engineering Body of Knowledge (SWEBOK Guide)</a>, versão 4.0. IEEE Computer Society, 2024. Capítulo 1, requisitos de software: elicitação, análise, especificação e validação.</li>
+          <li>International Organization for Standardization. <a href="https://www.iso.org/standard/78176.html" target="_blank" rel="noopener noreferrer">ISO/IEC 25010:2023</a>. Systems and software engineering, Systems and software Quality Requirements and Evaluation (SQuaRE), Product quality model. Nove características de qualidade de produto.</li>
+          <li>Bass, L.; Clements, P.; Kazman, R. <em>Software Architecture in Practice</em>. 4. ed. Addison-Wesley, 2021. Cenário de atributo de qualidade em seis partes e árvore de utilidade do ATAM.</li>
+          <li>Barbacci, M. et al. <em>Quality Attribute Workshops (QAWs)</em>, 3. ed. Relatório técnico CMU/SEI-2003-TR-016. Software Engineering Institute, Carnegie Mellon University, 2003.</li>
+          <li>International Institute of Business Analysis. <em>A Guide to the Business Analysis Body of Knowledge (BABOK Guide)</em>, versão 3. Toronto: IIBA, 2015. Classes de requisito e técnicas de entrevista (10.25), análise de documentos (10.18), análise de requisitos não funcionais (10.30) e priorização (10.33).</li>
+          <li>SEBoK Editorial Board. <a href="https://sebokwiki.org" target="_blank" rel="noopener noreferrer">Guide to the Systems Engineering Body of Knowledge (SEBoK)</a>. Definição das necessidades das partes interessadas e definição dos requisitos do sistema.</li>
+          <li>Brandão, A. <a href="https://github.com/afonsolelis/daia-e-core" target="_blank" rel="noopener noreferrer">DAIA-E: núcleo e ferramenta de linha de comando</a>, versão 0.2.0. Formato dos requisitos e dos cenários e regras do gate da SP2.</li>
+          <li>Mermaid. <a href="https://mermaid.live" target="_blank" rel="noopener noreferrer">Editor de diagramas Mermaid</a>.</li>
+        </ul>
+      </section>
+
+    </article>
+
+    <div class="material-nav">
+      <a href="../../../../index.html">&larr; Hub de Disciplinas</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html">&larr; IA nos Negócios</a>
+      <a href="../slides/slide_aula_02_requisitos_e_cenarios_de_qualidade_do_crm.html">Ver Slide &rarr;</a>
+    </div>
+  </main>
+</body>
+</html>

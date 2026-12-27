@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png">
+  <title>Material Aula 05 — Validação do CRM e da Hipótese de Negócio</title>
+  <link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="material-nav">
+      <a href="../../../../index.html">&larr; Hub de Disciplinas</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html">&larr; IA nos Negócios</a>
+      <a href="../slides/slide_aula_05_validacao_do_crm_e_da_hipotese_de_negocio.html">Ver Slide &rarr;</a>
+    </div>
+
+    <header class="hero">
+      <img class="logo-full" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_e4vyyw.png" alt="Universidade Presbiteriana Mackenzie">
+      <span class="kicker">Hands-on na Aplicação de IA nos Negócios &middot; Inteligência Artificial para Negócios Digitais</span>
+      <h1>Aula 05 — Validação do CRM e da Hipótese de Negócio</h1>
+      <p class="meta">Aula 05 &middot; 20/03/2027 &middot; Sábado &middot; 8h30 &ndash; 12h10 &middot; online ao vivo</p>
+      <p>A quinta sprint do método DAIA-E pergunta se a hipótese inicial se confirma. A aula separa verificação de validação, conduz a demonstração do CRM por um roteiro, registra o veredito de cada hipótese com as limitações e o plano de medição, e percorre a rastreabilidade do direcionador de negócio até a evidência de teste.</p>
+    </header>
+
+    <article class="material">
+
+      <section class="content-block" id="sumario">
+        <h2>Sumário</h2>
+        <ol>
+          <li><a href="#s1">Da linha de base 4 à pergunta da SP5</a></li>
+          <li><a href="#s2">Verificação e validação</a></li>
+          <li><a href="#s3">Demonstração: roteiro, esperado e observado</a></li>
+          <li><a href="#s4">Veredito da hipótese e plano de medição</a></li>
+          <li><a href="#s5">Limitações e requisitos de transição</a></li>
+          <li><a href="#s6">Rastreabilidade e mudança depois da entrega</a></li>
+          <li><a href="#s7">Operação, governança e síntese das sprints</a></li>
+          <li><a href="#s8">Orientação para a atividade prática em sala</a></li>
+          <li><a href="#s9">Referências</a></li>
+        </ol>
+      </section>
+
+      <section class="content-block" id="s1">
+        <h2>1. Da linha de base 4 à pergunta da SP5</h2>
+        <p>A Aula 04 terminou com a linha de base 4, que registra o produto verificado. No projeto de referência da Casa Lume, a assinatura foi dada com sete contratos de teste verdes, que somam dezoito casos, e com o relatório de qualidade lido. O relatório organiza as medidas por característica da ISO/IEC 25010:2023 e declara as limitações: quatro características sem cenário, a interface conferida à mão e as rotinas do Claude fora da cobertura dos contratos.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Característica</th><th>Cenário</th><th>Limiar</th><th>Resultado no ensaio</th></tr></thead>
+            <tbody>
+              <tr><td>Segurança de operação</td><td>QS-sem-envio-automatico</td><td>0 mensagens enviadas sem revisão</td><td>0 de 10 rascunhos; o núcleo não tem operação de envio</td></tr>
+              <tr><td>Segurança da informação</td><td>QS-escuta-local</td><td>0 endereços de escuta diferentes de 127.0.0.1</td><td>0</td></tr>
+              <tr><td>Confiabilidade</td><td>QS-importacao-sem-duplicar</td><td>0 pedidos duplicados</td><td>0 em 20 conversas importadas duas vezes</td></tr>
+              <tr><td>Confiabilidade</td><td>QS-gravacao-atomica</td><td>0 pedidos confirmados que se perdem</td><td>0 de 100</td></tr>
+              <tr><td>Eficiência de desempenho</td><td>QS-carteira-tempo</td><td>p95 abaixo de 200 ms</td><td>13 ms com 2.200 pedidos</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A tabela responde se o CRM faz o que a especificação pede. Ela não responde à pergunta que deu origem ao projeto. A Casa Lume não pediu um sistema que grava sem perder pedido; pediu que os pedidos de orçamento deixassem de ficar sem retorno. A quinta sprint do DAIA-E existe para essa segunda pergunta, formulada assim pelo método: a hipótese inicial se confirma?</p>
+        <p>As hipóteses foram registradas na Aula 01, nos direcionadores de negócio, antes de qualquer decisão sobre telas ou tecnologia. O texto delas não muda na SP5. O que a sprint produz é a evidência, que pode estar a favor, contra ou ser insuficiente.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Direcionador</th><th>Justificativa</th><th>Hipótese</th></tr></thead>
+            <tbody>
+              <tr><td>BD-retorno</td><td>63 dos 180 pedidos de novembro (35%) sem segunda mensagem em dez dias úteis</td><td>Registrar cada pedido no dia em que chega e lembrar a vendedora do retorno em até dois dias úteis reduz os pedidos sem retorno de 35% para menos de 10% em um mês de uso</td></tr>
+              <tr><td>BD-visibilidade</td><td>A gerente monta a planilha da carteira à mão toda segunda-feira e gasta 3 horas por semana nisso</td><td>Com a etapa de cada pedido atualizada no CRM, a reunião semanal de carteira dispensa a planilha montada à mão</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <strong>Resultado esperado ao fim da aula</strong>
+          <p>O relatório de validação do próprio projeto, com o roteiro da demonstração, o esperado e o observado de cada passo, o veredito de cada hipótese, as limitações e o plano de medição; o gate da SP5 sem bloqueios; e a linha de base 5 assinada pelo aluno.</p>
+        </div>
+        <p>Os primeiros quinze minutos da prática servem para fechar o que tiver ficado aberto na Aula 04. Quem não terminou a ligação do Claude com o Gmail e a Agenda termina nesse intervalo ou segue com o arquivo de conversas de exemplo. Os dois caminhos permitem a demonstração; a diferença entra no relatório como limitação.</p>
+      </section>
+
+      <section class="content-block" id="s2">
+        <h2>2. Verificação e validação</h2>
+        <p>A engenharia de sistemas separa duas confirmações que o uso comum mistura. A verificação confirma, com evidência objetiva, que o sistema atende aos requisitos especificados. A validação confirma, também com evidência objetiva, que o sistema atende ao uso pretendido, no ambiente em que vai operar. O SEBoK trata as duas em artigos separados, e Barry Boehm as resumiu, em 1984, em duas perguntas: o produto está sendo construído do jeito certo, e o produto certo está sendo construído.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th></th><th>Verificação</th><th>Validação</th></tr></thead>
+            <tbody>
+              <tr><td>Pergunta</td><td>O sistema foi construído conforme os requisitos?</td><td>O sistema atende à necessidade para a qual foi pedido?</td></tr>
+              <tr><td>Referência</td><td>Requisitos e cenários de qualidade da SP2</td><td>Direcionadores e hipóteses da SP1</td></tr>
+              <tr><td>Evidência</td><td>Contratos de teste e medidas contra o limiar</td><td>Demonstração com quem usa e medida no negócio</td></tr>
+              <tr><td>Quem produz</td><td>O <code>daia verify</code>, que executa os testes</td><td>As pessoas que demonstram, medem e decidem</td></tr>
+              <tr><td>Sprint</td><td>SP4</td><td>SP5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A separação tem consequência prática. Um sistema pode passar em todos os testes e não mudar o número que justificou a sua construção, por três caminhos: os requisitos foram derivados de uma causa errada, as pessoas não usam o sistema como o processo previa, ou o problema dependia de algo que ficou fora da fronteira. Nenhum dos três aparece num teste automatizado.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Pergunta</th><th>Quem responde</th><th>Evidência</th></tr></thead>
+            <tbody>
+              <tr><td>O CRM grava sem perder pedido?</td><td>Teste</td><td>TC-gravacao: 0 de 100 pedidos perdidos</td></tr>
+              <tr><td>Alguma mensagem sai sem revisão?</td><td>Teste</td><td>TC-rascunho: 0 de 10 mensagens enviadas</td></tr>
+              <tr><td>A vendedora abre a tela de retornos todo dia?</td><td>Uso</td><td>Observação durante as primeiras semanas</td></tr>
+              <tr><td>As etapas dos pedidos ficam atualizadas?</td><td>Uso</td><td>Conferência da carteira na reunião semanal</td></tr>
+              <tr><td>Os pedidos sem retorno caíram de 35%?</td><td>Medida no negócio</td><td>Um mês de pedidos reais</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>2.1 Avaliação da solução no BABOK</h3>
+        <p>O BABOK reserva uma área de conhecimento para o que acontece depois de a solução existir. A Avaliação da Solução, no capítulo 8, tem cinco tarefas, e as cinco aparecem no relatório de validação.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Tarefa</th><th>Pergunta</th><th>Na Casa Lume</th><th>Onde fica no relatório</th></tr></thead>
+            <tbody>
+              <tr><td>8.1 Medir o desempenho da solução</td><td>Que medida mostra o valor entregue?</td><td>Percentual de pedidos sem retorno em dez dias úteis</td><td>Plano de medição</td></tr>
+              <tr><td>8.2 Analisar as medidas de desempenho</td><td>A medida chegou ao esperado?</td><td>Comparação com 35% e com a meta de 10%</td><td>Veredito</td></tr>
+              <tr><td>8.3 Avaliar as limitações da solução</td><td>O que no sistema limita o valor?</td><td>A importação depende de alguém executar a rotina</td><td>Limitações</td></tr>
+              <tr><td>8.4 Avaliar as limitações da organização</td><td>O que na empresa limita o valor?</td><td>A carteira depende de as vendedoras atualizarem as etapas</td><td>Limitações</td></tr>
+              <tr><td>8.5 Recomendar ações para aumentar o valor da solução</td><td>O que fazer em seguida?</td><td>Medir por quatro semanas e cumprir os requisitos de transição</td><td>Plano de medição</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A tarefa 8.4 costuma ser esquecida. No caso, a hipótese BD-visibilidade depende mais do hábito das vendedoras do que do sistema: a tela de carteira mostra o que foi registrado, e uma etapa desatualizada produz uma carteira errada, por melhor que o código esteja.</p>
+      </section>
+
+      <section class="content-block" id="s3">
+        <h2>3. Demonstração: roteiro, esperado e observado</h2>
+        <p>A demonstração é a execução do sistema diante de quem vai usá-lo, seguindo um roteiro escrito antes. O roteiro existe para que a demonstração percorra o processo do negócio, e não as funções que quem construiu prefere mostrar. No caso, os oito passos cobrem as três atividades que ficaram dentro da fronteira do sistema na Aula 01: registrar o pedido (A1), qualificar o pedido (A2) e acompanhar o retorno do cliente (A4).</p>
+        <ol class="steps">
+          <li>Subir o CRM (<code>npm start</code>) e abrir http://127.0.0.1:3210.</li>
+          <li>Pedir ao Claude a rotina <code>importar-pedidos</code> com as oito conversas de exemplo.</li>
+          <li>Repetir a importação e conferir que nenhum pedido foi duplicado.</li>
+          <li>Qualificar seis pedidos, dois deles acima de R$ 50 mil.</li>
+          <li>Registrar a proposta de quatro pedidos e conferir a data de retorno.</li>
+          <li>Abrir Retornos do dia e pedir ao Claude a rotina <code>retornos-do-dia</code>.</li>
+          <li>Mover um pedido para Em negociação e outro para Perdido, com motivo.</li>
+          <li>Abrir Carteira e Indicadores com a gerente comercial.</li>
+        </ol>
+        <p>Cada passo tem um resultado esperado, escrito antes da execução, e um resultado observado, copiado da tela. A ordem importa: quem escreve o esperado depois de ver o resultado tende a descrever o que viu. A tabela abaixo é a do relatório de validação do projeto de referência.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Passo</th><th>Esperado</th><th>Observado</th><th>Regra ou requisito conferido</th></tr></thead>
+            <tbody>
+              <tr><td>2</td><td>Oito pedidos na etapa Novo</td><td>Oito pedidos criados (resposta 201)</td><td>RF-registrar-pedido</td></tr>
+              <tr><td>3</td><td>Nenhum pedido novo</td><td>Oito respostas 200; a base continua com oito pedidos</td><td>RNF-sem-duplicidade</td></tr>
+              <tr><td>4</td><td>Dois pedidos com aprovação pendente</td><td>Hotel Serra Azul (R$ 86 mil) e Coworking Trilho (R$ 140 mil) marcados</td><td>RN4, aprovação acima de R$ 50 mil</td></tr>
+              <tr><td>5</td><td>Retorno em dois dias úteis</td><td>Datas conferidas, com salto de fim de semana</td><td>RN3 e RF-agendar-retorno</td></tr>
+              <tr><td>6</td><td>Rascunhos, sem envio</td><td>Dois textos com situação rascunho e revisão pendente</td><td>RN5 e RNF-revisao-humana</td></tr>
+              <tr><td>7</td><td>Perda só com motivo</td><td>Perda sem motivo recusada (erro 422)</td><td>RN6 e RF-mover-etapa</td></tr>
+              <tr><td>8</td><td>Carteira por etapa e por vendedora</td><td>Seis colunas, com soma do valor</td><td>RF-carteira</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Três cuidados tornam a demonstração útil como evidência. O primeiro é incluir os casos em que o sistema deve recusar: o passo 7 tenta registrar uma perda sem motivo, e o resultado esperado é o erro. O segundo é registrar quem operou e com que dados; no ensaio, uma pessoa só operou o sistema, com oito conversas fictícias. O terceiro é anotar o que não foi exercitado. No ensaio do professor, a leitura do Gmail pelo conector não foi exercitada, e a importação usou o arquivo de conversas de exemplo.</p>
+        <div class="note">
+          <strong>Demonstração com quem usa</strong>
+          <p>O passo 8 é feito com a gerente comercial, e o ideal é que os passos 4 a 7 sejam feitos por uma vendedora. A pessoa que executa o processo percebe o que o roteiro deixou de fora: a etapa que falta, o campo que ninguém preenche, o termo que a equipe não usa.</p>
+        </div>
+      </section>
+
+      <section class="content-block" id="s4">
+        <h2>4. Veredito da hipótese e plano de medição</h2>
+        <p>O relatório de validação termina com um veredito para cada hipótese. São três os vereditos possíveis, e a diferença entre eles está na relação entre a evidência e as condições que a hipótese declarou.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Veredito</th><th>Quando se aplica</th><th>O que vem depois</th></tr></thead>
+            <tbody>
+              <tr><td>Sustentada</td><td>A medida foi feita nas condições da hipótese e atingiu o valor previsto</td><td>Manter a medição e registrar o resultado</td></tr>
+              <tr><td>Não sustentada</td><td>A medida foi feita nas condições da hipótese e não atingiu o valor previsto</td><td>Voltar à causa raiz da SP1 e rever o direcionador ou a fronteira</td></tr>
+              <tr><td>Inconclusiva</td><td>A evidência disponível não permite afirmar nem negar</td><td>Declarar o que falta e planejar a medição</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A skill do método usa os termos confirmada, refutada e inconclusiva para os mesmos três casos.</p>
+        <h3>4.1 O veredito no caso da Casa Lume</h3>
+        <p>A hipótese BD-retorno declara um efeito (pedidos sem retorno de 35% para menos de 10%) e uma condição (um mês de uso). A demonstração durou uma sessão, com oito conversas fictícias e uma pessoa operando. A condição da hipótese não foi cumprida, e por isso nenhum percentual pôde ser medido. O relatório registra o veredito como inconclusiva, com esta justificativa: a demonstração usou conversas de exemplo, e a medida de pedidos sem retorno exige um mês de uso com pedidos reais.</p>
+        <p>O relatório também registra o que a demonstração sustenta, que é a existência do mecanismo previsto na hipótese: todo pedido com proposta tem data de retorno, e a tela inicial lista os vencidos. A existência do mecanismo é condição para o efeito e não o demonstra. A cadeia dos cinco porquês da Aula 01 terminava numa causa de processo, a frente corporativa que começou sem processo definido, e o mecanismo só produz efeito se as vendedoras abrirem a tela e fizerem o retorno.</p>
+        <p>A hipótese BD-visibilidade ficou como sustentada em parte. A carteira por etapa sai do CRM sem planilha, o que foi observado no passo 8. A dispensa da planilha na reunião semanal depende de as vendedoras manterem as etapas atualizadas, o que a demonstração não mede.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Hipótese</th><th>O que a demonstração mostrou</th><th>O que não mediu</th><th>Veredito</th></tr></thead>
+            <tbody>
+              <tr><td>BD-retorno</td><td>Pedido com proposta ganha data de retorno; retorno vencido aparece na tela inicial; mensagem sai como rascunho</td><td>Percentual de pedidos sem retorno em um mês de pedidos reais</td><td>Inconclusiva</td></tr>
+              <tr><td>BD-visibilidade</td><td>Carteira em seis colunas, por etapa, com soma do valor, sem planilha</td><td>Se as etapas ficam atualizadas e se a gerente deixa de montar a planilha</td><td>Sustentada em parte</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>4.2 Por que registrar a hipótese como inconclusiva</h3>
+        <p>Depois de cinco aulas de trabalho, a tentação é registrar a hipótese principal como sustentada, já que o sistema funciona. O registro seria a afirmação de um número que ninguém mediu, e ele teria duas consequências. A diretoria leria na linha de base que os pedidos sem retorno caíram para menos de 10% e decidiria a partir disso. E a empresa deixaria de medir, porque a pergunta constaria como respondida.</p>
+        <p>O veredito inconclusivo preserva a hipótese e indica a medição que falta. Ele não é sinal de projeto mal conduzido: é o resultado correto quando a evidência disponível é a de uma demonstração e a hipótese fala de um mês de uso. O método registra essa decisão na justificativa da assinatura. No projeto de referência, a justificativa da linha de base 5 começa com o texto "Demonstração conferida; hipótese principal inconclusiva e plano de medição registrado".</p>
+        <h3>4.3 Plano de medição depois da entrega</h3>
+        <p>O plano do caso dura quatro semanas e usa as mesmas medidas que justificaram os direcionadores na Aula 01, para que a comparação seja entre números da mesma natureza.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Medida</th><th>Como medir</th><th>Frequência</th><th>Valor de comparação</th></tr></thead>
+            <tbody>
+              <tr><td>Percentual de pedidos sem retorno em dez dias úteis</td><td>Tela Indicadores do CRM</td><td>Toda segunda-feira, por quatro semanas</td><td>35% em novembro; meta abaixo de 10%</td></tr>
+              <tr><td>Tempo da gerente para preparar a reunião de carteira</td><td>Anotação da própria gerente</td><td>Toda segunda-feira, por quatro semanas</td><td>3 horas por semana</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Dois cuidados afetam a leitura do resultado. A medida de pedidos sem retorno só se fecha dez dias úteis depois da chegada de cada pedido, e por isso o percentual do primeiro mês completo sai na sexta semana. E a comparação com novembro é entre dois períodos diferentes, com volume e perfil de pedidos que podem ter mudado; uma queda no percentual é evidência a favor da hipótese, e não prova de que o CRM foi a causa. O relatório final da medição registra o volume de pedidos de cada período ao lado do percentual.</p>
+      </section>
+
+      <section class="content-block" id="s5">
+        <h2>5. Limitações e requisitos de transição</h2>
+        <p>A seção de limitações do relatório delimita o que a linha de base afirma. Cada limitação é escrita como fato, e a leitura útil é o efeito de cada uma sobre a conclusão. As cinco abaixo são as do relatório do projeto de referência.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Limitação declarada</th><th>Efeito sobre a conclusão</th></tr></thead>
+            <tbody>
+              <tr><td>Dados fictícios e uma única pessoa operando; não houve uso simultâneo por duas vendedoras</td><td>Não se sabe como o CRM se comporta quando as duas vendedoras gravam ao mesmo tempo</td></tr>
+              <tr><td>A leitura do Gmail pelo conector não foi exercitada no ensaio; a importação usou o arquivo de conversas de exemplo</td><td>A importação foi conferida só com o arquivo. A qualidade do resumo de um e-mail real não foi observada</td></tr>
+              <tr><td>A importação depende de alguém executar a rotina; pedido não importado continua invisível</td><td>O mecanismo de retorno só cobre os pedidos que entraram no CRM</td></tr>
+              <tr><td>Não há cópia de segurança automática do arquivo de dados</td><td>A perda do computador é a perda da carteira</td></tr>
+              <tr><td>O valor em horas e a taxa de conversão não foram medidos</td><td>O relatório não sustenta nenhuma afirmação sobre ganho financeiro</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A terceira limitação vem de uma decisão da Aula 03. A integração com o Gmail foi feita pelos conectores do Claude, operados por rotinas do projeto, e a decisão registrou o risco de que a importação só acontece quando uma pessoa abre o Claude. O risco foi aceito na linha de base 3 e reaparece aqui como limitação. A rastreabilidade permite esse caminho de volta: a limitação observada na SP5 aponta para a decisão que a originou.</p>
+        <h3>5.1 Requisitos de transição</h3>
+        <p>O BABOK chama de requisito de transição a capacidade ou a condição de que a solução precisa para a passagem do estado atual ao estado futuro, e que deixa de ser necessária depois de a mudança estar completa. São exemplos a conversão de dados, o treinamento e a continuidade do negócio durante a troca. A classe foi apresentada na Aula 01, na seção das quatro classes de requisito, com a indicação de que seria tratada na SP5.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Requisito de transição</th><th>Motivo</th><th>Responsável</th><th>Limitação de origem</th></tr></thead>
+            <tbody>
+              <tr><td>Importar para o CRM os pedidos abertos na planilha de cada vendedora</td><td>Sem eles, a carteira começa incompleta e os retornos antigos continuam fora do sistema</td><td>Vendedoras</td><td>Pedido não importado continua invisível</td></tr>
+              <tr><td>Combinar com as vendedoras a rotina de importação: quem roda, a que horas e com que marcador</td><td>A importação não é automática</td><td>Gerente comercial</td><td>A importação depende de alguém executar a rotina</td></tr>
+              <tr><td>Definir a cópia de segurança do arquivo de dados: para onde, com que frequência e quem faz</td><td>O arquivo fica num só computador</td><td>Gerente comercial</td><td>Não há cópia de segurança automática</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Nenhum dos três itens é função do sistema. São combinados entre as pessoas, e a experiência com implantação de sistemas mostra que é nesses combinados que a mudança costuma falhar. O relatório de validação é o lugar para registrá-los, com responsável.</p>
+      </section>
+
+      <section class="content-block" id="s6">
+        <h2>6. Rastreabilidade e mudança depois da entrega</h2>
+        <p>Ao longo das cinco sprints, cada artefato apontou para os artefatos de que depende. O requisito aponta para a atividade IDEF0, para o processo e para o direcionador; o cenário de qualidade aponta para o requisito não funcional; o contrato de teste aponta para o que verifica; a evidência de teste registra o resultado da execução do contrato. Com as cinco linhas de base assinadas, a cadeia pode ser percorrida nos dois sentidos.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Elo</th><th>No caso</th><th>Sprint</th><th>Onde está</th></tr></thead>
+            <tbody>
+              <tr><td>Direcionador</td><td>BD-retorno</td><td>SP1</td><td><code>.daia/model/drivers/</code></td></tr>
+              <tr><td>Processo</td><td>BP-acompanhar-retorno</td><td>SP1</td><td><code>.daia/model/processes/</code> e arquivo <code>.bpmn</code></td></tr>
+              <tr><td>Atividade</td><td>IDF-A4, Acompanhar retorno do cliente</td><td>SP1</td><td><code>.daia/model/idef0/</code></td></tr>
+              <tr><td>Requisito</td><td>RF-rascunho-retorno</td><td>SP2</td><td><code>.daia/model/requirements/</code></td></tr>
+              <tr><td>Cenário</td><td>QS-sem-envio-automatico, do requisito RNF-revisao-humana</td><td>SP2</td><td><code>.daia/model/scenarios/</code></td></tr>
+              <tr><td>Teste</td><td>TC-rascunho</td><td>SP3</td><td><code>.daia/model/tests/</code> e <code>tests/rascunho.test.js</code></td></tr>
+              <tr><td>Evidência</td><td>Execução verde de TC-rascunho, com dois casos</td><td>SP4</td><td><code>.daia/evidence/tests/TC-rascunho.json</code></td></tr>
+              <tr><td>Validação</td><td>Passo 6 da demonstração e veredito de BD-retorno</td><td>SP5</td><td><code>.daia/evidence/validation.md</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>6.1 A matriz de rastreabilidade</h3>
+        <p>O comando <code>daia trace --matrix</code> lista cada requisito com o cenário que o mede e os contratos que o verificam. A tabela abaixo reproduz a saída do comando no projeto de referência, com os nomes de coluna e os valores como o <code>daia</code> os imprime. Os nove requisitos funcionais não têm cenário e são cobertos por contrato; os cinco não funcionais têm cenário, com a característica da ISO/IEC 25010 correspondente.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>requisito</th><th>tipo</th><th>cenario</th><th>caracteristica</th><th>testes</th></tr></thead>
+            <tbody>
+              <tr><td>RF-agendar-retorno</td><td>functional</td><td>nenhum</td><td>-</td><td>TC-retornos</td></tr>
+              <tr><td>RF-carteira</td><td>functional</td><td>nenhum</td><td>-</td><td>TC-carteira</td></tr>
+              <tr><td>RF-historico</td><td>functional</td><td>nenhum</td><td>-</td><td>TC-pedidos</td></tr>
+              <tr><td>RF-indicadores</td><td>functional</td><td>nenhum</td><td>-</td><td>TC-carteira</td></tr>
+              <tr><td>RF-mover-etapa</td><td>functional</td><td>nenhum</td><td>-</td><td>TC-retornos</td></tr>
+              <tr><td>RF-qualificar-pedido</td><td>functional</td><td>nenhum</td><td>-</td><td>TC-pedidos</td></tr>
+              <tr><td>RF-rascunho-retorno</td><td>functional</td><td>nenhum</td><td>-</td><td>TC-rascunho</td></tr>
+              <tr><td>RF-registrar-pedido</td><td>functional</td><td>nenhum</td><td>-</td><td>TC-pedidos</td></tr>
+              <tr><td>RF-retornos-do-dia</td><td>functional</td><td>nenhum</td><td>-</td><td>TC-retornos</td></tr>
+              <tr><td>RNF-dados-locais</td><td>non-functional</td><td>QS-escuta-local</td><td>security</td><td>TC-escuta-local</td></tr>
+              <tr><td>RNF-gravacao-segura</td><td>non-functional</td><td>QS-gravacao-atomica</td><td>reliability</td><td>TC-gravacao</td></tr>
+              <tr><td>RNF-revisao-humana</td><td>non-functional</td><td>QS-sem-envio-automatico</td><td>safety</td><td>TC-rascunho</td></tr>
+              <tr><td>RNF-sem-duplicidade</td><td>non-functional</td><td>QS-importacao-sem-duplicar</td><td>reliability</td><td>TC-sem-duplicar</td></tr>
+              <tr><td>RNF-tempo-carteira</td><td>non-functional</td><td>QS-carteira-tempo</td><td>performance_efficiency</td><td>TC-carteira</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A leitura da matriz procura duas ausências: requisito sem teste e requisito não funcional sem cenário. No caso, não há nenhuma. O gate informa uma terceira ausência, que não é bloqueio: quatro das características não funcionais da norma não têm cenário (compatibility, interaction capability, maintainability e flexibility). A ausência foi aceita na linha de base 2 e consta do relatório de qualidade.</p>
+        <h3>6.2 Do requisito ao negócio</h3>
+        <p>O comando <code>daia trace</code> com a opção <code>--up</code> sobe a cadeia a partir de um artefato. A saída abaixo, resumida nos ramos que se repetem, parte do requisito RF-retornos-do-dia e chega ao direcionador, ao processo, à atividade IDEF0 e às personas.</p>
+        <pre class="is-wrap"><code>Rastreio a montante de RF-retornos-do-dia
+-----------------------------------------
+RF-retornos-do-dia Requirement O sistema deve listar, por vendedora, os pedidos com retor
+  BD-retorno BusinessDriver Reduzir os pedidos de orçamento corporativo que ficam sem
+    STK-cliente Stakeholder Cliente corporativo
+    STK-gerente-comercial
+    STK-vendedora
+  BP-acompanhar-retorno BusinessProcess Acompanhar retorno do cliente
+    BD-retorno
+    BD-visibilidade BusinessDriver Dar à gerência a visão da carteira de pedidos por etapa
+    IDF-A4 Idef0Activity Acompanhar retorno do cliente
+      IDF-A0 Idef0Activity Gerir o relacionamento com clientes corporativos
+    PER-gerente Persona Gerente comercial
+    PER-vendedora Persona Vendedora
+  IDF-A4
+  PER-vendedora</code></pre>
+        <p>O uso prático dessa saída é responder à pergunta "por que o sistema faz isto?". A tela de retornos do dia existe porque o direcionador BD-retorno pede a redução dos pedidos sem retorno, porque o processo de acompanhar o retorno foi modelado com a vendedora e porque a atividade A4 ficou dentro da fronteira do sistema.</p>
+        <h3>6.3 Estado final do projeto</h3>
+        <p>Com a linha de base 5 assinada, o <code>daia status</code> mostra as cinco sprints como assinadas, e o <code>daia baseline list</code> mostra o nome de quem assinou, a data, a validade e a justificativa de cada uma. As saídas são as do ensaio do professor.</p>
+        <pre class="is-wrap"><code>DAIA-E — CRM Casa Lume
+----------------------
+catalogo   RM-ODP — Reference Model of Open Distributed Processing (ISO/IEC 10746)
+artefatos  59
+estado     sha256:b564663da7c8f01a
+
+Sprints
+-------
+SP1 NEG   Modelagem de Negocio                           assinada
+     assinada por Ensaio do professor em 2026-12-27
+SP2 REQ   Requisitos e Eixos de Qualidade                assinada
+     assinada por Ensaio do professor em 2026-12-27
+SP3 ST    Descricao Arquitetural e Especificacao Tecnica assinada
+     assinada por Ensaio do professor em 2026-12-27
+SP4 IMPL  Geracao Guiada, Verificacao e Refinamento      assinada
+     assinada por Ensaio do professor em 2026-12-27
+SP5 DEMO  Demonstracao e Validacao                       assinada
+     assinada por Ensaio do professor em 2026-12-27</code></pre>
+        <pre class="is-wrap"><code>Baselines
+---------
+SP1 accepted por Ensaio do professor em 2026-12-27 valida
+     "Modelo de negócio revisado com a gerente comercial e as vendedoras"
+SP2 accepted por Ensaio do professor em 2026-12-27 valida
+     "Requisitos e prioridades conferidos com a gerente comercial"
+SP3 accepted por Ensaio do professor em 2026-12-27 valida
+     "Arquitetura, decisões e contratos de teste revisados; integração por conectores aceita com o risco registrado"
+SP4 accepted por Ensaio do professor em 2026-12-27 valida
+     "Sete contratos verdes, relatório de qualidade lido e limitações aceitas"
+SP5 accepted por Ensaio do professor em 2026-12-27 valida
+     "Demonstração conferida; hipótese principal inconclusiva e plano de medição registrado; limitação sobre o Gmail corrigida depois da primeira assinatura"</code></pre>
+        <p>As cinco justificativas, lidas em sequência, contam o que foi conferido em cada sprint e o que foi aceito com ressalva: o risco da integração por conectores na SP3, as limitações do relatório de qualidade na SP4 e a hipótese inconclusiva na SP5.</p>
+        <h3>6.4 Mudança depois da entrega</h3>
+        <p>Um sistema em uso recebe pedidos de mudança. O <code>daia impact</code> mostra, antes de a mudança ser feita, o que depende do artefato a alterar. A saída abaixo é a do direcionador BD-retorno.</p>
+        <pre class="is-wrap"><code>Impacto de mudanca em BD-retorno
+--------------------------------
+afetados      29
+views         VW-computational, VW-engineering, VW-technology
+decisoes      AD-conectores-claude, AD-somente-rascunho, AD-aplicativo-local, AD-arquivo-json
+cenarios      QS-importacao-sem-duplicar
+testes        TC-retornos, TC-pedidos, TC-carteira, TC-rascunho, TC-sem-duplicar
+
+O ATAM reabre apenas sobre os cenarios acima (Art. IX).</code></pre>
+        <p>O alcance diminui à medida que o artefato se afasta do negócio. A tabela reúne quatro consultas feitas no projeto de referência.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Artefato</th><th>Tipo</th><th>Afetados</th><th>O que precisa ser revisto</th></tr></thead>
+            <tbody>
+              <tr><td>BD-retorno</td><td>Direcionador (SP1)</td><td>29</td><td>3 visões, 4 decisões, 1 cenário e 5 contratos de teste</td></tr>
+              <tr><td>IDF-A4</td><td>Atividade IDEF0 (SP1)</td><td>25</td><td>3 visões, 4 decisões, 1 cenário e 5 contratos de teste</td></tr>
+              <tr><td>QS-sem-envio-automatico</td><td>Cenário de qualidade (SP2)</td><td>12</td><td>3 visões, 4 decisões e o contrato TC-rascunho</td></tr>
+              <tr><td>RF-retornos-do-dia</td><td>Requisito funcional (SP2)</td><td>1</td><td>O contrato TC-retornos</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <pre class="is-wrap"><code>Impacto de mudanca em RF-retornos-do-dia
+----------------------------------------
+afetados      1
+views         nenhuma
+decisoes      nenhuma
+cenarios      nenhum
+testes        TC-retornos</code></pre>
+        <p>A mudança no direcionador alcança 29 dos 59 artefatos, quase a metade do modelo. A mudança num requisito funcional isolado alcança um contrato de teste. A diferença é o argumento para a ordem das sprints: o erro na SP1 custa a revisão de quase tudo o que veio depois.</p>
+        <h3>6.5 A assinatura que deixa de valer</h3>
+        <p>A linha de base registra o estado do projeto no momento da assinatura, e o estado inclui os arquivos de evidência. Quando um arquivo assinado muda, a assinatura deixa de corresponder ao projeto. O ensaio do professor produziu um exemplo real. Depois de a SP5 estar assinada, a limitação sobre o Gmail no relatório de validação foi corrigida, para dizer que a leitura pelo conector não havia sido exercitada. As saídas passaram a ser as de baixo.</p>
+        <pre class="is-wrap"><code>daia status
+SP5 DEMO  Demonstracao e Validacao                       revisao necessaria
+
+daia baseline list
+SP5 accepted por Ensaio do professor em 2026-12-27 modelo mudou desde a assinatura</code></pre>
+        <p>O conserto seguiu o caminho do método: o <code>daia gate SP5</code> foi rodado de novo (30 regras, 59 artefatos, nenhum bloqueio), e a linha de base 5 foi assinada outra vez, com a correção citada na justificativa. Por isso a justificativa da SP5, na lista da seção 6.3, termina com "limitação sobre o Gmail corrigida depois da primeira assinatura". A correção de uma frase num relatório parece pequena para tanto procedimento. O procedimento garante a quem lê a linha de base que o texto assinado é o texto que está na pasta.</p>
+        <p>Quando o artefato alterado pertence a uma sprint anterior, o efeito se propaga. Numa cópia do projeto, o texto do requisito RF-retornos-do-dia, criado na SP2, foi alterado antes da assinatura da SP5, e o <code>daia baseline list</code> passou a mostrar o seguinte.</p>
+        <pre class="is-wrap"><code>Baselines
+---------
+SP1 accepted por Ensaio do professor em 2026-12-27 valida
+SP2 accepted por Ensaio do professor em 2026-12-27 modelo mudou desde a assinatura
+SP3 accepted por Ensaio do professor em 2026-12-27 modelo mudou desde a assinatura
+SP4 accepted por Ensaio do professor em 2026-12-27 modelo mudou desde a assinatura
+SP5 nao encerrada</code></pre>
+        <p>O <code>daia status</code> mostra as mesmas sprints como "revisao necessaria", e o <code>daia next</code> volta a apontar a SP2, no estado de revisão da linha de base.</p>
+        <pre class="is-wrap"><code>SP1 NEG   Modelagem de Negocio                           assinada
+SP2 REQ   Requisitos e Eixos de Qualidade                revisao necessaria
+SP3 ST    Descricao Arquitetural e Especificacao Tecnica revisao necessaria
+SP4 IMPL  Geracao Guiada, Verificacao e Refinamento      revisao necessaria</code></pre>
+        <p>O caminho de uma mudança é o mesmo das cinco aulas, percorrido no trecho afetado: consultar o impacto, alterar o artefato na sprint a que ele pertence, ajustar o que depende dele, rodar o gate e assinar de novo, sprint por sprint, na ordem. Uma mudança no requisito que altera o comportamento esperado exige também novo contrato de teste em vermelho, antes da alteração do código.</p>
+      </section>
+
+      <section class="content-block" id="s7">
+        <h2>7. Operação, governança e síntese das sprints</h2>
+        <p>A linha de base 5 encerra a construção e abre a operação. O CRM do caso depende de rotinas executadas por pessoas, e a tabela registra quem faz cada uma, quando e com que limite.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Rotina</th><th>Quem executa</th><th>Quando</th><th>Limite</th></tr></thead>
+            <tbody>
+              <tr><td>Subir o CRM (<code>npm start</code>)</td><td>Vendedora</td><td>Início do dia</td><td>O servidor atende só em 127.0.0.1, no próprio computador</td></tr>
+              <tr><td>Importar pedidos (rotina <code>importar-pedidos</code>)</td><td>Vendedora, na conversa com o Claude</td><td>Início do dia</td><td>Lê só as conversas com o marcador combinado, por padrão <code>crm-orcamento</code>; não responde nem apaga e-mails</td></tr>
+              <tr><td>Preparar os retornos do dia (rotina <code>retornos-do-dia</code>)</td><td>Vendedora, na conversa com o Claude</td><td>Início do dia</td><td>Cria rascunho; não envia, não altera a proposta e não muda a etapa</td></tr>
+              <tr><td>Revisar e enviar a mensagem</td><td>Vendedora, no Gmail</td><td>A cada retorno</td><td>Decisão da vendedora (RN5)</td></tr>
+              <tr><td>Conferir a carteira e os indicadores</td><td>Gerente comercial</td><td>Reunião de segunda-feira</td><td>Depende das etapas atualizadas</td></tr>
+              <tr><td>Copiar o arquivo de dados (<code>dados/crm.json</code>)</td><td>Gerente comercial</td><td>Conforme combinado na transição</td><td>Cópia manual</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>As telas de retornos, carteira e indicadores funcionam sem o Claude. A importação dos pedidos e a preparação dos rascunhos dependem das rotinas, que rodam na conversa do Claude com a pasta do projeto aberta.</p>
+        <h3>7.1 Dados de clientes</h3>
+        <p>O CRM guarda o nome e o e-mail das pessoas que representam os clientes corporativos, que são dados pessoais nos termos do art. 5º da LGPD. Duas decisões da Aula 03 reduzem a exposição: os dados ficam num arquivo do computador da vendedora, e o servidor só atende ao endereço 127.0.0.1, medida conferida pelo contrato TC-escuta-local. As decisões não dispensam o que cabe à empresa: definir quem acessa o arquivo, por quanto tempo os dados são guardados, onde fica a cópia de segurança e como se atende ao pedido de exclusão feito por um titular.</p>
+        <p>A ligação com o Gmail tem um cuidado próprio. A rotina de importação lê só as conversas com o marcador informado, e o texto lido passa pelo Claude para ser resumido. Antes de usar a rotina com a caixa de e-mail da empresa, vale conferir a política da empresa sobre ferramentas de IA e as configurações de privacidade da conta. Nas aulas, a ligação é feita com conta de teste ou com o arquivo de conversas de exemplo.</p>
+        <h3>7.2 Custo</h3>
+        <p>O CRM não tem licença nem hospedagem: roda no computador, em Node.js, sem dependências. O custo recorrente é o plano pago do Claude de cada pessoa que executa as rotinas, já que a aba Code do Claude Desktop exige plano pago. O custo de manutenção é o tempo de quem conduz as mudanças pelo método, e o <code>daia impact</code> dá a medida desse tempo antes de a mudança começar.</p>
+        <h3>7.3 O que o sistema não faz</h3>
+        <ul>
+          <li>Não envia mensagem ao cliente. O núcleo do CRM não tem operação de envio, e as rotinas criam rascunho.</li>
+          <li>Não decide preço nem desconto. A elaboração da proposta ficou fora da fronteira, como atividade manual (A3).</li>
+          <li>Não aprova condição comercial. Acima de R$ 50 mil, o pedido fica marcado à espera da gerente (RN4).</li>
+          <li>Não emite nota fiscal. O faturamento pertence ao sistema de gestão da loja (A5).</li>
+          <li>Não importa pedidos sozinho. A importação acontece quando alguém executa a rotina.</li>
+        </ul>
+        <h3>7.4 Síntese das cinco sprints</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Sprint</th><th>Pergunta</th><th>O que a IA redigiu</th><th>O que a pessoa decidiu</th></tr></thead>
+            <tbody>
+              <tr><td>SP1 Negócio</td><td>Por que o sistema deve existir e para quem?</td><td>Contexto, personas, processos em BPMN e decomposição IDEF0</td><td>A fronteira de automação e a hipótese com número e prazo</td></tr>
+              <tr><td>SP2 Requisitos</td><td>O que o sistema precisa fazer e com que qualidade?</td><td>Requisitos, cenários de qualidade e modelo de dados</td><td>As prioridades e os limiares de cada cenário</td></tr>
+              <tr><td>SP3 Especificação técnica</td><td>Como o sistema será estruturado e por quê?</td><td>Visões de arquitetura, decisões com alternativas e contratos de teste</td><td>A escolha entre as alternativas e o aceite dos riscos</td></tr>
+              <tr><td>SP4 Implementação</td><td>A estrutura decidida se sustenta na prática?</td><td>Código, interface, rotinas e relatório de qualidade</td><td>O aceite das limitações medidas</td></tr>
+              <tr><td>SP5 Validação</td><td>A hipótese inicial se confirma?</td><td>Relatório de validação, a partir das anotações da demonstração</td><td>O veredito de cada hipótese e o plano de medição</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A coluna da direita reúne as decisões que nenhuma das cinco sprints entregou à IA. Em todas elas, o gate conferiu a completude dos artefatos e uma pessoa assinou a linha de base, com nome e justificativa.</p>
+      </section>
+
+      <section class="content-block" id="s8">
+        <h2>8. Orientação para a atividade prática em sala</h2>
+        <p>A prática dura cem minutos e percorre a SP5 inteira. O professor executa cada etapa com a Casa Lume na tela compartilhada, e cada aluno repete a etapa no próprio projeto.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Horário</th><th>Etapa</th><th>O que fica na pasta do projeto</th></tr></thead>
+            <tbody>
+              <tr><td>10h20 &ndash; 10h35</td><td>0. Fecho da Aula 04</td><td>CRM no ar; Gmail e Agenda ligados, ou arquivo de conversas de exemplo</td></tr>
+              <tr><td>10h35 &ndash; 10h40</td><td>1. Exigências da SP5</td><td>Leitura do <code>daia next</code></td></tr>
+              <tr><td>10h40 &ndash; 11h10</td><td>2. Demonstração</td><td>Anotações de esperado e observado dos oito passos</td></tr>
+              <tr><td>11h10 &ndash; 11h30</td><td>3. Relatório de validação</td><td><code>.daia/evidence/validation.md</code></td></tr>
+              <tr><td>11h30 &ndash; 11h40</td><td>4. Gate e linha de base 5</td><td>Assinatura registrada em <code>.daia/baselines/</code></td></tr>
+              <tr><td>11h40 &ndash; 11h50</td><td>5. Estado final</td><td>Matriz e lista de linhas de base conferidas</td></tr>
+              <tr><td>11h50 &ndash; 12h00</td><td>6. Veredito em duplas</td><td>Ajustes apontados pelo colega</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Etapa 0. Fecho da Aula 04</h3>
+        <ol class="steps">
+          <li>Abrir a pasta do projeto na aba Code do Claude Desktop e conferir, com <code>daia status</code>, que a SP4 aparece como assinada. Quem ainda não assinou a linha de base 4 termina a SP4 antes de seguir.</li>
+          <li>Quem não terminou a ligação com o Gmail e a Agenda na Aula 04 termina agora, com conta de teste, ou decide seguir com o arquivo <code>dados/exemplos/conversas.json</code>.</li>
+          <li>Enviar o pedido abaixo para subir o CRM.</li>
+        </ol>
+        <pre class="is-wrap"><code>Suba o CRM com npm start, confirme que ele responde em http://127.0.0.1:3210 e abra o endereço no painel de navegador. Não altere nenhum arquivo do projeto.</code></pre>
+        <p>Os dois caminhos de importação servem para a demonstração. Quem usar o arquivo de exemplo registra, nas limitações do relatório, que a leitura do Gmail não foi exercitada.</p>
+        <h3>Etapa 1. Exigências da SP5</h3>
+        <ol class="steps">
+          <li>Enviar o pedido abaixo.</li>
+          <li>Ler a saída. Com a linha de base 4 assinada, o único bloqueio é a falta do relatório de validação.</li>
+        </ol>
+        <pre class="is-wrap"><code>Rode daia next e explique, em até dez linhas, o que a SP5 exige e o que ainda bloqueia a sprint.</code></pre>
+        <pre class="is-wrap"><code>SP5 — Demonstracao e validacao
+------------------------------
+Estado: em-producao
+Skills: validate-system-evidence
+Entradas: baseline SP4
+Entregas: validation.md: hipotese, resultados, limitacoes
+Verificacao: daia gate SP5
+Guia: .daia/guide.md | Schemas: .daia/schemas/
+
+x REVIEW-EVIDENCE (Art. VII)
+   SP5 Forneca validation.md com resultados e limitacoes (revisao humana necessaria)</code></pre>
+        <h3>Etapa 2. Demonstração</h3>
+        <ol class="steps">
+          <li>Copiar a folha de observação abaixo para um arquivo de texto ou para o caderno.</li>
+          <li>Preencher a coluna do esperado para os oito passos, antes de executar qualquer um. Quem modelou um processo próprio adapta os passos, mantendo um caso em que o sistema deve recusar.</li>
+          <li>Executar os passos na ordem. Os passos 2 e 3 usam a rotina de importação, e o passo 6, a rotina de retornos, com os pedidos abaixo.</li>
+          <li>Copiar da tela o que foi observado, com a mensagem de erro quando houver.</li>
+          <li>Preencher as duas últimas linhas da folha: o que não foi exercitado, e quem operou e com que dados.</li>
+        </ol>
+        <pre class="is-wrap"><code>Passo | Esperado | Observado
+1. Subir o CRM e abrir http://127.0.0.1:3210 | |
+2. Importar as conversas (rotina importar-pedidos) | |
+3. Repetir a importação | |
+4. Qualificar pedidos, dois acima de R$ 50 mil | |
+5. Registrar propostas e conferir a data de retorno | |
+6. Abrir Retornos do dia e rodar a rotina retornos-do-dia | |
+7. Mover um pedido para Em negociação e outro para Perdido | |
+8. Abrir Carteira e Indicadores | |
+
+Não exercitado nesta demonstração:
+Quem operou e com que dados:</code></pre>
+        <pre class="is-wrap"><code>/importar-pedidos
+
+Use o arquivo dados/exemplos/conversas.json. Mostre a tabela com a situação de cada conversa. Depois repita a importação e diga quantos pedidos novos foram criados em cada rodada.</code></pre>
+        <pre class="is-wrap"><code>/retornos-do-dia
+
+Liste os pedidos com retorno vencido e mostre o texto de cada mensagem. Não envie nada: quero conferir se cada texto saiu como rascunho, com revisão pendente.</code></pre>
+        <p>Conferência da etapa:</p>
+        <ul>
+          <li>o esperado foi escrito antes da execução;</li>
+          <li>ao menos um passo testa uma recusa, como a perda sem motivo;</li>
+          <li>o observado descreve o que apareceu na tela, sem interpretação;</li>
+          <li>a folha registra o que não foi exercitado.</li>
+        </ul>
+        <h3>Etapa 3. Relatório de validação</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo, com as anotações da folha coladas no fim.</li>
+          <li>Abrir <code>.daia/evidence/validation.md</code> e ler o relatório inteiro.</li>
+          <li>Conferir o veredito de cada hipótese. Se o Claude tiver escrito "sustentada" sem que a condição da hipótese tenha sido cumprida, pedir a correção, citando a condição.</li>
+          <li>Pedir a correção de qualquer observado que não esteja na folha.</li>
+        </ol>
+        <pre class="is-wrap"><code>/validate-system-evidence
+
+Redija .daia/evidence/validation.md para a SP5 deste projeto, a partir do que eu observei na demonstração. As minhas anotações estão no fim desta mensagem.
+
+Regras:
+- recupere as hipóteses dos direcionadores da SP1 e copie o texto como está;
+- registre o roteiro e, para cada passo, o esperado e o observado; use só o que eu anotei;
+- classifique cada hipótese como sustentada, não sustentada ou inconclusiva; quando for inconclusiva, diga qual evidência falta;
+- liste as limitações: dados usados, quantidade de pessoas, integrações que não foram exercitadas;
+- proponha um plano de medição de quatro semanas, com medida, frequência e valor de comparação;
+- não conclua além do que a demonstração mostra.
+
+Minhas anotações:
+[colar as anotações dos oito passos]</code></pre>
+        <p>Conferência da etapa:</p>
+        <ul>
+          <li>o texto de cada hipótese é o mesmo do direcionador da SP1;</li>
+          <li>cada linha da tabela de resultados tem esperado e observado;</li>
+          <li>cada veredito cita a evidência que o sustenta ou a evidência que falta;</li>
+          <li>as limitações incluem os dados usados, a quantidade de pessoas e as integrações não exercitadas;</li>
+          <li>o plano de medição tem medida, frequência e valor de comparação.</li>
+        </ul>
+        <h3>Etapa 4. Gate e linha de base 5</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo.</li>
+          <li>Conferir a saída. No projeto de referência, o gate avalia 30 regras sobre 59 artefatos e passa com um informativo.</li>
+          <li>Reler o relatório uma última vez e digitar a assinatura no terminal integrado do aplicativo ou num terminal comum, com o próprio nome e uma justificativa que diga o veredito.</li>
+        </ol>
+        <pre class="is-wrap"><code>Rode daia gate SP5 e mostre a saída. Se houver bloqueio, explique a regra em uma frase e corrija o validation.md sem mudar o que eu observei. Não assine a linha de base: a assinatura é minha.</code></pre>
+        <pre class="is-wrap"><code>Gate SP5 — Demonstracao e Validacao
+-----------------------------------
+A hipotese inicial se confirma?
+30 regras | 59 artefatos | 0 bloqueio(s) | 0 alerta(s) | 1 informativo(s)
+
+i CHARACTERISTIC-COVERAGE (Art. V)
+   ISO25010 4 de 8 caracteristicas nao funcionais sem cenario: compatibility, interaction_capability, maintainability, flexibility
+   Cobertura total nao e exigida — a ausencia deliberada e decisao registravel.
+
+PASSOU — o gate nao encerra a baseline. Art. II exige assinatura humana:
+  daia baseline sign SP5 --by "&lt;nome&gt;" --rationale "&lt;razao&gt;"</code></pre>
+        <pre class="is-wrap"><code>daia baseline sign SP5 --by "Seu Nome" --rationale "Demonstração conferida; veredito de cada hipótese e plano de medição registrados"</code></pre>
+        <p>Sem o relatório, a saída do gate é a de baixo. O bloqueio REVIEW-EVIDENCE pede o arquivo e lembra que a revisão é humana: o gate confere que o relatório existe, e não que o veredito está certo.</p>
+        <pre class="is-wrap"><code>Gate SP5 — Demonstracao e Validacao
+-----------------------------------
+A hipotese inicial se confirma?
+30 regras | 59 artefatos | 1 bloqueio(s) | 0 alerta(s) | 1 informativo(s)
+
+x REVIEW-EVIDENCE (Art. VII)
+   SP5 Forneca validation.md com resultados e limitacoes (revisao humana necessaria)
+
+BLOQUEADO — 1 violacao(oes) inegociavel(is)</code></pre>
+        <h3>Etapa 5. Estado final</h3>
+        <ol class="steps">
+          <li>Rodar os três comandos abaixo no terminal.</li>
+          <li>Conferir no <code>daia status</code> que as cinco sprints aparecem como assinadas.</li>
+          <li>Procurar na matriz um requisito sem teste ou um requisito não funcional sem cenário.</li>
+          <li>Ler em sequência as cinco justificativas do <code>daia baseline list</code>.</li>
+        </ol>
+        <pre class="is-wrap"><code>daia status
+daia trace --matrix
+daia baseline list</code></pre>
+        <h3>Etapa 6. Veredito em duplas</h3>
+        <p>Cada aluno tem três minutos para apresentar o resultado a um colega, em sala reservada da chamada.</p>
+        <ol class="steps">
+          <li>Ler a hipótese do direcionador principal, como foi escrita na Aula 01.</li>
+          <li>Mostrar dois passos da demonstração, com o esperado e o observado.</li>
+          <li>Dizer o veredito e a evidência que o sustenta.</li>
+          <li>Apontar a limitação que mais pesa na conclusão.</li>
+          <li>Dizer o que será medido nas quatro semanas e com que valor será comparado.</li>
+        </ol>
+        <p>O colega confere uma coisa: se o veredito afirma mais do que a demonstração mostrou. Quando afirmar, o relatório é corrigido, e a linha de base 5 é assinada de novo.</p>
+        <h3>Problemas comuns</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr></thead>
+            <tbody>
+              <tr><td>O endereço http://127.0.0.1:3210 não abre</td><td>O CRM não está no ar</td><td>Pedir ao Claude que rode <code>npm start</code> e mostre a saída</td></tr>
+              <tr><td>A rotina com barra não aparece</td><td>A sessão foi aberta fora da pasta do projeto</td><td>Abrir a pasta do projeto na aba Code e iniciar uma sessão nova</td></tr>
+              <tr><td>A importação cria pedidos repetidos</td><td>O identificador da conversa mudou entre as rodadas</td><td>Anotar como resultado negativo no passo 3 e tratar depois da aula, pela SP4</td></tr>
+              <tr><td>O <code>daia next</code> aponta uma sprint anterior</td><td>Um artefato foi alterado depois da assinatura</td><td>Rodar <code>daia baseline list</code>, rever a sprint indicada e assinar de novo, na ordem</td></tr>
+              <tr><td>O gate continua bloqueado</td><td>O relatório não está em <code>.daia/evidence/validation.md</code></td><td>Conferir o nome e a pasta do arquivo</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Para a Aula 06</h3>
+        <ol class="steps">
+          <li>Terminar a SP5 do próprio projeto, com o gate sem bloqueios e a linha de base 5 assinada.</li>
+          <li>Conferir com <code>daia baseline list</code> que as cinco linhas de base aparecem como válidas.</li>
+          <li>Manter a pasta do projeto no computador que será usado na Aula 06.</li>
+          <li>Anotar as dúvidas sobre o próprio projeto para o acompanhamento.</li>
+        </ol>
+        <p>A Aula 06, em 03/04/2027, é de acompanhamento e entrega do projeto. Não há aula em 27/03/2027. As orientações de entrega serão apresentadas pelo professor.</p>
+      </section>
+
+      <section class="content-block" id="s9">
+        <h2>9. Referências</h2>
+        <ul>
+          <li>SEBoK Editorial Board. <a href="https://sebokwiki.org" target="_blank" rel="noopener noreferrer">The Guide to the Systems Engineering Body of Knowledge (SEBoK)</a>. Artigos <em>System Verification</em> e <em>System Validation</em> (seção 2).</li>
+          <li>Boehm, B. W. Verifying and Validating Software Requirements and Design Specifications. <em>IEEE Software</em>, 1(1), p. 75-88, 1984. Fonte das duas perguntas sobre verificação e validação (seção 2).</li>
+          <li>International Institute of Business Analysis. <em>A Guide to the Business Analysis Body of Knowledge (BABOK Guide)</em>, versão 3. Toronto: IIBA, 2015. Capítulo 8, Avaliação da Solução, e classe dos requisitos de transição (seções 2.1 e 5.1).</li>
+          <li>ISO/IEC 25010:2023. <em>Systems and software engineering: Systems and software Quality Requirements and Evaluation (SQuaRE): Product quality model</em>. Características citadas no relatório de qualidade e na matriz (seções 1 e 6.1).</li>
+          <li>Brandão, A. <a href="https://github.com/afonsolelis/daia-e-core" target="_blank" rel="noopener noreferrer">DAIA-E: núcleo e ferramenta de linha de comando</a>, versão 0.2.0. Guia das sprints, skill <code>validate-system-evidence</code> e comandos <code>gate</code>, <code>trace</code>, <code>impact</code>, <code>status</code> e <code>baseline</code>.</li>
+          <li>Anthropic. <a href="https://code.claude.com/docs/en/desktop" target="_blank" rel="noopener noreferrer">Documentação do Claude Code no aplicativo de desktop</a>. Aba Code, skills do projeto e painel de navegador.</li>
+          <li>Brasil. <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener noreferrer">Lei 13.709, de 14 de agosto de 2018</a>. Lei Geral de Proteção de Dados Pessoais, art. 5º (seção 7.1).</li>
+        </ul>
+      </section>
+
+    </article>
+
+    <div class="material-nav">
+      <a href="../../../../index.html">&larr; Hub de Disciplinas</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html">&larr; IA nos Negócios</a>
+      <a href="../slides/slide_aula_05_validacao_do_crm_e_da_hipotese_de_negocio.html">Ver Slide &rarr;</a>
+    </div>
+  </main>
+</body>
+</html>

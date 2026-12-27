@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png">
+  <title>Material Aula 04 — Implementação do CRM com Claude</title>
+  <link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="material-nav">
+      <a href="../../../../index.html">&larr; Hub de Disciplinas</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html">&larr; IA nos Negócios</a>
+      <a href="../slides/slide_aula_04_implementacao_do_crm_com_claude.html">Ver Slide &rarr;</a>
+    </div>
+
+    <header class="hero">
+      <img class="logo-full" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_e4vyyw.png" alt="Universidade Presbiteriana Mackenzie">
+      <span class="kicker">Hands-on na Aplicação de IA nos Negócios &middot; Inteligência Artificial para Negócios Digitais</span>
+      <h1>Aula 04 — Implementação do CRM com Claude</h1>
+      <p class="meta">Aula 04 &middot; 13/03/2027 &middot; Sábado &middot; 8h30 &ndash; 12h10 &middot; online ao vivo</p>
+      <p>Quarta sprint do método DAIA-E. O Claude implementa o CRM a partir da linha de base 3, contrato de teste por contrato de teste. A aula cobre a conferência pelos testes e pela tela, a ligação com Gmail e Agenda pelos conectores, o relatório de qualidade e a linha de base 4 assinada pelo aluno.</p>
+    </header>
+
+    <article class="material">
+
+      <section class="content-block" id="sumario">
+        <h2>Sumário</h2>
+        <ol>
+          <li><a href="#s1">O que a linha de base 3 fixou</a></li>
+          <li><a href="#s2">Geração guiada pela especificação</a></li>
+          <li><a href="#s3">O CRM construído</a></li>
+          <li><a href="#s4">Regras de negócio no código</a></li>
+          <li><a href="#s5">Ligação com Gmail, Agenda e Drive</a></li>
+          <li><a href="#s6">Evidência de qualidade</a></li>
+          <li><a href="#s7">Cuidados com dados e permissões</a></li>
+          <li><a href="#s8">Orientação para a atividade prática em sala</a></li>
+          <li><a href="#s9">Referências</a></li>
+        </ol>
+      </section>
+
+      <section class="content-block" id="s1">
+        <h2>1. O que a linha de base 3 fixou</h2>
+        <p>A Aula 03 terminou com a especificação técnica assinada. A linha de base 3 é o ponto de partida desta aula e também o seu limite: a skill de implementação do método trata a especificação como autoridade de escopo, e um pedido feito em conversa não substitui uma decisão registrada. O que o Claude escreve hoje tem origem em algum item da tabela abaixo.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Item</th><th>Quantidade</th><th>Onde está</th></tr></thead>
+            <tbody>
+              <tr><td>Decisões de arquitetura, com alternativas rejeitadas</td><td>4</td><td><code>.daia/model/decisions/</code></td></tr>
+              <tr><td>Rotas do contrato de interface</td><td>12</td><td><code>docs/especificacao/api.md</code></td></tr>
+              <tr><td>Telas especificadas</td><td>4</td><td><code>docs/especificacao/interface.md</code></td></tr>
+              <tr><td>Contratos de teste, todos em vermelho</td><td>7</td><td><code>.daia/model/tests/</code> e <code>tests/</code></td></tr>
+              <tr><td>Esqueleto de código, sem comportamento</td><td>2 arquivos</td><td><code>src/crm.js</code> e <code>src/servidor.js</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>1.1 As quatro decisões</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Decisão</th><th>O que fixa</th><th>Alternativas rejeitadas</th><th>Risco aceito</th></tr></thead>
+            <tbody>
+              <tr><td>AD-aplicativo-local</td><td>Aplicativo web local em Node.js, sem dependências externas, que escuta só o endereço 127.0.0.1</td><td>Página publicada na nuvem, que leva os dados de clientes para fora do computador; planilha com macros, que não permite teste automatizado das regras</td><td>Sem cópia de segurança automática, a perda do computador leva a base</td></tr>
+              <tr><td>AD-arquivo-json</td><td>Dados num arquivo JSON, com gravação atômica</td><td>SQLite, que exige módulo nativo ou versão específica do Node.js; planilha no Google Sheets, que guarda dados de clientes fora do computador</td><td>Dois processos gravando o mesmo arquivo perdem dados; o CRM assume um único processo</td></tr>
+              <tr><td>AD-conectores-claude</td><td>Ligação com Gmail, Agenda e Drive pelos conectores do Claude, operados por rotinas do projeto</td><td>API do Gmail com OAuth no servidor do CRM, que exige projeto no Google Cloud e guarda de credenciais; leitura por IMAP com senha de aplicativo, que guarda uma senha no CRM</td><td>Pedido que chega e não é importado no dia continua invisível para o CRM</td></tr>
+              <tr><td>AD-somente-rascunho</td><td>O CRM produz rascunhos e não tem função de envio</td><td>Envio automático com janela de cancelamento, em que uma mensagem com preço ou prazo errado chegaria ao cliente</td><td>A rotina pode ser alterada para enviar; a proibição está escrita na rotina, e o modo de permissão do Claude pede confirmação</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>1.2 A pergunta da SP4</h3>
+        <p>A quarta sprint do DAIA-E pergunta se a estrutura decidida se sustenta na prática. A pergunta é respondida por evidência, e a aula produz três: os sete contratos de teste em verde, o relatório de qualidade com a medida de cada cenário e o CRM em uso na tela, com um pedido percorrendo o processo modelado na Aula 01. O gate confere a primeira e a existência da segunda. A leitura do relatório e o uso da tela são do aluno.</p>
+        <div class="note">
+          <strong>Resultado esperado ao fim da aula</strong>
+          <p>O CRM rodando no computador do aluno, com os oito pedidos de exemplo importados e trabalhados nas quatro telas, os 18 testes passando, o relatório de qualidade lido, o gate da SP4 sem bloqueios e a linha de base 4 assinada.</p>
+        </div>
+      </section>
+
+      <section class="content-block" id="s2">
+        <h2>2. Geração guiada pela especificação</h2>
+        <p>Nas três primeiras aulas, o Claude redigiu documentos. Nesta, ele escreve código, e a diferença de método está na origem do que é escrito. O pedido "faça um CRM", visto na Aula 01, deixa o modelo escolher as regras. Na geração guiada pela especificação, as regras já estão escolhidas e assinadas, e existe um critério de aceitação que não depende de opinião: o teste.</p>
+        <h3>2.1 Do vermelho ao verde</h3>
+        <p>Um contrato de teste é um artefato que liga um arquivo de teste aos requisitos e aos cenários de qualidade que ele verifica. Na SP3, os sete contratos foram escritos com o código ainda vazio, e por isso todos falhavam. O método chama esse estado de vermelho e exige que ele seja registrado antes da assinatura da linha de base 3, como prova de que o teste confere um comportamento que ainda não existe. A SP4 termina quando os sete contratos estão em verde.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Contrato</th><th>O que verifica</th><th>Requisitos e cenários</th><th>Arquivo</th><th>Testes</th></tr></thead>
+            <tbody>
+              <tr><td>TC-pedidos</td><td>Registro, qualificação e histórico de pedidos</td><td>RF-registrar-pedido, RF-qualificar-pedido, RF-historico</td><td><code>tests/pedidos.test.js</code></td><td>4</td></tr>
+              <tr><td>TC-retornos</td><td>Etapas, agenda de retorno e retornos do dia</td><td>RF-agendar-retorno, RF-retornos-do-dia, RF-mover-etapa</td><td><code>tests/retornos.test.js</code></td><td>4</td></tr>
+              <tr><td>TC-carteira</td><td>Carteira por etapa, indicadores e tempo de cálculo</td><td>RF-carteira, RF-indicadores, QS-carteira-tempo</td><td><code>tests/carteira.test.js</code></td><td>3</td></tr>
+              <tr><td>TC-sem-duplicar</td><td>Importação repetida não duplica pedido</td><td>QS-importacao-sem-duplicar</td><td><code>tests/importacao.test.js</code></td><td>2</td></tr>
+              <tr><td>TC-gravacao</td><td>Gravação interrompida não corrompe a base</td><td>QS-gravacao-atomica</td><td><code>tests/gravacao.test.js</code></td><td>2</td></tr>
+              <tr><td>TC-rascunho</td><td>Mensagem de retorno sai como rascunho</td><td>QS-sem-envio-automatico, RF-rascunho-retorno</td><td><code>tests/rascunho.test.js</code></td><td>2</td></tr>
+              <tr><td>TC-escuta-local</td><td>Servidor escuta apenas o endereço local</td><td>QS-escuta-local</td><td><code>tests/servidor.test.js</code></td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O Claude implementa um contrato por vez. Depois de cada um, roda o arquivo de teste correspondente e informa o que passou a funcionar. A ordem importa pouco para o resultado e muito para a conferência: o aluno acompanha sete etapas pequenas, cada uma com um efeito que pode ser descrito em uma frase de negócio.</p>
+        <h3>2.2 Quando um teste falha</h3>
+        <p>Um teste que falha durante a implementação é o funcionamento normal do método. O que decide a qualidade do resultado é a resposta dada à falha.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Situação</th><th>O que fazer</th><th>O que evitar</th></tr></thead>
+            <tbody>
+              <tr><td>O código não faz o que o teste pede</td><td>O Claude corrige o código e roda o teste de novo</td><td>Aceitar o teste vermelho como detalhe a resolver depois</td></tr>
+              <tr><td>O teste parece errado</td><td>Parar, voltar à SP3, corrigir a especificação e o teste, e assinar a linha de base 3 de novo</td><td>Editar o teste para ele passar</td></tr>
+              <tr><td>O requisito mudou</td><td>Voltar à SP2, rever o requisito e refazer as sprints seguintes no que for afetado</td><td>Mudar o código sem mudar o requisito</td></tr>
+              <tr><td>Surgiu uma ideia nova</td><td>Anotar para uma próxima rodada, com requisito próprio</td><td>Implementar o que nenhum requisito pede</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A segunda linha é a que mais tenta. Um assistente de código, pressionado a entregar tudo em verde, pode alterar a asserção do teste em vez de corrigir o comportamento. O resultado passa no gate e deixa a regra de negócio sem conferência. Por isso o prompt da prática proíbe a edição de qualquer arquivo da pasta <code>tests/</code>, e a skill do método repete a proibição. Quando o teste está de fato errado, o erro é da especificação, e a correção passa por uma nova assinatura da SP3.</p>
+        <h3>2.3 Como conferir sem programar</h3>
+        <p>O aluno desta disciplina não precisa ler JavaScript para conferir o CRM. Três recursos substituem a leitura do código.</p>
+        <ul>
+          <li>O nome de cada teste é uma frase de negócio em português, como "proposta enviada agenda retorno em dois dias úteis". A lista dos 18 nomes é uma descrição do que o sistema garante.</li>
+          <li>Cada regra tem um caso que pode ser repetido na tela: qualificar um pedido de R$ 86 mil e ver o aviso de aprovação pendente, ou mover um pedido para Perdido sem motivo e ver a recusa.</li>
+          <li>O Claude explica qualquer arquivo em linguagem de negócio quando solicitado. A pergunta que rende mais é "que regra de negócio este arquivo implementa, e qual teste a confere?".</li>
+        </ul>
+        <p>A conferência pelo teste tem um limite que o relatório de qualidade registra: o teste só confere o que alguém pensou em testar. A interface, por exemplo, não tem teste automatizado no caso de referência e foi conferida à mão.</p>
+      </section>
+
+      <section class="content-block" id="s3">
+        <h2>3. O CRM construído</h2>
+        <p>O sistema do caso de referência tem cerca de 410 linhas de código em três arquivos e nenhuma biblioteca de terceiros. O tamanho é uma consequência das decisões da SP3: sem banco de dados, sem autenticação e sem integração programada com o Google, sobra pouco além das regras de negócio.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Peça</th><th>Arquivo</th><th>Tamanho</th><th>O que faz</th></tr></thead>
+            <tbody>
+              <tr><td>Núcleo</td><td><code>src/crm.js</code></td><td>193 linhas</td><td>Registra contatos e pedidos, aplica as regras de negócio, calcula retornos, carteira e indicadores, e grava os dados</td></tr>
+              <tr><td>Servidor local</td><td><code>src/servidor.js</code></td><td>84 linhas</td><td>Recebe as chamadas da tela e das rotinas no endereço 127.0.0.1, porta 3210, e as repassa ao núcleo</td></tr>
+              <tr><td>Interface</td><td><code>public/index.html</code></td><td>133 linhas</td><td>Mostra as quatro telas no navegador e envia as ações ao servidor</td></tr>
+              <tr><td>Testes</td><td><code>tests/</code></td><td>7 arquivos, 18 testes</td><td>Conferem os requisitos funcionais e os cenários de qualidade</td></tr>
+              <tr><td>Dados</td><td><code>dados/crm.json</code></td><td>Criado no primeiro uso</td><td>Guarda contatos, pedidos e interações</td></tr>
+              <tr><td>Rotinas do Claude</td><td><code>.claude/skills/</code></td><td>2 rotinas</td><td>Importam pedidos e preparam os retornos do dia</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>3.1 Caminho de um pedido</h3>
+        <p>O pedido de orçamento chega por e-mail. A rotina de importação, executada pelo Claude, lê a conversa e entrega ao servidor local o identificador da conversa, o remetente, o assunto, a data e um resumo. O servidor repassa a chamada ao núcleo, que aplica as regras e grava o pedido na etapa Novo. A tela consulta o servidor e mostra o pedido à vendedora, que o qualifica, registra a proposta e acompanha o retorno.</p>
+        <p>Duas consequências dessa divisão interessam ao negócio. O núcleo é o único lugar em que as regras são aplicadas: a tela e as rotinas pedem, e ele aceita ou recusa. E os dados ficam no computador da vendedora, porque o servidor não responde a nenhum outro endereço. O Claude participa só da ponta de entrada e da preparação dos rascunhos, e é a única peça que conversa com serviços externos.</p>
+        <h3>3.2 As quatro telas</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Tela</th><th>Para quem</th><th>Mostra</th><th>Ações</th></tr></thead>
+            <tbody>
+              <tr><td>Retornos do dia</td><td>Vendedora</td><td>Pedidos com retorno vencido ou do dia, do mais atrasado ao mais recente</td><td>Abrir pedido, registrar interação, agendar novo retorno</td></tr>
+              <tr><td>Carteira</td><td>Gerente comercial</td><td>Seis colunas, uma por etapa, com quantidade e valor; filtro por vendedora</td><td>Abrir pedido, mover etapa</td></tr>
+              <tr><td>Pedido</td><td>Vendedora</td><td>Contato, resumo, valor, prazo, etapa, próximo retorno e histórico</td><td>Qualificar, registrar proposta, mover etapa, registrar interação</td></tr>
+              <tr><td>Indicadores</td><td>Gerente comercial e diretoria</td><td>Pedidos sem retorno em dez dias úteis e tempo até o primeiro retorno, por mês</td><td>Escolher o mês</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A tela inicial é Retornos do dia. A escolha vem da persona Vendedora, cujo primeiro objetivo é saber, ao abrir o dia, quais clientes esperam retorno. A tela Carteira atende ao segundo direcionador da Aula 01, o da gerente que monta a planilha à mão, e a tela Indicadores calcula a mesma medida usada na hipótese: o percentual de pedidos do mês sem retorno em dez dias úteis.</p>
+        <h3>3.3 O contrato de interface</h3>
+        <p>A tela e as rotinas falam com o servidor por doze rotas, descritas no arquivo <code>docs/especificacao/api.md</code>. O aluno não precisa decorá-las, mas duas propriedades do contrato valem ser conhecidas. Um erro de regra de negócio devolve o código 422 com a explicação, como "informe o motivo da perda". E não existe rota de envio de mensagem: uma chamada a um endereço de envio devolve 404, porque o endereço não existe.</p>
+      </section>
+
+      <section class="content-block" id="s4">
+        <h2>4. Regras de negócio no código</h2>
+        <p>As regras levantadas na Aula 01 e os cenários de qualidade da Aula 02 aparecem no núcleo como comportamento, e cada um tem ao menos um teste. A tabela faz a ligação.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Regra ou cenário</th><th>Comportamento do CRM</th><th>Teste que confere</th></tr></thead>
+            <tbody>
+              <tr><td>Um pedido por conversa de e-mail (QS-importacao-sem-duplicar)</td><td>A importação de uma conversa já registrada devolve o pedido existente, sem criar outro. O contato é reaproveitado quando o e-mail do remetente já está na base</td><td>Importar duas vezes as mesmas 20 conversas; o mesmo e-mail em conversas diferentes reaproveita o contato</td></tr>
+              <tr><td>Todo pedido tem responsável (RN1)</td><td>A qualificação sem responsável é recusada</td><td>Recusa qualificação sem responsável</td></tr>
+              <tr><td>Alçada de R$ 50 mil (RN4)</td><td>O pedido qualificado com valor acima de R$ 50 mil fica marcado com aprovação pendente</td><td>Qualifica o pedido e marca a aprovação acima de R$ 50 mil</td></tr>
+              <tr><td>Retorno em dois dias úteis (RN2 e RN3)</td><td>O registro da proposta muda a etapa para Proposta enviada e agenda o próximo retorno para dois dias úteis depois, saltando o fim de semana</td><td>Proposta enviada agenda retorno em dois dias úteis</td></tr>
+              <tr><td>Motivo na perda (RN6)</td><td>A mudança para a etapa Perdido sem motivo é recusada, e uma etapa fora da lista também</td><td>Perda exige motivo e etapa desconhecida é recusada</td></tr>
+              <tr><td>Mensagem com revisão (RN5, QS-sem-envio-automatico)</td><td>O texto de retorno é devolvido com a situação "rascunho" e revisão pendente. O núcleo não tem operação de envio</td><td>Dez retornos vencidos viram dez rascunhos; o núcleo não oferece operação de envio</td></tr>
+              <tr><td>Gravação segura (QS-gravacao-atomica)</td><td>Os dados são escritos num arquivo temporário, que substitui o arquivo anterior de uma só vez</td><td>Gravação interrompida não corrompe a base</td></tr>
+              <tr><td>Dados locais (QS-escuta-local)</td><td>O servidor escuta apenas o endereço 127.0.0.1</td><td>O servidor escuta apenas 127.0.0.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Dois exemplos mostram a regra em números. Uma proposta registrada na sexta-feira, 05/03/2027, tem o retorno agendado para a terça-feira, 09/03/2027: sábado e domingo não contam, e segunda e terça são os dois dias úteis. Um pedido do Hotel Serra Azul qualificado em R$ 86 mil aparece na carteira com o selo de aprovação pendente, e um pedido de R$ 32 mil não.</p>
+        <h3>4.1 Idempotência</h3>
+        <p>O primeiro comportamento da tabela tem nome técnico: a operação é idempotente, ou seja, repeti-la não muda o resultado. A propriedade foi pedida como cenário de qualidade porque a importação será repetida todos os dias sobre a mesma caixa de e-mail. Sem ela, cada execução da rotina criaria uma segunda cópia de cada pedido, e a carteira da gerente mostraria um volume que não existe. O servidor informa o que aconteceu pela resposta: 201 para pedido criado e 200 para pedido que já existia.</p>
+        <h3>4.2 Gravação atômica</h3>
+        <p>A decisão de guardar os dados num arquivo traz um risco: se o computador desligar no meio da gravação, o arquivo pode ficar pela metade. A gravação atômica trata o risco em dois passos. O núcleo escreve a base inteira num arquivo temporário e, só depois de a escrita terminar, troca o arquivo antigo pelo novo. A troca é feita de uma vez pelo sistema operacional, e o arquivo de dados está sempre na versão anterior ou na nova. O cenário de qualidade mede o resultado em pedidos confirmados que se perdem, com limiar zero.</p>
+        <h3>4.3 O texto do rascunho</h3>
+        <p>O texto de retorno é montado pelo núcleo, a partir do nome do contato, do assunto do pedido e do nome da vendedora responsável. O modelo de linguagem não redige a mensagem, e por isso ela não traz preço, prazo nem promessa que não estejam no pedido. O exemplo abaixo é a resposta do CRM para o pedido do Hotel Serra Azul.</p>
+        <pre class="is-wrap"><code>Para: otavio.lins@exemplo.com
+Assunto: Re: Pedido de orçamento: Cabeceiras e criados para 28 quartos
+
+Olá, Otávio.
+
+Enviamos a proposta referente a "Pedido de orçamento: Cabeceiras e criados para 28 quartos" e gostaríamos de saber se ficou alguma dúvida sobre itens, prazo ou condição de pagamento.
+
+Fico à disposição.
+Bianca
+
+situacao: rascunho | revisaoPendente: true</code></pre>
+        <p>A vendedora pode pedir ao Claude que adapte o tom do rascunho antes de enviar. O envio continua sendo dela, no Gmail.</p>
+      </section>
+
+      <section class="content-block" id="s5">
+        <h2>5. Ligação com Gmail, Agenda e Drive</h2>
+        <p>A decisão AD-conectores-claude tirou do CRM toda a comunicação com o Google. O sistema não guarda senha, chave de acesso nem credencial, e não sabe o que é um e-mail: recebe um pedido já resumido e devolve um texto de retorno. Quem lê a caixa, salva o rascunho e cria o evento é o Claude, pelos conectores ligados à conta do aluno.</p>
+        <h3>5.1 Conectores</h3>
+        <p>Um conector liga o Claude a um serviço externo com a autorização do dono da conta. No Claude Desktop, os conectores são ligados pelo botão + ao lado do campo de mensagem, na opção de conectores. A autorização é dada na página do próprio Google, e o aluno pode retirá-la a qualquer momento.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Conector</th><th>Uso no caso</th><th>Limite</th></tr></thead>
+            <tbody>
+              <tr><td>Gmail</td><td>Ler os pedidos de orçamento com o marcador <code>crm-orcamento</code>; salvar a mensagem de retorno como rascunho na conversa original</td><td>A rotina não envia, não responde e não apaga</td></tr>
+              <tr><td>Google Agenda</td><td>Criar o evento do próximo retorno</td><td>Só com autorização da pessoa, depois de ver a data proposta</td></tr>
+              <tr><td>Google Drive</td><td>Guarda o modelo de proposta, que ficou fora do sistema na fronteira de automação da Aula 01</td><td>As rotinas do caso não leem o Drive</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O conector do Gmail tem capacidade de enviar mensagens. O que impede o envio no caso é a regra escrita na rotina e a confirmação pedida pelo modo de permissão do Claude a cada ação. O risco está registrado na decisão AD-somente-rascunho, e é o motivo de o modo que dispensa permissões ficar desligado na disciplina.</p>
+        <h3>5.2 Rotina importar-pedidos</h3>
+        <p>A rotina é uma skill do projeto, guardada em <code>.claude/skills/importar-pedidos/</code>, e é acionada por <code>/importar-pedidos</code>. Ela realiza a atividade A1 da decomposição IDEF0, registrar pedido de orçamento, e exige o CRM no ar.</p>
+        <ol class="steps">
+          <li>Escolhe a fonte. Quando a pessoa pede o Gmail, usa o conector para buscar somente as conversas com o marcador informado, que por padrão é <code>crm-orcamento</code>, e lê remetente, assunto, data e texto. Sem conector ou sem marcador, usa o arquivo <code>dados/exemplos/conversas.json</code>.</li>
+          <li>Monta, para cada conversa, o identificador da conversa, o remetente (nome, e-mail e empresa), o assunto, a data e um resumo de até 200 caracteres, só com o que está no texto.</li>
+          <li>Entrega cada pedido ao CRM. A resposta 201 indica pedido novo, e a resposta 200, pedido que já existia.</li>
+          <li>Mostra uma tabela com conversa, cliente, situação (novo ou já existente) e o que ficou sem dado.</li>
+        </ol>
+        <p>A rotina declara três limites: não inventa empresa, valor nem prazo, e o que não estiver no texto fica em branco; não envia, não responde e não apaga e-mails; e não qualifica pedidos, porque valor e responsável são decisão da vendedora.</p>
+        <h3>5.3 Rotina retornos-do-dia</h3>
+        <p>A rotina fica em <code>.claude/skills/retornos-do-dia/</code> e é acionada por <code>/retornos-do-dia</code>. Ela realiza a atividade A4, acompanhar retorno do cliente, sob a decisão AD-somente-rascunho.</p>
+        <ol class="steps">
+          <li>Consulta no CRM os pedidos com retorno vencido ou marcado para o dia, com filtro por vendedora quando a pessoa informa o nome.</li>
+          <li>Obtém o texto de retorno de cada pedido e mostra destinatário, assunto e corpo.</li>
+          <li>Com o conector do Gmail ativo e autorização da pessoa, cria um rascunho por pedido, na conversa original. Sem conector, grava os textos num arquivo da pasta <code>dados/rascunhos/</code>, com a data no nome.</li>
+          <li>Com o conector da Agenda ativo e autorização da pessoa, propõe a nova data de retorno, em dois dias úteis, cria o evento e registra a data no CRM.</li>
+          <li>Entrega a lista dos rascunhos criados, para revisão.</li>
+        </ol>
+        <p>Os limites da rotina são três: nunca envia mensagem, porque o envio é da vendedora, no Gmail, depois de revisar; não altera o texto da proposta nem cita preço que não esteja no pedido; e não muda a etapa do pedido.</p>
+        <h3>5.4 Dois caminhos para a aula</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th></th><th>Caminho padrão</th><th>Caminho opcional</th></tr></thead>
+            <tbody>
+              <tr><td>Fonte dos pedidos</td><td>Arquivo <code>dados/exemplos/conversas.json</code>, com oito conversas fictícias</td><td>Conta Google de teste, com o marcador <code>crm-orcamento</code> em duas ou três mensagens fictícias</td></tr>
+              <tr><td>Conector</td><td>Nenhum</td><td>Gmail e Google Agenda</td></tr>
+              <tr><td>Rascunhos</td><td>Arquivo na pasta <code>dados/rascunhos/</code></td><td>Rascunho na conversa original, no Gmail</td></tr>
+              <tr><td>Situação no caso de referência</td><td>Executado e conferido</td><td>Não exercitado contra uma caixa real</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O caminho padrão é suficiente para concluir a SP4, porque os contratos de teste não dependem de conector. O caso de referência da disciplina foi verificado por esse caminho. A leitura do Gmail e a criação de evento na Agenda dependem da conta, do plano e das permissões de cada aluno, e o comportamento observado pode variar. Se a ligação com Gmail e Agenda não couber no tempo da aula, ela é concluída no começo da Aula 05.</p>
+        <div class="note">
+          <strong>O que a decisão custa</strong>
+          <p>A importação só acontece quando alguém abre o Claude e executa a rotina. Um pedido que chega e não é importado no dia continua invisível para o CRM. O risco foi aceito na linha de base 3, em troca de o sistema não guardar credenciais.</p>
+        </div>
+      </section>
+
+      <section class="content-block" id="s6">
+        <h2>6. Evidência de qualidade</h2>
+        <p>A SP4 fecha com três registros: a execução dos contratos, o relatório de qualidade e a linha de base assinada.</p>
+        <h3>6.1 Execução dos contratos</h3>
+        <p>O comando <code>daia verify SP4</code> executa o comando de teste de cada contrato, como declarado em <code>.daia/config.json</code>, e grava o resultado em <code>.daia/evidence/tests/</code>, um arquivo por contrato. O registro guarda o comando, a saída, a data e uma impressão digital dos arquivos de código envolvidos. Quando um desses arquivos muda, a evidência deixa de valer e o gate pede uma nova execução.</p>
+        <pre class="is-wrap"><code>TC-carteira: green
+TC-escuta-local: green
+TC-gravacao: green
+TC-pedidos: green
+TC-rascunho: green
+TC-retornos: green
+TC-sem-duplicar: green
+
+i CHARACTERISTIC-COVERAGE (Art. V)
+   ISO25010 4 de 8 caracteristicas nao funcionais sem cenario: compatibility, interaction_capability, maintainability, flexibility
+   Cobertura total nao e exigida — a ausencia deliberada e decisao registravel.
+Verificado; aguarda decisao humana.</code></pre>
+        <p>A linha informativa no fim da saída vem da Aula 02: das oito características não funcionais da ISO/IEC 25010:2023, quatro ficaram sem cenário de qualidade. O método não exige cobertura total, e a ausência foi aceita na linha de base 2.</p>
+        <h3>6.2 Relatório de qualidade</h3>
+        <p>O relatório fica em <code>.daia/evidence/quality-report.md</code> e é organizado por característica de qualidade, e não por arquivo ou componente. Cada linha traz o cenário, a medida, o limiar acordado na SP2 e o resultado obtido. As medidas abaixo são do caso de referência, tomadas num computador com Windows 11 e Node.js 24.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Característica (ISO/IEC 25010:2023)</th><th>Cenário</th><th>Medida</th><th>Limiar</th><th>Resultado</th></tr></thead>
+            <tbody>
+              <tr><td>Segurança de operação</td><td>QS-sem-envio-automatico</td><td>Mensagens enviadas sem revisão</td><td>igual a 0</td><td>0 de 10 rascunhos; o núcleo não tem operação de envio</td></tr>
+              <tr><td>Segurança da informação</td><td>QS-escuta-local</td><td>Endereços de escuta diferentes de 127.0.0.1</td><td>igual a 0</td><td>0</td></tr>
+              <tr><td>Confiabilidade</td><td>QS-importacao-sem-duplicar</td><td>Pedidos duplicados</td><td>igual a 0</td><td>0 em 20 conversas importadas duas vezes</td></tr>
+              <tr><td>Confiabilidade</td><td>QS-gravacao-atomica</td><td>Pedidos confirmados que se perdem</td><td>igual a 0</td><td>0 de 100</td></tr>
+              <tr><td>Eficiência de desempenho</td><td>QS-carteira-tempo</td><td>Tempo de cálculo da carteira (p95)</td><td>menor que 200 ms</td><td>13 ms com 2.200 pedidos</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O p95 é o tempo abaixo do qual ficam 95% das medições. O volume de 2.200 pedidos corresponde a cerca de um ano da frente corporativa, que recebe 180 pedidos por mês. Os nove requisitos funcionais têm contrato em verde: TC-pedidos, TC-retornos, TC-carteira e TC-rascunho.</p>
+        <h3>6.3 Limitações</h3>
+        <p>O relatório do caso de referência declara cinco limitações.</p>
+        <ul>
+          <li>Compatibilidade, capacidade de interação, manutenibilidade e flexibilidade não têm cenário. A ausência foi aceita na linha de base 2.</li>
+          <li>A interface não tem teste automatizado; foi conferida à mão nas quatro telas.</li>
+          <li>As rotinas do Claude (importar-pedidos e retornos-do-dia) não são cobertas pelos contratos: dependem do conector e da pessoa que as executa.</li>
+          <li>O teste de tempo mede o cálculo em memória, sem a gravação em disco.</li>
+          <li>A medida de segurança confere o endereço de escuta; não houve teste de invasão.</li>
+        </ul>
+        <p>A seção de limitações é a parte do relatório que orienta a decisão. A terceira, por exemplo, diz que a garantia de nunca enviar mensagem vale para o núcleo, e que o comportamento da rotina depende de como ela é executada. Um relatório que lista só os acertos passa pelo gate, mas não permite a quem assina saber o que está aceitando.</p>
+        <h3>6.4 Gate e linha de base 4</h3>
+        <p>O gate da SP4 avalia trinta regras. Duas são próprias da sprint: a que exige os contratos em verde, com evidência de execução atual, e a que exige o relatório de qualidade.</p>
+        <pre class="is-wrap"><code>Gate SP4 — Geracao Guiada, Verificacao e Refinamento
+----------------------------------------------------
+A estrutura decidida se sustenta na pratica?
+30 regras | 59 artefatos | 0 bloqueio(s) | 0 alerta(s) | 1 informativo(s)
+
+i CHARACTERISTIC-COVERAGE (Art. V)
+   ISO25010 4 de 8 caracteristicas nao funcionais sem cenario: compatibility, interaction_capability, maintainability, flexibility
+   Cobertura total nao e exigida — a ausencia deliberada e decisao registravel.
+
+PASSOU — o gate nao encerra a baseline. Art. II exige assinatura humana:
+  daia baseline sign SP4 --by "&lt;nome&gt;" --rationale "&lt;razao&gt;"</code></pre>
+        <p>A assinatura da linha de base 4 registra que uma pessoa leu o relatório e aceitou o resultado com as limitações declaradas. A assinatura do caso de referência traz a justificativa "Sete contratos verdes, relatório de qualidade lido e limitações aceitas".</p>
+      </section>
+
+      <section class="content-block" id="s7">
+        <h2>7. Cuidados com dados e permissões</h2>
+        <p>Esta é a primeira aula em que o projeto executa um programa e pode tocar uma conta de e-mail. Seis cuidados valem para todos os alunos.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Cuidado</th><th>O que significa na prática</th></tr></thead>
+            <tbody>
+              <tr><td>Dados fictícios</td><td>As oito conversas de exemplo são inventadas, e as mensagens da conta de teste também. Nome, e-mail, telefone e valor negociado de cliente real ficam fora do projeto</td></tr>
+              <tr><td>Conta de teste</td><td>O conector não é ligado à caixa de e-mail do trabalho nem à caixa pessoal. Quem não tiver uma conta criada para a disciplina segue pelo arquivo de exemplo</td></tr>
+              <tr><td>Marcador</td><td>A leitura do Gmail fica restrita às conversas com o marcador <code>crm-orcamento</code>, e o prompt repete a restrição</td></tr>
+              <tr><td>Permissões</td><td>Modo Manual, que pede confirmação a cada edição e comando, ou modo de aceitar edições, em que os comandos e as ações dos conectores continuam pedindo confirmação. O modo que dispensa todas as permissões fica desligado</td></tr>
+              <tr><td>Servidor local</td><td>O CRM só responde no próprio computador, no endereço 127.0.0.1. O endereço não abre em outro computador da rede</td></tr>
+              <tr><td>Rascunho</td><td>Cada rascunho é lido e corrigido antes de qualquer envio. O envio é feito à mão, no Gmail, por quem assina a mensagem</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Durante a implementação, o Claude pede permissão para muitos comandos parecidos, como rodar um arquivo de teste. A leitura do comando antes de aprovar continua valendo, e dois sinais pedem atenção: um comando que edita algo na pasta <code>tests/</code> e uma ação de conector que não seja ler conversa com o marcador ou criar rascunho.</p>
+      </section>
+
+      <section class="content-block" id="s8">
+        <h2>8. Orientação para a atividade prática em sala</h2>
+        <p>A prática ocupa dois blocos, das 9h30 às 10h00 e das 10h20 às 12h00. O professor executa cada etapa com a Casa Lume na tela compartilhada, e cada aluno repete a etapa no próprio projeto, a partir da linha de base 3 assinada na Aula 03. Quem modelou um processo próprio tem requisitos, telas e testes diferentes dos do caso; o roteiro é o mesmo, e os nomes dos contratos mudam.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Horário</th><th>Etapa</th><th>O que fica pronto</th></tr></thead>
+            <tbody>
+              <tr><td>9h30 &ndash; 9h40</td><td>1. Ponto de partida</td><td>Bloqueios da SP4 lidos em <code>daia next</code></td></tr>
+              <tr><td>9h40 &ndash; 10h00</td><td>2. Implementação</td><td>Núcleo, servidor e interface escritos pelo Claude</td></tr>
+              <tr><td>10h20 &ndash; 10h35</td><td>3. Testes</td><td>18 testes passando e sete contratos em verde</td></tr>
+              <tr><td>10h35 &ndash; 10h50</td><td>4. CRM no ar e rotinas</td><td>Tela aberta em <code>http://127.0.0.1:3210</code> e duas rotinas criadas</td></tr>
+              <tr><td>10h50 &ndash; 11h15</td><td>5. Importação e uso</td><td>Oito pedidos importados, qualificados e com proposta</td></tr>
+              <tr><td>11h15 &ndash; 11h35</td><td>6. Retornos do dia</td><td>Rascunhos de retorno gerados para revisão</td></tr>
+              <tr><td>11h35 &ndash; 11h50</td><td>7. Relatório e gate</td><td><code>quality-report.md</code> lido e <code>daia gate SP4</code> sem bloqueios</td></tr>
+              <tr><td>11h50 &ndash; 12h00</td><td>8. Linha de base 4</td><td>Assinatura registrada em <code>.daia/baselines/</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Etapa 1. Ponto de partida</h3>
+        <ol class="steps">
+          <li>Abrir a pasta do projeto na aba Code do Claude Desktop, no ambiente Local.</li>
+          <li>Pedir ao Claude que rode <code>daia status</code> e <code>daia next</code> e explique os bloqueios em até dez linhas.</li>
+          <li>Conferir que a SP3 aparece como assinada. Sem a assinatura, a skill de implementação não começa.</li>
+        </ol>
+        <pre class="is-wrap"><code>SP4 — Implementacao e verificacao
+---------------------------------
+Estado: em-producao
+Skills: implement-from-baseline, validate-system-evidence
+Entradas: baseline SP3
+Entregas: codigo, testes executados, quality-report.md
+Verificacao: daia gate SP4
+Guia: .daia/guide.md | Schemas: .daia/schemas/
+
+x TEST-PHASE-GREEN (Art. VIII)
+   TC-carteira contrato ainda em fase "red" no encerramento da SP4
+   TC-escuta-local contrato ainda em fase "red" no encerramento da SP4
+   TC-gravacao contrato ainda em fase "red" no encerramento da SP4
+   TC-pedidos contrato ainda em fase "red" no encerramento da SP4
+   TC-rascunho contrato ainda em fase "red" no encerramento da SP4
+   TC-retornos contrato ainda em fase "red" no encerramento da SP4
+   TC-sem-duplicar contrato ainda em fase "red" no encerramento da SP4
+   A baseline executavel exige os testes em verde.
+
+x REVIEW-EVIDENCE (Art. VII)
+   SP4 Forneca quality-report.md com resultados e limitacoes (revisao humana necessaria)</code></pre>
+        <p>Os dois bloqueios são o roteiro da aula: levar os sete contratos ao verde e escrever o relatório de qualidade.</p>
+        <h3>Etapa 2. Implementação</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo. A primeira linha aciona a skill do método.</li>
+          <li>Ler o plano que o Claude apresenta antes de editar e conferir que ele cita as decisões e os testes.</li>
+          <li>Aprovar as edições e os comandos, lendo cada um. Recusar qualquer edição em arquivo da pasta <code>tests/</code>.</li>
+          <li>Ler, depois de cada contrato, a frase de negócio que o Claude escreve sobre o que passou a funcionar.</li>
+        </ol>
+        <pre class="is-wrap"><code>/implement-from-baseline
+
+Implemente a SP4 deste projeto a partir da linha de base 3. Antes de editar, rode daia status e leia docs/arquitetura/, docs/especificacao/ e os testes em tests/.
+
+Regras:
+- implemente contrato por contrato, nesta ordem: TC-pedidos, TC-retornos, TC-carteira, TC-sem-duplicar, TC-gravacao, TC-rascunho, TC-escuta-local;
+- depois de cada contrato, rode o teste dele e diga, em uma frase de negócio, o que passou a funcionar;
+- não edite nenhum arquivo de tests/ e não acrescente função que a especificação não pede;
+- se um teste parecer errado ou faltar uma decisão, pare e explique, sem contornar;
+- ao final, escreva public/index.html conforme docs/especificacao/interface.md e rode npm test.</code></pre>
+        <p>A implementação é a etapa mais demorada da aula e pode continuar durante o intervalo. Nesse caso, o aluno aprova os comandos pendentes antes de sair e lê o resultado na volta. Quando o Claude parar com uma dúvida de especificação, a dúvida é levada ao professor antes de qualquer resposta: a correção pode exigir a volta à SP3.</p>
+        <p>Conferência da etapa:</p>
+        <ul>
+          <li>os arquivos <code>src/crm.js</code>, <code>src/servidor.js</code> e <code>public/index.html</code> aparecem no cartão de alterações;</li>
+          <li>nenhum arquivo da pasta <code>tests/</code> foi alterado;</li>
+          <li>o Claude não instalou biblioteca nenhuma, e a pasta <code>node_modules</code> não existe;</li>
+          <li>cada contrato teve o teste rodado antes de o seguinte começar.</li>
+        </ul>
+        <h3>Etapa 3. Testes em verde</h3>
+        <ol class="steps">
+          <li>Pedir ao Claude que rode <code>npm test</code> e mostre a saída completa.</li>
+          <li>Ler os 18 nomes de teste e marcar os que correspondem a uma regra de negócio da Aula 01.</li>
+          <li>Enviar o prompt abaixo, para atualizar a fase dos contratos e registrar a execução.</li>
+        </ol>
+        <pre class="is-wrap"><code>Com os 18 testes passando, mude a fase dos sete contratos em .daia/model/tests/ para green e rode daia verify SP4. Mostre a saída e não assine a linha de base.</code></pre>
+        <p>Saída de <code>npm test</code> no projeto de referência:</p>
+        <pre class="is-wrap"><code>&gt; crm-casa-lume@0.1.0 test
+&gt; node --test
+
+✔ carteira soma quantidade e valor por etapa e por vendedora (14.836ms)
+✔ indicadores do mês: pedidos sem retorno e tempo até o primeiro retorno (7.1091ms)
+✔ QS-carteira-tempo: carteira com 2.200 pedidos em menos de 200 ms (p95) (992.5173ms)
+✔ QS-gravacao-atomica: gravação interrompida não corrompe a base (169.5847ms)
+✔ os dados sobrevivem a fechar e abrir o CRM (3.8712ms)
+✔ QS-importacao-sem-duplicar: importar duas vezes as mesmas 20 conversas (69.553ms)
+✔ o mesmo e-mail em conversas diferentes reaproveita o contato (4.0093ms)
+✔ registra contato e pedido na etapa Novo (4.1172ms)
+✔ qualifica o pedido e marca a aprovação acima de R$ 50 mil (8.7301ms)
+✔ recusa qualificação sem responsável (4.057ms)
+✔ registra interação no histórico do pedido (4.9276ms)
+✔ QS-sem-envio-automatico: dez retornos vencidos viram dez rascunhos (54.2642ms)
+✔ o núcleo não oferece operação de envio (2.4805ms)
+✔ proposta enviada agenda retorno em dois dias úteis (10.0538ms)
+✔ lista retornos vencidos e do dia por vendedora (31.7686ms)
+✔ perda exige motivo e etapa desconhecida é recusada (6.6374ms)
+✔ novo retorno pode ser agendado (8.0187ms)
+✔ QS-escuta-local: o servidor escuta apenas 127.0.0.1 (104.8055ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1149.4143</code></pre>
+        <p>Saída de <code>daia verify SP4</code>:</p>
+        <pre class="is-wrap"><code>TC-carteira: green
+TC-escuta-local: green
+TC-gravacao: green
+TC-pedidos: green
+TC-rascunho: green
+TC-retornos: green
+TC-sem-duplicar: green
+
+i CHARACTERISTIC-COVERAGE (Art. V)
+   ISO25010 4 de 8 caracteristicas nao funcionais sem cenario: compatibility, interaction_capability, maintainability, flexibility
+   Cobertura total nao e exigida — a ausencia deliberada e decisao registravel.
+Verificado; aguarda decisao humana.</code></pre>
+        <p>A atualização da fase é necessária porque o contrato guarda, no próprio artefato, se está em vermelho ou em verde. Com os testes passando e a fase ainda em vermelho, o gate bloqueia com a regra TEST-PHASE-GREEN.</p>
+        <h3>Etapa 4. CRM no ar e rotinas do projeto</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo. O servidor fica rodando até ser encerrado.</li>
+          <li>Abrir a tela no painel de navegador do Claude Desktop, com Ctrl+Shift+B no Windows ou Cmd+Shift+B no macOS, ou abrir o endereço <code>http://127.0.0.1:3210</code> no navegador do computador.</li>
+          <li>Conferir que a tela inicial é Retornos do dia e que ela informa não haver retorno vencido ou marcado para hoje.</li>
+        </ol>
+        <pre class="is-wrap"><code>Suba o CRM com npm start e deixe o servidor rodando. Confirme o endereço em que ele responde e abra http://127.0.0.1:3210 no painel de navegador.</code></pre>
+        <p>O servidor responde só no próprio computador. A mensagem de início é <code>CRM Casa Lume em http://127.0.0.1:3210</code>.</p>
+        <p>Com o CRM no ar, o Claude cria as duas rotinas que ligam o sistema ao e-mail. Elas foram previstas na decisão AD-conectores-claude e são arquivos de texto com instruções, guardados na pasta de skills do projeto. O aluno lê o texto de cada rotina antes de aprovar a gravação e confere os limites: nada de envio, nada de dado inventado, nada de mudança de etapa.</p>
+        <pre class="is-wrap"><code>Crie as duas rotinas previstas na decisão AD-conectores-claude, como skills do projeto em .claude/skills/:
+
+1. importar-pedidos: lê as conversas do Gmail com o marcador informado (padrão crm-orcamento) ou, sem conector, o arquivo dados/exemplos/conversas.json; envia cada conversa para POST /api/pedidos; mostra a tabela do que foi importado. Não inventa dado, não envia, não responde, não apaga e não qualifica pedidos.
+
+2. retornos-do-dia: consulta GET /api/retornos, obtém o rascunho de cada pedido e, com conector e autorização, salva como rascunho no Gmail; sem conector, grava os textos em dados/rascunhos/. Nunca envia mensagem e não muda a etapa.
+
+Mostre o texto das duas rotinas antes de gravar.</code></pre>
+        <p>Depois de gravadas, as rotinas aparecem como comandos com barra. Se não aparecerem, uma sessão nova na mesma pasta as carrega.</p>
+        <h3>Etapa 5. Importação e uso</h3>
+        <p>A importação usa um arquivo de conversas de exemplo. O primeiro prompt cria o arquivo, com os oito clientes do caso, e o segundo aciona a rotina.</p>
+        <pre class="is-wrap"><code>Crie dados/exemplos/conversas.json com oito pedidos de orçamento fictícios, um por cliente, com conversaId, remetente (nome, email no domínio exemplo.com, empresa), assunto, data entre 2027-03-01 e 2027-03-08 e texto de duas ou três frases:
+
+- Estúdio Prado Arquitetura: mobiliário para escritório de 40 posições
+- Hotel Serra Azul: cabeceiras e criados para 28 quartos
+- Nogueira &amp; Sá Advogados: recepção e sala de espera
+- Coworking Trilho: cadeiras e mesas para 120 lugares
+- Clínica Duarte: mobiliário de consultórios
+- Teles Engenharia: mesas de diretoria
+- Escola Horizonte: biblioteca e sala dos professores
+- Restaurante Farol: mesas e cadeiras para salão
+
+Não use nome de empresa nem de pessoa real.</code></pre>
+        <ol class="steps">
+          <li>Enviar o prompt de importação, abaixo da lista, e ler a tabela que a rotina devolve: oito pedidos novos na primeira importação e oito já existentes na segunda.</li>
+          <li>Abrir a tela Carteira e conferir os oito pedidos na coluna Novo.</li>
+          <li>Qualificar seis pedidos, com os valores da tabela e uma vendedora responsável. Conferir o selo de aprovação pendente nos dois pedidos acima de R$ 50 mil.</li>
+          <li>Tentar qualificar um pedido sem responsável e ler a recusa.</li>
+          <li>Registrar a proposta de quatro pedidos com data de 08/03/2027 e conferir o próximo retorno em 10/03/2027.</li>
+          <li>Mover um pedido para Em negociação e outro para Perdido. Tentar a perda sem motivo, ler a recusa e repetir com o motivo.</li>
+          <li>Abrir a tela Indicadores no mês de março de 2027.</li>
+        </ol>
+        <pre class="is-wrap"><code>/importar-pedidos
+
+Importe as conversas de dados/exemplos/conversas.json. Depois importe o mesmo arquivo de novo e mostre, pela resposta de cada chamada, que nenhum pedido foi duplicado.</code></pre>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Cliente</th><th>Pedido</th><th>Valor estimado</th><th>Aprovação</th></tr></thead>
+            <tbody>
+              <tr><td>Estúdio Prado Arquitetura</td><td>Mobiliário para escritório de 40 posições</td><td>R$ 32.000</td><td></td></tr>
+              <tr><td>Hotel Serra Azul</td><td>Cabeceiras e criados para 28 quartos</td><td>R$ 86.000</td><td>Pendente</td></tr>
+              <tr><td>Nogueira &amp; Sá Advogados</td><td>Recepção e sala de espera</td><td>R$ 18.500</td><td></td></tr>
+              <tr><td>Coworking Trilho</td><td>Cadeiras e mesas para 120 lugares</td><td>R$ 140.000</td><td>Pendente</td></tr>
+              <tr><td>Clínica Duarte</td><td>Mobiliário de consultórios</td><td>R$ 27.000</td><td></td></tr>
+              <tr><td>Teles Engenharia</td><td>Mesas de diretoria</td><td>R$ 41.000</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Os valores são fictícios e servem para exercitar a alçada. Os pedidos da Escola Horizonte e do Restaurante Farol ficam na etapa Novo, para a carteira mostrar pedidos em etapas diferentes. A data de 08/03/2027, uma segunda-feira, foi escolhida para o retorno cair antes do dia da aula; em outra data, vale usar uma proposta de cinco dias atrás.</p>
+        <h3>Etapa 6. Retornos do dia</h3>
+        <ol class="steps">
+          <li>Abrir a tela Retornos do dia e conferir os pedidos com proposta e retorno vencido, do mais atrasado ao mais recente.</li>
+          <li>Enviar o prompt abaixo.</li>
+          <li>Ler cada texto gerado na pasta <code>dados/rascunhos/</code> e conferir destinatário, assunto e corpo contra o pedido.</li>
+          <li>Agendar na tela um novo retorno para um dos pedidos e conferir que ele sai da lista do dia.</li>
+        </ol>
+        <pre class="is-wrap"><code>/retornos-do-dia
+
+Prepare os retornos de hoje. Não use conector: grave os textos em dados/rascunhos/ e mostre a lista para revisão. Não mude a etapa de nenhum pedido.</code></pre>
+        <p>Caminho opcional, com a conta Google de teste e os conectores ligados. Antes, criar o marcador <code>crm-orcamento</code> na conta de teste e aplicá-lo a duas ou três mensagens fictícias de pedido de orçamento, enviadas pelo próprio aluno para a conta.</p>
+        <pre class="is-wrap"><code>/importar-pedidos
+
+Use o conector do Gmail e leia somente as conversas com o marcador crm-orcamento. Não leia nenhuma outra conversa, não responda e não apague nada. Mostre a tabela do que foi importado e do que ficou sem dado.</code></pre>
+        <pre class="is-wrap"><code>/retornos-do-dia
+
+Prepare os retornos de hoje. Com o conector do Gmail, salve cada mensagem como rascunho na conversa original, sem enviar. Antes de criar evento na Agenda, mostre a data proposta e espere a minha confirmação.</code></pre>
+        <p>Conferência do caminho opcional: abrir a pasta de rascunhos do Gmail e confirmar que as mensagens estão lá, sem envio; conferir na Agenda o evento criado, com a data confirmada. Quem não concluir esta parte na aula retoma no começo da Aula 05.</p>
+        <h3>Etapa 7. Relatório de qualidade e gate</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo.</li>
+          <li>Abrir <code>.daia/evidence/quality-report.md</code> e ler o relatório inteiro.</li>
+          <li>Conferir cada resultado contra a saída dos testes. Um número que não aparece em nenhuma execução é retirado.</li>
+          <li>Ler a seção de limitações e acrescentar o que o aluno observou no uso da tela.</li>
+          <li>Repetir <code>daia gate SP4</code> até a saída mostrar zero bloqueios.</li>
+        </ol>
+        <pre class="is-wrap"><code>/validate-system-evidence
+
+Escreva .daia/evidence/quality-report.md para a SP4. Rode daia trace --matrix e organize o relatório por característica da ISO/IEC 25010: cenário, medida, limiar e resultado, com os números da execução dos testes.
+
+Liste as características sem cenário e as limitações do que foi verificado. Não escreva resultado que não tenha sido medido. Depois rode daia gate SP4 e não assine a linha de base.</code></pre>
+        <p>Saída do gate no projeto de referência:</p>
+        <pre class="is-wrap"><code>Gate SP4 — Geracao Guiada, Verificacao e Refinamento
+----------------------------------------------------
+A estrutura decidida se sustenta na pratica?
+30 regras | 59 artefatos | 0 bloqueio(s) | 0 alerta(s) | 1 informativo(s)
+
+i CHARACTERISTIC-COVERAGE (Art. V)
+   ISO25010 4 de 8 caracteristicas nao funcionais sem cenario: compatibility, interaction_capability, maintainability, flexibility
+   Cobertura total nao e exigida — a ausencia deliberada e decisao registravel.
+
+PASSOU — o gate nao encerra a baseline. Art. II exige assinatura humana:
+  daia baseline sign SP4 --by "&lt;nome&gt;" --rationale "&lt;razao&gt;"</code></pre>
+        <h3>Etapa 8. Linha de base 4</h3>
+        <ol class="steps">
+          <li>Reler o relatório de qualidade, com atenção às limitações.</li>
+          <li>Abrir o terminal integrado do aplicativo, ou um terminal comum na pasta do projeto.</li>
+          <li>Digitar o comando abaixo, com o próprio nome e uma justificativa que diga o que foi conferido.</li>
+          <li>Rodar <code>daia status</code> e conferir que a SP4 aparece como assinada.</li>
+        </ol>
+        <pre class="is-wrap"><code>daia baseline sign SP4 --by "Seu Nome" --rationale "Sete contratos verdes, relatório de qualidade lido e limitações aceitas"</code></pre>
+        <p>Como nas aulas anteriores, a assinatura é digitada pelo aluno. O registro fica em <code>.daia/baselines/sp4.json</code>.</p>
+        <h3>A pasta do projeto ao final da aula</h3>
+        <pre class="is-wrap"><code>crm-casa-lume/
+  src/
+    crm.js                 núcleo, com as regras de negócio
+    servidor.js            servidor local, em 127.0.0.1:3210
+  public/index.html        interface, com as quatro telas
+  tests/                   sete arquivos, 18 testes
+  dados/
+    crm.json               base do CRM (criada no primeiro uso)
+    exemplos/conversas.json  oito conversas fictícias
+    rascunhos/             textos de retorno, quando não há conector
+  .claude/skills/
+    importar-pedidos/      rotina de importação
+    retornos-do-dia/       rotina dos retornos
+  .daia/evidence/
+    tests/TC-*.json        registro da execução de cada contrato
+    quality-report.md      relatório de qualidade
+  .daia/baselines/sp4.json assinatura da linha de base 4</code></pre>
+        <h3>Problemas comuns</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr></thead>
+            <tbody>
+              <tr><td>O servidor não sobe e a mensagem cita <code>EADDRINUSE</code></td><td>A porta 3210 está ocupada por um servidor iniciado antes</td><td>Encerrar o servidor anterior, com Ctrl+C no terminal em que ele roda, e subir de novo</td></tr>
+              <tr><td><code>node --test</code> não é reconhecido ou os testes não rodam</td><td>Node.js anterior à versão 18</td><td>Instalar a versão LTS em nodejs.org e conferir com <code>node --version</code></td></tr>
+              <tr><td><code>npm test</code> responde <code>Cannot find module</code> com o caminho da pasta <code>tests</code></td><td>O script de teste aponta para a pasta, o que falha em versões recentes do Node.js</td><td>Pedir ao Claude que deixe o script como <code>node --test</code> no <code>package.json</code></td></tr>
+              <tr><td>O gate acusa contrato em fase "red" com os testes passando</td><td>A fase não foi atualizada no artefato do contrato</td><td>Atualizar a fase para <code>green</code> e rodar <code>daia verify SP4</code> de novo</td></tr>
+              <tr><td>O gate pede <code>daia verify</code> depois de uma correção</td><td>Um arquivo de código mudou e a evidência ficou desatualizada</td><td>Rodar <code>daia verify SP4</code></td></tr>
+              <tr><td>A tela abre em branco</td><td>O servidor foi encerrado ou o endereço está errado</td><td>Conferir o servidor e o endereço <code>http://127.0.0.1:3210</code></td></tr>
+              <tr><td>A rotina com barra não aparece</td><td>A sessão começou antes de a rotina ser criada</td><td>Iniciar uma sessão nova na mesma pasta</td></tr>
+              <tr><td>O conector não aparece ou pede autorização</td><td>O conector não foi ligado à conta, ou o plano não o oferece na sessão</td><td>Ligar o conector pelo botão + do campo de mensagem; se não houver a opção, seguir pelo arquivo de exemplo</td></tr>
+              <tr><td>O Claude propõe editar um teste</td><td>O teste e o código divergem</td><td>Recusar a edição, pedir a explicação da divergência e levar ao professor</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Para a Aula 05</h3>
+        <ol class="steps">
+          <li>Terminar a SP4 do próprio projeto, com o gate sem bloqueios e a linha de base 4 assinada.</li>
+          <li>Usar o CRM por alguns dias com pedidos fictícios e anotar o que atrapalhou.</li>
+          <li>Reler a hipótese do direcionador, registrada na Aula 01, e pensar em como ela seria medida com dados reais.</li>
+          <li>Quem optou pela conta Google de teste deixa os conectores ligados e o marcador criado.</li>
+        </ol>
+      </section>
+
+      <section class="content-block" id="s9">
+        <h2>9. Referências</h2>
+        <ul>
+          <li>Brandão, A. <a href="https://github.com/afonsolelis/daia-e-core" target="_blank" rel="noopener noreferrer">DAIA-E: núcleo e ferramenta de linha de comando</a>, versão 0.2.0. Skills <code>implement-from-baseline</code> e <code>validate-system-evidence</code>, comando <code>daia verify</code> e regras do gate da SP4.</li>
+          <li>IEEE Computer Society. <a href="https://www.computer.org/education/bodies-of-knowledge/software-engineering" target="_blank" rel="noopener noreferrer">Guide to the Software Engineering Body of Knowledge (SWEBOK Guide)</a>, versão 4.0, 2024. Áreas de construção e de teste de software.</li>
+          <li>Beck, K. <em>Test-Driven Development: By Example</em>. Boston: Addison-Wesley, 2002. Ciclo em que o teste é escrito antes do código e passa de vermelho para verde.</li>
+          <li>ISO/IEC 25010:2023. <em>Systems and software engineering: Systems and software Quality Requirements and Evaluation (SQuaRE): Product quality model</em>. Características usadas no relatório de qualidade.</li>
+          <li>Node.js. <a href="https://nodejs.org/api/test.html" target="_blank" rel="noopener noreferrer">Documentação do executor de testes</a>, módulo <code>node:test</code>.</li>
+          <li>Anthropic. <a href="https://code.claude.com/docs/en/desktop" target="_blank" rel="noopener noreferrer">Documentação do Claude Code no aplicativo de desktop</a>. Aba Code, painel de navegador, skills do projeto e modos de permissão.</li>
+          <li>Anthropic. <a href="https://claude.com/docs/connectors/google/gmail" target="_blank" rel="noopener noreferrer">Documentação do conector do Gmail</a>.</li>
+          <li>W3C. <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">Web Content Accessibility Guidelines (WCAG) 2.2</a>. Critérios de contraste e de navegação por teclado citados na especificação da interface.</li>
+          <li>Brasil. <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener noreferrer">Lei 13.709, de 14 de agosto de 2018</a>. Lei Geral de Proteção de Dados Pessoais.</li>
+        </ul>
+      </section>
+
+    </article>
+
+    <div class="material-nav">
+      <a href="../../../../index.html">&larr; Hub de Disciplinas</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html">&larr; IA nos Negócios</a>
+      <a href="../slides/slide_aula_04_implementacao_do_crm_com_claude.html">Ver Slide &rarr;</a>
+    </div>
+  </main>
+</body>
+</html>

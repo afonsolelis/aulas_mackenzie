@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png">
+  <title>Aula 03 — Arquitetura e Especificação Técnica do CRM</title>
+  <link href="../../../../assets/slides.css" rel="stylesheet">
+</head>
+<body>
+  <div class="slide-container">
+
+    <div class="slide">
+      <div class="deck-shell" data-aula-number="03" data-year="2027">
+        <div>
+          <img class="deck-logo-full" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_e4vyyw.png" alt="Universidade Presbiteriana Mackenzie">
+          <span class="deck-kicker">Hands-on na Aplicação de IA nos Negócios &middot; IA para Negócios Digitais</span>
+          <h1 class="deck-title">Arquitetura e Especificação Técnica do CRM</h1>
+          <p class="deck-meta">Aula 03 &nbsp;&bull;&nbsp; 06/03/2027 &nbsp;&bull;&nbsp; 8h30 &ndash; 12h10</p>
+          <p class="deck-year">2027</p>
+          <p class="deck-subtitle">A terceira sprint do CRM: como o sistema será estruturado e por quê, com decisões registradas e testes escritos antes do código.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">Agenda da aula</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Horário</th><th>Bloco</th><th>Conteúdo</th></tr></thead>
+          <tbody>
+            <tr><td>8h30 &ndash; 8h40</td><td>Abertura</td><td>O que a linha de base 2 fixou e a pergunta da SP3</td></tr>
+            <tr><td>8h40 &ndash; 9h05</td><td>Descrição arquitetural</td><td>ISO/IEC/IEEE 42010, os cinco pontos de vista e as visões do CRM</td></tr>
+            <tr><td>9h05 &ndash; 9h35</td><td>Decisões</td><td>Quatro decisões com alternativa registrada, compromissos e riscos</td></tr>
+            <tr><td>9h35 &ndash; 10h00</td><td>Especificação executável</td><td>Operações do servidor, telas e contratos de teste em vermelho</td></tr>
+            <tr><td>10h00 &ndash; 10h20</td><td>Intervalo</td><td></td></tr>
+            <tr><td>10h20 &ndash; 12h00</td><td>Prática guiada</td><td>SP3 do CRM na aba Code do Claude Desktop, até a linha de base 3</td></tr>
+            <tr><td>12h00 &ndash; 12h10</td><td>Fechamento</td><td>Síntese e preparação para a Aula 04</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O aprofundamento de cada bloco e o passo a passo da prática estão no <a href="../material/material_aula_03_arquitetura_e_especificacao_tecnica_do_crm.html">material da aula</a>.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">O que a linha de base 2 fixou</h2>
+          <p class="deck-summary">A SP2 terminou com 9 requisitos funcionais, 5 requisitos não funcionais e 5 cenários de qualidade. Os cenários são a medida das decisões de hoje.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Cenário</th><th>Característica</th><th>Medida e limiar</th><th>Importância</th></tr></thead>
+          <tbody>
+            <tr><td>QS-sem-envio-automatico</td><td>Segurança de operação</td><td>Mensagens enviadas sem revisão: 0</td><td>Alta</td></tr>
+            <tr><td>QS-escuta-local</td><td>Segurança da informação</td><td>Endereços de escuta diferentes de 127.0.0.1: 0</td><td>Alta</td></tr>
+            <tr><td>QS-importacao-sem-duplicar</td><td>Confiabilidade</td><td>Pedidos duplicados ao importar duas vezes: 0</td><td>Alta</td></tr>
+            <tr><td>QS-gravacao-atomica</td><td>Confiabilidade</td><td>Pedidos confirmados que se perdem: 0</td><td>Média</td></tr>
+            <tr><td>QS-carteira-tempo</td><td>Desempenho</td><td>Carteira com 2.200 pedidos em menos de 200 ms (p95)</td><td>Média</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A linha de base 2 também fixou o modelo de dados: contato, pedido e interação.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">A pergunta da SP3</h2>
+          <p class="deck-summary">Como o sistema será estruturado e por quê? A resposta é registrada em quatro tipos de artefato, antes de qualquer linha de código do produto.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Artefato</th><th>O que registra</th><th>No caso</th></tr></thead>
+          <tbody>
+            <tr><td>Visão</td><td>O sistema descrito para responder a uma preocupação</td><td>3 visões novas: computação, engenharia e tecnologia</td></tr>
+            <tr><td>Decisão</td><td>A escolha, as alternativas rejeitadas e o motivo</td><td>4 decisões</td></tr>
+            <tr><td>Correspondência</td><td>A ligação entre duas visões</td><td>4 correspondências</td></tr>
+            <tr><td>Contrato de teste</td><td>O comportamento que o código terá de demonstrar</td><td>7 contratos, todos em vermelho</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O modelo passa de 41 para 59 artefatos. O código do CRM só começa na Aula 04.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">Especificação antes da geração</h2>
+          <p class="deck-summary">O pedido direto ao assistente de código deixa para o modelo decisões que são do negócio. Na SP3, cada uma recebe resposta escrita e assinada.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Pergunta que o pedido direto deixa em aberto</th><th>Resposta registrada na SP3</th></tr></thead>
+          <tbody>
+            <tr><td>Onde o sistema roda?</td><td>No computador da vendedora, sem página na nuvem</td></tr>
+            <tr><td>Onde os dados dos clientes ficam?</td><td>Num arquivo no próprio computador</td></tr>
+            <tr><td>Como o sistema lê o e-mail?</td><td>Pelos conectores do Claude, sem credencial guardada no CRM</td></tr>
+            <tr><td>O sistema envia mensagem ao cliente?</td><td>Não. O CRM só prepara rascunho</td></tr>
+            <tr><td>Como se saberá que o código está certo?</td><td>Sete contratos de teste, escritos antes do código</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Depois de gerado o código, mudar uma dessas respostas custa refazer partes do sistema. Mudar um documento custa uma edição.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Descrição arquitetural</span>
+          <h2 class="deck-title">Arquitetura como conjunto de decisões</h2>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>O que a arquitetura decide</strong>
+            <ul>
+              <li>Em que partes o sistema se divide e o que cada parte faz</li>
+              <li>Onde cada parte roda</li>
+              <li>Onde os dados ficam e quem os alcança</li>
+              <li>Com que outros sistemas ele conversa, e como</li>
+              <li>O que o sistema não faz</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>O que cada decisão custa ao negócio</strong>
+            <ul>
+              <li>Instalação e manutenção: quem cuida do sistema</li>
+              <li>Exposição dos dados dos clientes</li>
+              <li>Dependência de pessoas e de fornecedores</li>
+              <li>Limite de crescimento: volume e número de usuários</li>
+              <li>Trabalho que continua manual</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">A aula trata cada decisão pela consequência. O nome da tecnologia entra por último.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Descrição arquitetural</span>
+          <h2 class="deck-title">ISO/IEC/IEEE 42010: os conceitos</h2>
+          <p class="deck-summary">A norma de 2022 define o que uma descrição de arquitetura precisa conter. Ela não prescreve tecnologia nem notação.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Conceito</th><th>O que é</th><th>No CRM</th></tr></thead>
+          <tbody>
+            <tr><td>Parte interessada</td><td>Quem tem interesse no sistema</td><td>Vendedora, gerente comercial, diretoria, cliente</td></tr>
+            <tr><td>Preocupação</td><td>A pergunta que a parte interessada faz sobre o sistema</td><td>Quem pode ler os dados dos clientes?</td></tr>
+            <tr><td>Ponto de vista</td><td>O ângulo e as convenções de uma descrição</td><td>Engenharia: onde cada parte roda</td></tr>
+            <tr><td>Visão</td><td>O sistema descrito a partir de um ponto de vista</td><td>Implantação no computador da vendedora</td></tr>
+            <tr><td>Correspondência</td><td>A relação entre elementos de duas visões</td><td>A visão de engenharia realiza a de computação</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Toda preocupação registrada na SP1 precisa ser atendida por ao menos uma visão. O gate confere.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Descrição arquitetural</span>
+          <h2 class="deck-title">Os cinco pontos de vista do RM-ODP</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Ponto de vista</th><th>Pergunta</th><th>Sprint</th><th>No projeto</th></tr></thead>
+          <tbody>
+            <tr><td>Empresa</td><td>Para que o sistema existe e quem participa?</td><td>SP1</td><td>contexto.md, BPMN, IDEF0</td></tr>
+            <tr><td>Informação</td><td>Que dados o sistema guarda e que regras eles seguem?</td><td>SP2</td><td>modelo-de-dados.md</td></tr>
+            <tr><td>Computação</td><td>Em que componentes o sistema se divide e como conversam?</td><td>SP3</td><td>componentes.md, fluxos.md, api.md, interface.md</td></tr>
+            <tr><td>Engenharia</td><td>Onde cada componente roda e por que canal se comunica?</td><td>SP3</td><td>implantacao.md</td></tr>
+            <tr><td>Tecnologia</td><td>Que produtos e ferramentas realizam cada parte?</td><td>SP3</td><td>tecnologia.md</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O RM-ODP é o modelo de referência da ISO/IEC 10746. O DAIA-E o adota como catálogo de pontos de vista.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Descrição arquitetural</span>
+          <h2 class="deck-title">Visão de computação: os componentes</h2>
+        </div>
+        <svg viewBox="0 0 1000 290" role="img" aria-label="Componentes do CRM: interface no navegador, servidor local, núcleo e arquivo de dados dentro do computador da vendedora; rotinas e conectores do Claude ligam o computador ao Google" style="width:100%;max-height:40vh;font-family:Inter,Arial,sans-serif;">
+          <defs><marker id="seta3" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#111"/></marker></defs>
+          <rect x="6" y="6" width="778" height="278" fill="none" stroke="#111" stroke-width="1.5" stroke-dasharray="7 5"/>
+          <text x="20" y="28" font-size="13" font-weight="600" fill="#111">Computador da vendedora</text>
+          <rect x="238" y="46" width="532" height="92" fill="#fafaf7" stroke="#999" stroke-width="1"/>
+          <text x="250" y="64" font-size="12" fill="#111">Processo Node.js, endereço 127.0.0.1, porta 3210</text>
+          <text x="30" y="64" font-size="12" fill="#111">Navegador</text>
+          <rect x="30" y="72" width="170" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="115" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Interface</text>
+          <text x="115" y="114" text-anchor="middle" font-size="11" fill="#111">quatro telas</text>
+          <line x1="200" y1="100" x2="248" y2="100" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <rect x="250" y="72" width="150" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="325" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Servidor local</text>
+          <text x="325" y="114" text-anchor="middle" font-size="11" fill="#111">expõe o núcleo</text>
+          <line x1="400" y1="100" x2="428" y2="100" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <rect x="430" y="72" width="160" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="510" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Núcleo do CRM</text>
+          <text x="510" y="114" text-anchor="middle" font-size="11" fill="#111">regras do negócio</text>
+          <line x1="590" y1="100" x2="618" y2="100" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <rect x="620" y="72" width="140" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="690" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Arquivo de dados</text>
+          <text x="690" y="114" text-anchor="middle" font-size="11" fill="#111">dados/crm.json</text>
+          <text x="30" y="188" font-size="12" fill="#111">Claude Desktop, aba Code</text>
+          <rect x="30" y="196" width="270" height="60" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="165" y="222" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Rotinas do projeto</text>
+          <text x="165" y="240" text-anchor="middle" font-size="11" fill="#111">importar-pedidos, retornos-do-dia</text>
+          <line x1="280" y1="196" x2="280" y2="130" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <text x="290" y="168" font-size="11" fill="#111">chamada local</text>
+          <line x1="300" y1="226" x2="448" y2="226" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <rect x="450" y="196" width="220" height="60" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="560" y="222" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Conectores do Claude</text>
+          <text x="560" y="240" text-anchor="middle" font-size="11" fill="#111">Gmail, Agenda, Drive</text>
+          <line x1="670" y1="226" x2="828" y2="226" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <text x="700" y="216" font-size="11" fill="#111">conta da</text>
+          <text x="700" y="246" font-size="11" fill="#111">vendedora</text>
+          <rect x="830" y="186" width="160" height="80" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <text x="910" y="218" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Google</text>
+          <text x="910" y="238" text-anchor="middle" font-size="11" fill="#111">Gmail, Agenda, Drive</text>
+        </svg>
+        <p class="deck-note">A linha tracejada é a fronteira do computador da vendedora. Os dados dos clientes ficam dentro dela; só o Claude, com a conta da vendedora, alcança o Google.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Descrição arquitetural</span>
+          <h2 class="deck-title">Responsabilidade de cada componente</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Componente</th><th>Responsabilidade</th><th>Não faz</th></tr></thead>
+          <tbody>
+            <tr><td>Núcleo do CRM</td><td>Regras de pedido, etapa, retorno, carteira e indicadores</td><td>Não lê e-mail nem agenda</td></tr>
+            <tr><td>Armazenamento</td><td>Carregar e gravar a base, com gravação atômica</td><td>Não aplica regra de negócio</td></tr>
+            <tr><td>Servidor local</td><td>Expor o núcleo e entregar a interface, só no endereço local</td><td>Não autentica usuário</td></tr>
+            <tr><td>Interface</td><td>Mostrar e editar pedidos</td><td>Não guarda dados</td></tr>
+            <tr><td>Rotinas do Claude</td><td>Ler o Gmail, chamar o servidor, criar rascunho e evento</td><td>Não envia mensagem</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A coluna "não faz" tem a mesma função da coluna "fora" do escopo da Aula 01: impede que um componente cresça sobre a responsabilidade de outro.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Descrição arquitetural</span>
+          <h2 class="deck-title">Fluxo de importação dos pedidos</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>A vendedora pede ao Claude a importação dos pedidos novos.</li>
+          <li>O Claude busca no Gmail, pelo conector, as conversas com pedido de orçamento.</li>
+          <li>Para cada conversa, o Claude envia ao servidor do CRM o identificador, o remetente, o assunto, a data e o resumo.</li>
+          <li>O servidor cria o pedido ou responde que a conversa já tinha sido importada.</li>
+          <li>O Claude devolve a lista do que entrou e do que já existia.</li>
+          <li>A vendedora confere os pedidos na interface.</li>
+        </ol>
+        <p class="deck-note">A SP3 exige ao menos um modelo estático e um dinâmico. Os componentes são o estático; este fluxo, o dos retornos do dia e os estados do pedido são os dinâmicos.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Descrição arquitetural</span>
+          <h2 class="deck-title">Visões de engenharia e de tecnologia</h2>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>Engenharia: onde cada parte roda</strong>
+            <ul>
+              <li>Servidor do CRM: só no endereço 127.0.0.1, sem acesso de outra máquina</li>
+              <li>Arquivo de dados: no disco do computador, com cópia de segurança manual semanal</li>
+              <li>Claude Desktop: conectores do Google com a conta da vendedora, em modo que pede confirmação</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>Tecnologia: o que realiza cada parte</strong>
+            <ul>
+              <li>Node.js 18 ou superior, sem pacotes externos: servidor e núcleo</li>
+              <li>HTML, CSS e JavaScript sem framework: interface</li>
+              <li>Arquivo JSON com gravação atômica: armazenamento</li>
+              <li>Conectores do Claude para Gmail, Agenda e Drive: integração</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">Cada escolha de tecnologia aponta para a decisão que a sustenta. Tecnologia sem decisão registrada é bloqueada pelo gate.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Descrição arquitetural</span>
+          <h2 class="deck-title">Correspondências entre as visões</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>De</th><th>Relação</th><th>Para</th><th>Justificativa</th></tr></thead>
+          <tbody>
+            <tr><td>Informação</td><td>refina</td><td>Empresa</td><td>Contato, pedido e interação são os objetos que os processos de negócio manipulam</td></tr>
+            <tr><td>Computação</td><td>é coerente com</td><td>Informação</td><td>As operações do núcleo leem e gravam as entidades do modelo de dados</td></tr>
+            <tr><td>Engenharia</td><td>realiza</td><td>Computação</td><td>O processo local e o arquivo de dados hospedam os componentes</td></tr>
+            <tr><td>Tecnologia</td><td>realiza</td><td>Engenharia</td><td>Node.js, arquivo JSON e conectores do Claude instanciam os nós e os canais</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">As correspondências formam a cadeia que vai do processo de negócio à ferramenta. Uma visão sem ligação com as demais descreve outro sistema.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Decisões</span>
+          <h2 class="deck-title">Anatomia de uma decisão de arquitetura</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Campo</th><th>O que responde</th><th>Conferência do gate</th></tr></thead>
+          <tbody>
+            <tr><td>Contexto</td><td>Que situação obriga a decidir?</td><td></td></tr>
+            <tr><td>Decisão</td><td>O que foi escolhido?</td><td></td></tr>
+            <tr><td>Alternativas rejeitadas</td><td>O que mais foi considerado, e por que não serve?</td><td>Ao menos uma, com o motivo</td></tr>
+            <tr><td>Remete a</td><td>Que requisito, cenário ou preocupação justifica a escolha?</td><td>Ao menos um</td></tr>
+            <tr><td>Consequências</td><td>O que passa a valer, de bom e de ruim?</td><td></td></tr>
+            <tr><td>Risco</td><td>O que pode dar errado por causa da escolha?</td><td>Alerta quando falta ponto de sensibilidade</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A alternativa rejeitada mostra a quem lê depois que a escolha foi comparada, e com qual critério.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Decisões</span>
+          <h2 class="deck-title">Decisão 1: aplicativo local</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Campo</th><th>AD-aplicativo-local</th></tr></thead>
+          <tbody>
+            <tr><td>Decisão</td><td>Servidor Node.js sem pacotes externos, que escuta só o endereço 127.0.0.1 e entrega a interface em HTML, CSS e JavaScript</td></tr>
+            <tr><td>Alternativa rejeitada</td><td>Página publicada na nuvem: leva os dados de clientes para fora do computador da empresa e exige autenticação</td></tr>
+            <tr><td>Alternativa rejeitada</td><td>Planilha com macros: não permite teste automatizado das regras de retorno</td></tr>
+            <tr><td>Remete a</td><td>RNF-dados-locais, QS-escuta-local, RF-carteira</td></tr>
+            <tr><td>Consequência</td><td>Cada computador tem a própria base; compartilhar a carteira entre duas máquinas exige decisão nova</td></tr>
+            <tr><td>Risco registrado</td><td>Sem cópia de segurança automática, a perda do computador leva a base</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Decisões</span>
+          <h2 class="deck-title">Decisão 2: dados em arquivo</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Campo</th><th>AD-arquivo-json</th></tr></thead>
+          <tbody>
+            <tr><td>Decisão</td><td>Os dados ficam num arquivo JSON carregado em memória; cada gravação escreve um arquivo temporário e o renomeia sobre o anterior</td></tr>
+            <tr><td>Alternativa rejeitada</td><td>SQLite: exige módulo nativo ou versão específica do Node.js, e o volume do caso cabe em memória com folga</td></tr>
+            <tr><td>Alternativa rejeitada</td><td>Planilha no Google Sheets: guarda dados de clientes fora do computador da empresa</td></tr>
+            <tr><td>Remete a</td><td>RNF-gravacao-segura, QS-gravacao-atomica, RNF-tempo-carteira, QS-carteira-tempo</td></tr>
+            <tr><td>Consequência</td><td>Acima de dezenas de milhares de pedidos, a decisão precisa ser revista</td></tr>
+            <tr><td>Risco registrado</td><td>Dois processos gravando o mesmo arquivo perdem dados; o CRM assume um único processo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Decisões</span>
+          <h2 class="deck-title">Decisão 3: conectores do Claude</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Campo</th><th>AD-conectores-claude</th></tr></thead>
+          <tbody>
+            <tr><td>Decisão</td><td>O CRM não fala com o Google. Rotinas do projeto orientam o Claude a ler o Gmail, chamar o CRM, criar o evento na agenda e localizar a proposta no Drive</td></tr>
+            <tr><td>Alternativa rejeitada</td><td>API do Gmail com OAuth no servidor: exige projeto no Google Cloud, tela de consentimento e guarda de credenciais</td></tr>
+            <tr><td>Alternativa rejeitada</td><td>Leitura por IMAP com senha de aplicativo: guarda uma senha no CRM e não alcança a agenda nem o Drive</td></tr>
+            <tr><td>Remete a</td><td>RF-registrar-pedido, RF-rascunho-retorno, RNF-revisao-humana, CON-dados-clientes</td></tr>
+            <tr><td>Consequência</td><td>A importação só acontece quando uma pessoa abre o Claude e pede a rotina</td></tr>
+            <tr><td>Risco registrado</td><td>Pedido que chega e não é importado no dia continua invisível para o CRM</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Decisões</span>
+          <h2 class="deck-title">Decisão 4: somente rascunho</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Campo</th><th>AD-somente-rascunho</th></tr></thead>
+          <tbody>
+            <tr><td>Decisão</td><td>O CRM devolve o texto da mensagem como rascunho, com revisão pendente. Não existe operação de envio, e a rotina do Claude só cria rascunho no Gmail</td></tr>
+            <tr><td>Alternativa rejeitada</td><td>Envio automático com janela de cancelamento: uma mensagem com preço ou prazo errado chegaria ao cliente se a vendedora não cancelasse a tempo</td></tr>
+            <tr><td>Remete a</td><td>RNF-revisao-humana, QS-sem-envio-automatico, RF-rascunho-retorno</td></tr>
+            <tr><td>Consequência</td><td>O envio continua manual, no Gmail. O tempo de retorno depende da revisão</td></tr>
+            <tr><td>Risco registrado</td><td>A rotina do Claude pode ser alterada para enviar; a skill declara a proibição e o Claude deve pedir confirmação</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A decisão vem da regra de negócio RN5, levantada na Aula 01: nenhuma mensagem sai para o cliente sem revisão da vendedora.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Decisões</span>
+          <h2 class="deck-title">Compromissos entre qualidades (ATAM)</h2>
+          <p class="deck-summary">O ATAM, método de avaliação de arquitetura do SEI, pergunta de cada decisão: o que ela torna sensível, que qualidade ela troca por outra e que risco ela cria.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Decisão</th><th>Ganha</th><th>Cede</th><th>Compromisso registrado</th></tr></thead>
+          <tbody>
+            <tr><td>Aplicativo local</td><td>Segurança</td><td>Flexibilidade</td><td>Escutar só o endereço local protege os dados e impede o acesso da gerente a partir de outra máquina</td></tr>
+            <tr><td>Dados em arquivo</td><td>Confiabilidade</td><td>Desempenho</td><td>Regravar o arquivo inteiro a cada mudança é seguro e fica mais lento à medida que a base cresce</td></tr>
+            <tr><td>Conectores do Claude</td><td>Segurança</td><td>Confiabilidade</td><td>Não guardar credencial reduz o risco e torna a importação dependente de uma pessoa</td></tr>
+            <tr><td>Somente rascunho</td><td>Segurança de operação</td><td>Desempenho</td><td>A revisão obrigatória protege o cliente e alonga o tempo de retorno</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A disciplina usa os três conceitos do método. O ATAM completo tem nove passos e é conduzido com uma equipe de avaliação.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Decisões</span>
+          <h2 class="deck-title">Táticas de arquitetura usadas no caso</h2>
+          <p class="deck-summary">Tática é uma solução conhecida para um atributo de qualidade. O catálogo usado é o de Bass, Clements e Kazman.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Decisão</th><th>Tática</th><th>Atributo</th><th>Efeito no CRM</th></tr></thead>
+          <tbody>
+            <tr><td>Aplicativo local</td><td>Limitar o acesso</td><td>Segurança</td><td>O servidor só atende o próprio computador</td></tr>
+            <tr><td>Dados em arquivo</td><td>Transação</td><td>Disponibilidade</td><td>A gravação troca o arquivo inteiro de uma vez</td></tr>
+            <tr><td>Conectores do Claude</td><td>Orquestrar</td><td>Interoperabilidade</td><td>As rotinas coordenam Gmail, Agenda, Drive e CRM</td></tr>
+            <tr><td>Conectores do Claude</td><td>Limitar a exposição</td><td>Segurança</td><td>Nenhuma credencial do Google fica no CRM</td></tr>
+            <tr><td>Somente rascunho</td><td>Autorizar atores</td><td>Segurança</td><td>Só a vendedora envia, no Gmail</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Especificação executável</span>
+          <h2 class="deck-title">As três peças da especificação</h2>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>O que é escrito</strong>
+            <ul>
+              <li>Contrato de interface: as operações do servidor, com entrada, resposta e erro</li>
+              <li>Especificação das telas: quem usa, o que mostra e que ações oferece</li>
+              <li>Contratos de teste: o comportamento que o código terá de demonstrar</li>
+            </ul>
+          </div>
+          <div class="deck-callout">
+            <strong>Por que "executável"</strong>
+            <p style="margin:8px 0 0;">Os contratos de teste são programas. Na Aula 04, o comando <code>daia verify</code> os executa e registra, para cada um, se o código gerado passou. A conferência deixa de depender da leitura do código.</p>
+          </div>
+        </div>
+        <p class="deck-note">Quem não programa lê a especificação pelos títulos dos testes, que são frases do negócio.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Especificação executável</span>
+          <h2 class="deck-title">Contrato de interface do servidor</h2>
+          <p class="deck-summary">O servidor atende em http://127.0.0.1:3210 e tem doze operações. Nenhuma delas envia mensagem.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Operação</th><th>Resposta</th></tr></thead>
+          <tbody>
+            <tr><td>POST /api/pedidos</td><td>Pedido criado, ou o pedido existente quando a conversa já foi importada</td></tr>
+            <tr><td>POST /api/pedidos/:id/qualificar</td><td>Pedido na etapa Qualificado; aprovação pendente acima de R$ 50 mil</td></tr>
+            <tr><td>POST /api/pedidos/:id/proposta</td><td>Etapa Proposta enviada, com próximo retorno em dois dias úteis</td></tr>
+            <tr><td>POST /api/pedidos/:id/etapa</td><td>Pedido na nova etapa; recusa a perda sem motivo</td></tr>
+            <tr><td>GET /api/pedidos/:id/rascunho</td><td>Texto da mensagem, com situação rascunho e revisão pendente</td></tr>
+            <tr><td>GET /api/retornos</td><td>Pedidos abertos com retorno vencido ou do dia</td></tr>
+            <tr><td>GET /api/carteira</td><td>Pedidos abertos por etapa e por vendedora, com soma do valor</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Especificação executável</span>
+          <h2 class="deck-title">As quatro telas</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Tela</th><th>Para quem</th><th>Mostra</th><th>Ações</th></tr></thead>
+          <tbody>
+            <tr><td>Retornos do dia</td><td>Vendedora</td><td>Pedidos com retorno vencido ou do dia, do mais atrasado ao mais recente</td><td>Abrir pedido, registrar interação, agendar novo retorno</td></tr>
+            <tr><td>Carteira</td><td>Gerente comercial</td><td>Colunas por etapa, com quantidade e valor; filtro por vendedora</td><td>Abrir pedido, mover etapa</td></tr>
+            <tr><td>Pedido</td><td>Vendedora</td><td>Contato, resumo, valor, prazo, etapa, próximo retorno e histórico</td><td>Qualificar, registrar proposta, mover etapa, registrar interação</td></tr>
+            <tr><td>Indicadores</td><td>Gerente e diretoria</td><td>Pedidos sem retorno em dez dias úteis e tempo até o primeiro retorno, por mês</td><td>Escolher o mês</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A tela inicial é Retornos do dia, porque o objetivo da persona Vendedora é saber, ao abrir o dia, quem espera retorno.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Especificação executável</span>
+          <h2 class="deck-title">Os sete contratos de teste</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Contrato</th><th>O que demonstra</th><th>Verifica</th></tr></thead>
+          <tbody>
+            <tr><td>TC-pedidos</td><td>Registro, qualificação e histórico de pedidos</td><td>RF-registrar-pedido, RF-qualificar-pedido, RF-historico</td></tr>
+            <tr><td>TC-retornos</td><td>Etapas, agenda de retorno e retornos do dia</td><td>RF-agendar-retorno, RF-retornos-do-dia, RF-mover-etapa</td></tr>
+            <tr><td>TC-carteira</td><td>Carteira por etapa, indicadores e tempo de cálculo</td><td>RF-carteira, RF-indicadores, QS-carteira-tempo</td></tr>
+            <tr><td>TC-sem-duplicar</td><td>Importação repetida não duplica pedido</td><td>QS-importacao-sem-duplicar</td></tr>
+            <tr><td>TC-gravacao</td><td>Gravação interrompida não corrompe a base</td><td>QS-gravacao-atomica</td></tr>
+            <tr><td>TC-rascunho</td><td>Mensagem de retorno sai como rascunho</td><td>QS-sem-envio-automatico, RF-rascunho-retorno</td></tr>
+            <tr><td>TC-escuta-local</td><td>Servidor escuta apenas o endereço local</td><td>QS-escuta-local</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Os nove requisitos funcionais e os cinco cenários de qualidade têm contrato. São 18 casos de teste em sete arquivos.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Especificação executável</span>
+          <h2 class="deck-title">Teste vermelho antes do código</h2>
+          <p class="deck-summary">Um teste vermelho falha; um teste verde passa. Na SP3, todos os contratos precisam falhar, e pelo motivo certo: o comportamento ainda não existe.</p>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>O que o vermelho garante</strong>
+            <ul>
+              <li>O teste de fato exercita o sistema</li>
+              <li>O critério foi escrito antes de existir código para agradar</li>
+              <li>Na Aula 04, a passagem para o verde é efeito do código novo</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>O esqueleto de código</strong>
+            <ul>
+              <li><code>src/crm.js</code> e <code>src/servidor.js</code> com os nomes das operações</li>
+              <li>Cada operação responde "não implementado"</li>
+              <li>Sem o esqueleto, o <code>daia verify SP3</code> para com erro de arquivo ausente</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">Um teste que falha por erro de digitação também fica vermelho. A saída de cada contrato é lida antes da assinatura.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Especificação executável</span>
+          <h2 class="deck-title">Onde a IA ajuda e onde erra</h2>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>O que a IA faz bem na arquitetura</strong>
+            <ul>
+              <li>Lista alternativas e a consequência de cada uma</li>
+              <li>Redige as visões e mantém os identificadores coerentes</li>
+              <li>Escreve os testes a partir dos cenários de qualidade</li>
+              <li>Aponta decisão sem requisito que a justifique</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>O que a pessoa confere</strong>
+            <ul>
+              <li>Tecnologia que nenhum requisito pede: banco de dados, tela de entrada, nuvem</li>
+              <li>Alternativa escrita só para cumprir o gate, que ninguém consideraria</li>
+              <li>Teste que já nasce verde ou que falha por erro do próprio teste</li>
+              <li>Risco redigido em termos que ninguém do negócio consegue avaliar</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">A escolha entre as alternativas é do aluno. As skills do método devolvem a decisão incompleta em vez de completá-la.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Roteiro</span>
+          <h2 class="deck-title">Roteiro da prática guiada</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Horário</th><th>Etapa</th><th>O que fica na pasta do projeto</th></tr></thead>
+          <tbody>
+            <tr><td>10h20 &ndash; 10h30</td><td>0. Retomada</td><td><code>daia next</code> com os bloqueios da SP3</td></tr>
+            <tr><td>10h30 &ndash; 10h55</td><td>1. Visões e decisões</td><td>Visões, decisões, correspondências e <code>docs/arquitetura/</code></td></tr>
+            <tr><td>10h55 &ndash; 11h10</td><td>2. Compromissos e riscos</td><td>Sensibilidade, compromisso, tática e risco em cada decisão</td></tr>
+            <tr><td>11h10 &ndash; 11h35</td><td>3. Especificação e testes</td><td><code>api.md</code>, <code>interface.md</code>, <code>tests/</code>, esqueleto em <code>src/</code></td></tr>
+            <tr><td>11h35 &ndash; 11h50</td><td>4. Verificação e gate</td><td>Sete contratos em vermelho e <code>daia gate SP3</code> sem bloqueios</td></tr>
+            <tr><td>11h50 &ndash; 12h00</td><td>5. Linha de base 3</td><td>Assinatura registrada em <code>.daia/baselines/</code></td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O professor executa cada etapa com a Casa Lume na tela compartilhada, e cada aluno a repete no próprio projeto. Passo a passo na seção 8 do <a href="../material/material_aula_03_arquitetura_e_especificacao_tecnica_do_crm.html">material da aula</a>.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 0</span>
+          <h2 class="deck-title">Etapa 0: bloqueios iniciais da SP3</h2>
+        </div>
+        <pre class="deck-prompt"><code>SP3 — Arquitetura, contratos e testes
+-------------------------------------
+Entradas: baseline SP2
+Entregas: View, ArchitectureDecision, Correspondence, TestContract
+
+x TEST-PHASE-RED (Art. VIII)
+   TC nenhum contrato de teste declarado antes da geracao
+x ENG-VIEW (Art. VII)
+   SP3 nenhuma view engineering declarada
+x TEC-VIEW (Art. IX)
+   SP3 nenhuma view technology declarada
+x STAGE-CONTENT (Art. VII)
+   SP3 Falta ArchitectureDecision
+   SP3 Falta TestContract
+x CORRESPONDENCE (Art. VII)
+   SP3 Declare correspondencias entre as views</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 1</span>
+          <h2 class="deck-title">Etapa 1: visões e decisões</h2>
+        </div>
+        <pre class="deck-prompt"><code>/describe-software-architecture
+
+Conduza a SP3 do DAIA-E neste projeto, a partir da linha de base 2. Antes de gravar, apresente em tabela as decisões de arquitetura que o projeto precisa tomar: onde o sistema roda, onde os dados ficam, como ele se liga ao e-mail, à agenda e aos arquivos, e o que ele não faz. Para cada decisão, mostre de duas a três alternativas, a consequência de cada uma para o negócio e o requisito ou cenário a que a decisão remete. Espere a minha escolha.
+
+Regras:
+- não use tecnologia que nenhum requisito pede; quem vai manter o sistema não é programador;
+- depois da minha escolha, grave as decisões (AD) com as alternativas rejeitadas e o motivo de cada rejeição;
+- grave as visões de computação, de engenharia e de tecnologia, com os documentos em docs/arquitetura/ (componentes, fluxos, implantação e tecnologia, com diagramas em Mermaid);
+- grave as correspondências (COR) entre as visões, incluindo a visão de informação da SP2;
+- não escreva código do sistema nesta sprint.</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 2</span>
+          <h2 class="deck-title">Etapa 2: compromissos e riscos</h2>
+        </div>
+        <pre class="deck-prompt"><code>/evaluate-architecture-tradeoffs
+
+Avalie as decisões gravadas. Para cada uma, registre os pontos de sensibilidade, os pontos de compromisso entre atributos de qualidade e os riscos, em frases que uma gerente comercial entenda. Relacione cada decisão aos cenários de qualidade da SP2 que ela influencia e indique a tática aplicada. Onde a decisão estiver incompleta, devolva a pergunta para mim; não escolha no meu lugar.</code></pre>
+        <p class="deck-note">Conferência: cada decisão tem ao menos um ponto de sensibilidade e um risco, e o risco está escrito como algo que pode acontecer na empresa.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 3</span>
+          <h2 class="deck-title">Etapa 3: especificação e testes</h2>
+        </div>
+        <pre class="deck-prompt"><code>/write-executable-specification
+
+Escreva a especificação executável do CRM:
+1. docs/especificacao/api.md, com as operações do servidor (método, caminho, entrada, resposta e erro) e as regras que nunca podem ser violadas;
+2. docs/especificacao/interface.md, com as telas, quem usa cada uma, o que ela mostra e as ações;
+3. um contrato de teste (TC) para cada grupo de requisitos funcionais e para cada cenário de qualidade, com o arquivo de teste em tests/ e a fase red;
+4. o esqueleto do código em src/, só com os nomes das operações, sem comportamento;
+5. a configuração verification de cada contrato em .daia/config.json.
+
+Depois rode daia verify SP3 e confira que todos os contratos falham por falta de implementação, e não por erro no teste. Não implemente o sistema.</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 4</span>
+          <h2 class="deck-title">Etapa 4: contratos em vermelho</h2>
+          <p class="deck-summary">Saída do <code>daia verify SP3</code> no projeto de referência. O resultado de cada contrato fica em <code>.daia/evidence/tests/</code>.</p>
+        </div>
+        <pre class="deck-prompt"><code>TC-carteira: red
+TC-escuta-local: red
+TC-gravacao: red
+TC-pedidos: red
+TC-rascunho: red
+TC-retornos: red
+TC-sem-duplicar: red
+
+Verificado; aguarda decisao humana.</code></pre>
+        <p class="deck-note">Dentro do arquivo de evidência, a falha esperada é "não implementado". Outra mensagem indica erro no teste ou no esqueleto.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 4</span>
+          <h2 class="deck-title">Etapa 4: gate da SP3</h2>
+        </div>
+        <pre class="deck-prompt"><code>Gate SP3 — Descricao Arquitetural e Especificacao Tecnica
+---------------------------------------------------------
+Como o sistema sera estruturado e por que?
+29 regras | 59 artefatos | 0 bloqueio(s) | 0 alerta(s) | 1 informativo(s)
+
+PASSOU — o gate nao encerra a baseline. Art. II exige assinatura humana:
+  daia baseline sign SP3 --by "&lt;nome&gt;" --rationale "&lt;razao&gt;"</code></pre>
+        <p class="deck-note">O informativo sobre características sem cenário veio da SP2 e não bloqueia. Bloqueios comuns: decisão sem alternativa, visão sem correspondência e gate rodado antes do <code>daia verify SP3</code>.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 5</span>
+          <h2 class="deck-title">Etapa 5: assinatura da linha de base 3</h2>
+          <p class="deck-summary">O aluno relê as quatro decisões, os riscos e os títulos dos testes. A assinatura declara que os riscos foram lidos e aceitos, e é digitada pelo próprio aluno no terminal.</p>
+        </div>
+        <pre class="deck-prompt"><code>daia baseline sign SP3 --by "Seu Nome" --rationale "Arquitetura, decisões e contratos de teste revisados; riscos registrados e aceitos"</code></pre>
+        <p class="deck-note">O comando <code>daia status</code> passa a mostrar a SP3 como assinada, e <code>daia next</code> apresenta as exigências da SP4.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada</span>
+          <h2 class="deck-title">A pasta do projeto ao final da aula</h2>
+        </div>
+        <pre class="deck-prompt"><code>crm-casa-lume/
+  .daia/model/
+    views/             computação, engenharia e tecnologia
+    decisions/         quatro decisões, com alternativas rejeitadas
+    correspondences/   quatro ligações entre visões
+    tests/             sete contratos de teste
+  .daia/evidence/tests/   resultado de cada contrato, em vermelho
+  .daia/baselines/sp3.json
+  docs/arquitetura/    componentes, fluxos, implantação, tecnologia
+  docs/especificacao/  api.md e interface.md
+  tests/               sete arquivos de teste
+  src/                 esqueleto, sem comportamento</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Fechamento</span>
+          <h2 class="deck-title">Síntese da aula</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>A descrição de arquitetura liga partes interessadas, preocupações, visões e correspondências, e cada visão responde a uma pergunta.</li>
+          <li>Cada decisão registra a escolha, as alternativas rejeitadas, o requisito a que remete e o risco que cria.</li>
+          <li>O compromisso entre qualidades fica escrito: o que a decisão protege e o que ela cede.</li>
+          <li>Os contratos de teste nascem em vermelho, e o código da Aula 04 é gerado para torná-los verdes.</li>
+          <li>A IA propõe alternativas e redige. A escolha e a aceitação dos riscos são de quem assina.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Fechamento</span>
+          <h2 class="deck-title">Preparação para a Aula 04</h2>
+          <p class="deck-summary">A Aula 04, em 13/03, parte da linha de base 3 para gerar o código do CRM, a interface e as rotinas de ligação com o Gmail e a Agenda.</p>
+        </div>
+        <ol class="deck-steps">
+          <li>Terminar a SP3 do próprio projeto, com os contratos em vermelho, o gate sem bloqueios e a linha de base assinada.</li>
+          <li>Reler as decisões com uma pessoa do negócio e anotar o risco que ela considerar mais sério.</li>
+          <li>Opcional: numa conta Google de teste, criar o marcador <code>crm-orcamento</code> no Gmail e aplicá-lo a duas ou três mensagens inventadas de pedido de orçamento.</li>
+          <li>Conferir que <code>node --version</code> responde 18 ou mais no computador que será usado na aula.</li>
+        </ol>
+        <p class="deck-note">Quem não usar conta de teste trabalha com as conversas de exemplo em arquivo. Material de apoio: <a href="../material/material_aula_03_arquitetura_e_especificacao_tecnica_do_crm.html">material da Aula 03</a>.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <img class="slide-logo-mini" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png" alt="Mackenzie">
+
+  <div class="slide-footer">
+    <div class="footer-links">
+      <a href="../../../../index.html" class="back-home">Hub</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html" class="back-home">IA nos Negócios</a>
+      <a href="../material/material_aula_03_arquitetura_e_especificacao_tecnica_do_crm.html" class="material-link">Material</a>
+    </div>
+    <div class="nav-wrapper">
+      <div class="nav-buttons"><button id="prev-btn" onclick="previousSlide()">&#8592; Anterior</button></div>
+      <div class="slide-counter"><span id="current-slide">1</span> / <span id="total-slides">1</span></div>
+      <div class="nav-buttons"><button id="next-btn" onclick="nextSlide()">Próximo &#8594;</button></div>
+    </div>
+    <button class="fullscreen-btn" onclick="toggleFullScreen()" title="Tela cheia">&#9974;</button>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll(".slide");
+    const totalSlides = slides.length;
+    document.getElementById("total-slides").textContent = totalSlides;
+    function showSlide(i) {
+      slides.forEach(slide => slide.classList.remove("active"));
+      slides[i].classList.add("active");
+      currentSlide = i;
+      document.getElementById("current-slide").textContent = i + 1;
+      document.getElementById("prev-btn").disabled = i === 0;
+      document.getElementById("next-btn").disabled = i === totalSlides - 1;
+    }
+    function nextSlide() { if (currentSlide < totalSlides - 1) showSlide(currentSlide + 1); }
+    function previousSlide() { if (currentSlide > 0) showSlide(currentSlide - 1); }
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    document.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight" || event.key === " ") {
+        event.preventDefault();
+        nextSlide();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        previousSlide();
+      } else if (event.key.toLowerCase() === "f") {
+        toggleFullScreen();
+      }
+    });
+    showSlide(0);
+  </script>
+</body>
+</html>

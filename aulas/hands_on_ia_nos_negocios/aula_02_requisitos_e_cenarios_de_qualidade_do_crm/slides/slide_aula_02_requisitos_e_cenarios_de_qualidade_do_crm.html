@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png">
+  <title>Aula 02 — Requisitos e Cenários de Qualidade do CRM</title>
+  <link href="../../../../assets/slides.css" rel="stylesheet">
+</head>
+<body>
+  <div class="slide-container">
+
+    <div class="slide">
+      <div class="deck-shell" data-aula-number="02" data-year="2027">
+        <div>
+          <img class="deck-logo-full" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_e4vyyw.png" alt="Universidade Presbiteriana Mackenzie">
+          <span class="deck-kicker">Hands-on na Aplicação de IA nos Negócios &middot; IA para Negócios Digitais</span>
+          <h1 class="deck-title">Requisitos e Cenários de Qualidade do CRM</h1>
+          <p class="deck-meta">Aula 02 &nbsp;&bull;&nbsp; 27/02/2027 &nbsp;&bull;&nbsp; 8h30 &ndash; 12h10</p>
+          <p class="deck-year">2027</p>
+          <p class="deck-subtitle">A segunda sprint do CRM: o que o sistema precisa fazer e com que qualidade, do modelo de negócio assinado aos requisitos com medida.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">Agenda da aula</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Horário</th><th>Bloco</th><th>Conteúdo</th></tr></thead>
+          <tbody>
+            <tr><td>8h30 &ndash; 8h40</td><td>Abertura</td><td>O que a linha de base 1 fixou e a pergunta da SP2</td></tr>
+            <tr><td>8h40 &ndash; 9h00</td><td>Requisitos</td><td>Conceito, processo de requisitos e ligação com o BABOK</td></tr>
+            <tr><td>9h00 &ndash; 9h25</td><td>Requisitos funcionais</td><td>Da atividade IDEF0 ao requisito, técnicas, redação e prioridade</td></tr>
+            <tr><td>9h25 &ndash; 10h00</td><td>Qualidade</td><td>ISO/IEC 25010, cenário em seis partes, priorização e modelo de dados</td></tr>
+            <tr><td>10h00 &ndash; 10h20</td><td>Intervalo</td><td></td></tr>
+            <tr><td>10h20 &ndash; 12h00</td><td>Prática guiada</td><td>SP2 do CRM na aba Code do Claude Desktop, até a linha de base 2</td></tr>
+            <tr><td>12h00 &ndash; 12h10</td><td>Fechamento</td><td>Síntese e preparação para a Aula 03</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O aprofundamento de cada bloco e o passo a passo da prática estão no <a href="../material/material_aula_02_requisitos_e_cenarios_de_qualidade_do_crm.html">material da aula</a>.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">O que a linha de base 1 fixou</h2>
+          <p class="deck-summary">Os 21 artefatos assinados na Aula 01 são a entrada da aula de hoje.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Elemento</th><th>Na Casa Lume</th></tr></thead>
+          <tbody>
+            <tr><td>Direcionadores</td><td>Reduzir os pedidos sem retorno de 35% para menos de 10%; dar à gerente a carteira por etapa</td></tr>
+            <tr><td>Personas</td><td>Vendedora e Gerente comercial</td></tr>
+            <tr><td>Processos</td><td>Atender pedido de orçamento (atual e proposto) e acompanhar retorno</td></tr>
+            <tr><td>Dentro do sistema</td><td>A1 Registrar pedido, A2 Qualificar pedido, A4 Acompanhar retorno</td></tr>
+            <tr><td>Fora do sistema</td><td>A3 Elaborar proposta (manual) e A5 Faturar pedido (externa)</td></tr>
+            <tr><td>Regras de negócio</td><td>RN1 a RN6, como a aprovação da gerente acima de R$ 50 mil</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Mudar um desses elementos agora invalida a assinatura da SP1 e obriga a assinar de novo.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">A pergunta da SP2</h2>
+          <p class="deck-summary">O que o sistema precisa fazer e com que qualidade?</p>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>O que a sprint entrega</strong>
+            <ul>
+              <li>Requisitos funcionais, um ou mais por atividade dentro da fronteira</li>
+              <li>Requisitos não funcionais, cada um com cenário de qualidade</li>
+              <li>Prioridade de cada requisito, decidida por uma pessoa</li>
+              <li>Modelo de dados do sistema</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>O que a sprint não decide</strong>
+            <ul>
+              <li>Tecnologia e linguagem de programação</li>
+              <li>Telas e componentes</li>
+              <li>Onde os dados são gravados</li>
+              <li>Como a integração com o e-mail é feita</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">As decisões da coluna da direita pertencem à SP3, em que cada escolha é comparada com alternativas.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Requisitos</span>
+          <h2 class="deck-title">O que é um requisito</h2>
+          <p class="deck-summary">O SWEBOK trata o requisito como a expressão de uma necessidade ou restrição que o software precisa atender para resolver um problema do mundo real.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Tipo</th><th>O que declara</th><th>Na Casa Lume</th></tr></thead>
+          <tbody>
+            <tr><td>Funcional</td><td>Um comportamento: o que o sistema faz</td><td>Listar, por vendedora, os pedidos com retorno vencido ou marcado para o dia</td></tr>
+            <tr><td>Não funcional</td><td>Uma qualidade: como o sistema se comporta ao fazer</td><td>Nenhuma mensagem é enviada ao cliente sem revisão da vendedora</td></tr>
+            <tr><td>Restrição</td><td>Um limite imposto de fora à solução</td><td>Os dados de clientes obedecem à LGPD</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">SWEBOK é o guia do corpo de conhecimento de engenharia de software, da IEEE Computer Society. A versão 4, de 2024, tem 18 áreas de conhecimento, e requisitos de software é a primeira.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Requisitos</span>
+          <h2 class="deck-title">As quatro atividades de requisitos</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Atividade</th><th>Pergunta</th><th>Na aula de hoje</th></tr></thead>
+          <tbody>
+            <tr><td>Elicitação</td><td>O que as pessoas e o processo precisam?</td><td>Entrevista conduzida pelo Claude sobre cada atividade da fronteira</td></tr>
+            <tr><td>Análise</td><td>Os requisitos se contradizem? Qual vem primeiro?</td><td>Prioridade MoSCoW e priorização dos cenários de qualidade</td></tr>
+            <tr><td>Especificação</td><td>Como registrar de forma que possa ser conferido?</td><td>Artefatos RF, RNF e QS; tabela em <code>requisitos.md</code></td></tr>
+            <tr><td>Validação</td><td>O que foi escrito é o que o negócio precisa?</td><td>Parecer, gate da SP2 e leitura do aluno antes da assinatura</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">As atividades se repetem: a validação costuma devolver perguntas para a elicitação.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Requisitos</span>
+          <h2 class="deck-title">Das classes do BABOK aos artefatos</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Classe do BABOK</th><th>Artefato no projeto</th><th>Sprint</th><th>Exemplo</th></tr></thead>
+          <tbody>
+            <tr><td>Requisito de negócio</td><td>Direcionador (BD)</td><td>SP1</td><td>BD-retorno</td></tr>
+            <tr><td>Requisito de parte interessada</td><td>Persona (PER) e preocupação (CON)</td><td>SP1</td><td>A vendedora quer saber quem espera retorno</td></tr>
+            <tr><td>Solução, funcional</td><td>Requisito funcional (RF)</td><td>SP2</td><td>RF-retornos-do-dia</td></tr>
+            <tr><td>Solução, não funcional</td><td>Requisito não funcional (RNF) e cenário (QS)</td><td>SP2</td><td>RNF-revisao-humana</td></tr>
+            <tr><td>Transição</td><td>Registrado na validação</td><td>SP5</td><td>Importar os pedidos abertos da planilha</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Cada requisito da SP2 aponta para um artefato da SP1. O gate bloqueia o requisito que não tem essa origem.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Requisitos funcionais</span>
+          <h2 class="deck-title">Da atividade IDEF0 ao requisito</h2>
+          <p class="deck-summary">A fronteira de automação da Aula 01 define de onde saem os requisitos funcionais.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Atividade</th><th>Fronteira</th><th>Requisitos funcionais</th></tr></thead>
+          <tbody>
+            <tr><td>A1 Registrar pedido de orçamento</td><td>Sistema</td><td>RF-registrar-pedido</td></tr>
+            <tr><td>A2 Qualificar pedido</td><td>Sistema</td><td>RF-qualificar-pedido</td></tr>
+            <tr><td>A3 Elaborar proposta comercial</td><td>Manual</td><td>Nenhum</td></tr>
+            <tr><td>A4 Acompanhar retorno do cliente</td><td>Sistema</td><td>Sete requisitos, de RF-agendar-retorno a RF-indicadores</td></tr>
+            <tr><td>A5 Faturar pedido fechado</td><td>Externa</td><td>Nenhum</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O gate bloqueia a atividade de sistema sem requisito (ELI-ACTIVITY-COVERAGE) e alerta quando um requisito deriva de atividade manual ou externa (ELI-BOUNDARY).</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Requisitos funcionais</span>
+          <h2 class="deck-title">Técnicas de elicitação e fontes</h2>
+          <p class="deck-summary">Cada requisito registra a técnica pela qual foi levantado e as fontes consultadas. No caso, quatro das nove técnicas aceitas pelo método foram usadas.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Técnica</th><th>De onde vem o requisito</th><th>No caso</th></tr></thead>
+          <tbody>
+            <tr><td>Entrevista</td><td>Do que a pessoa diz que precisa</td><td>RF-retornos-do-dia, da entrevista com a vendedora</td></tr>
+            <tr><td>Análise de processo</td><td>Das tarefas do BPMN e das atividades IDEF0</td><td>RF-registrar-pedido, do processo de atendimento</td></tr>
+            <tr><td>Análise de documentos</td><td>De planilhas, mensagens e relatórios em uso</td><td>RF-indicadores, da planilha de carteira</td></tr>
+            <tr><td>Cenário de uso</td><td>De uma situação narrada passo a passo</td><td>RF-rascunho-retorno, do retorno vencido</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">As outras cinco: oficina, observação, prototipagem, questionário e mapeamento de histórias de usuário.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Requisitos funcionais</span>
+          <h2 class="deck-title">Anatomia de um requisito funcional</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Campo</th><th>RF-registrar-pedido</th></tr></thead>
+          <tbody>
+            <tr><td>Enunciado</td><td>O sistema deve registrar o contato e o pedido de orçamento a partir de uma conversa de e-mail, guardando remetente, assunto, data, resumo e o identificador da conversa, na etapa Novo</td></tr>
+            <tr><td>Origem</td><td>Atividade A1, processo Atender pedido de orçamento, direcionador BD-retorno</td></tr>
+            <tr><td>Técnica</td><td>Análise de processo</td></tr>
+            <tr><td>Fontes</td><td>Processo Atender pedido de orçamento, atividade A1, persona Vendedora</td></tr>
+            <tr><td>Prioridade</td><td>must</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">No arquivo, a origem é o campo <code>traces_to</code>, e a técnica e as fontes ficam no campo <code>elicitation</code>.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Requisitos funcionais</span>
+          <h2 class="deck-title">Como redigir o enunciado</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Redação fraca</th><th>Problema</th><th>Redação que pode ser conferida</th></tr></thead>
+          <tbody>
+            <tr><td>O sistema deve gerenciar os pedidos</td><td>O verbo não diz o que acontece</td><td>O sistema deve mover o pedido entre as etapas, exigindo o motivo quando a etapa for Perdido</td></tr>
+            <tr><td>A tela inicial mostra os retornos em vermelho</td><td>Descreve a tela, que é decisão da SP3</td><td>O sistema deve listar, por vendedora, os pedidos com retorno vencido ou marcado para o dia</td></tr>
+            <tr><td>O sistema deve ler o Gmail pela API</td><td>Escolhe a tecnologia</td><td>O sistema deve registrar o contato e o pedido a partir de uma conversa de e-mail</td></tr>
+            <tr><td>O sistema deve cadastrar, qualificar e acompanhar o pedido</td><td>Três comportamentos num requisito</td><td>Um requisito para cada comportamento</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Teste de leitura: uma pessoa que não participou da conversa consegue dizer se o sistema cumpre o enunciado?</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Requisitos funcionais</span>
+          <h2 class="deck-title">Os nove requisitos funcionais do caso</h2>
+        </div>
+        <table class="deck-table is-tight is-small">
+          <thead><tr><th>Requisito</th><th>O sistema deve</th><th>Origem</th><th>Prioridade</th></tr></thead>
+          <tbody>
+            <tr><td>RF-registrar-pedido</td><td>Registrar contato e pedido a partir de uma conversa de e-mail</td><td>A1</td><td>must</td></tr>
+            <tr><td>RF-qualificar-pedido</td><td>Registrar valor, prazo e responsável; marcar pedido acima de R$ 50 mil</td><td>A2</td><td>must</td></tr>
+            <tr><td>RF-agendar-retorno</td><td>Manter a data do próximo retorno em todo pedido aberto</td><td>A4</td><td>must</td></tr>
+            <tr><td>RF-retornos-do-dia</td><td>Listar retornos vencidos e do dia por vendedora</td><td>A4</td><td>must</td></tr>
+            <tr><td>RF-mover-etapa</td><td>Mover o pedido entre as etapas, com motivo na perda</td><td>A4</td><td>must</td></tr>
+            <tr><td>RF-carteira</td><td>Mostrar a carteira por etapa e por vendedora</td><td>A4</td><td>must</td></tr>
+            <tr><td>RF-historico</td><td>Registrar as interações de cada pedido</td><td>A4</td><td>should</td></tr>
+            <tr><td>RF-rascunho-retorno</td><td>Preparar o texto da mensagem de retorno como rascunho</td><td>A4</td><td>should</td></tr>
+            <tr><td>RF-indicadores</td><td>Calcular pedidos sem retorno e tempo até o primeiro retorno</td><td>A4</td><td>should</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Requisitos funcionais</span>
+          <h2 class="deck-title">Prioridade pelo MoSCoW</h2>
+          <p class="deck-summary">A técnica MoSCoW classifica cada requisito em quatro níveis. No método, a prioridade é decidida pela pessoa, e a IA só pergunta.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Nível</th><th>Significado</th><th>No caso</th></tr></thead>
+          <tbody>
+            <tr><td>must</td><td>Sem ele a entrega não resolve o problema</td><td>Registrar, qualificar, agendar retorno, retornos do dia, mover etapa, carteira</td></tr>
+            <tr><td>should</td><td>Importante, mas a entrega funciona sem ele</td><td>Histórico, rascunho de retorno, indicadores</td></tr>
+            <tr><td>could</td><td>Desejável, entra se houver tempo</td><td>Nenhum requisito nesta versão</td></tr>
+            <tr><td>wont</td><td>Fica fora desta versão, por decisão registrada</td><td>Nenhum requisito nesta versão</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">No caso, as prioridades foram decididas pela gerente comercial. O nível <em>wont</em> registra o que foi pedido e recusado, para o pedido não voltar sem motivo.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Qualidade</span>
+          <h2 class="deck-title">Os requisitos não funcionais do caso</h2>
+          <p class="deck-summary">O requisito não funcional nasce de uma preocupação da SP1 ou de uma regra de negócio. Cada um precisa de um cenário de qualidade.</p>
+        </div>
+        <table class="deck-table is-tight is-small">
+          <thead><tr><th>Requisito</th><th>Enunciado</th><th>Preocupação</th><th>Prioridade</th></tr></thead>
+          <tbody>
+            <tr><td>RNF-revisao-humana</td><td>Nenhuma mensagem é enviada ao cliente sem revisão da vendedora</td><td>Retorno, dados</td><td>must</td></tr>
+            <tr><td>RNF-dados-locais</td><td>Os dados de contato e as mensagens ficam no computador da Casa Lume e não são expostos na rede</td><td>Dados</td><td>must</td></tr>
+            <tr><td>RNF-sem-duplicidade</td><td>Importar a mesma conversa mais de uma vez não cria pedido duplicado</td><td>Retorno, visibilidade</td><td>must</td></tr>
+            <tr><td>RNF-gravacao-segura</td><td>Uma falha durante a gravação não corrompe os dados já registrados</td><td>Visibilidade</td><td>should</td></tr>
+            <tr><td>RNF-tempo-carteira</td><td>A carteira abre sem espera perceptível com o volume de um ano de pedidos</td><td>Visibilidade</td><td>should</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Qualidade</span>
+          <h2 class="deck-title">ISO/IEC 25010:2023: nove características</h2>
+        </div>
+        <table class="deck-table is-tight is-small">
+          <thead><tr><th>Característica</th><th>Pergunta</th><th>No caso</th></tr></thead>
+          <tbody>
+            <tr><td>Adequação funcional</td><td>Faz o que o processo precisa?</td><td>Coberta pelos requisitos funcionais</td></tr>
+            <tr><td>Eficiência de desempenho</td><td>Responde no tempo, com os recursos disponíveis?</td><td>QS-carteira-tempo</td></tr>
+            <tr><td>Compatibilidade</td><td>Convive e troca dados com outros sistemas?</td><td>Sem cenário</td></tr>
+            <tr><td>Capacidade de interação</td><td>As pessoas conseguem usar?</td><td>Sem cenário</td></tr>
+            <tr><td>Confiabilidade</td><td>Funciona sem falhar e sem perder dado?</td><td>Dois cenários: importação e gravação</td></tr>
+            <tr><td>Segurança da informação</td><td>Protege o dado de acesso indevido?</td><td>QS-escuta-local</td></tr>
+            <tr><td>Manutenibilidade</td><td>Pode ser alterado sem quebrar?</td><td>Sem cenário</td></tr>
+            <tr><td>Flexibilidade</td><td>Adapta-se a outro ambiente ou volume?</td><td>Sem cenário</td></tr>
+            <tr><td>Segurança de operação</td><td>Evita dano a pessoas e ao negócio?</td><td>QS-sem-envio-automatico</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Qualidade</span>
+          <h2 class="deck-title">O problema do adjetivo</h2>
+          <p class="deck-summary">Rápido, seguro e confiável são adjetivos. Um requisito escrito com adjetivo não pode ser testado, porque ninguém sabe quando ele deixa de ser cumprido.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Adjetivo</th><th>Pergunta sem resposta</th><th>Medida no caso</th></tr></thead>
+          <tbody>
+            <tr><td>A carteira abre rápido</td><td>Rápido com quantos pedidos? Em quanto tempo?</td><td>p95 abaixo de 200 ms, com 2.200 pedidos</td></tr>
+            <tr><td>Os dados ficam seguros</td><td>Seguros contra quem? O que conta como violação?</td><td>0 endereços de escuta diferentes de 127.0.0.1</td></tr>
+            <tr><td>A importação é confiável</td><td>O que acontece na segunda importação?</td><td>0 pedidos duplicados ao importar as mesmas 20 conversas duas vezes</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O gate bloqueia o cenário com limiar vazio ou preenchido com "a definir" (SCENARIO-MEASURABLE). Limiar vago escrito de outro modo passa, e a conferência é da pessoa.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Qualidade</span>
+          <h2 class="deck-title">Cenário de qualidade em seis partes</h2>
+          <p class="deck-summary">O cenário descreve uma situação concreta em que a qualidade é posta à prova, e termina num número.</p>
+        </div>
+        <svg viewBox="0 0 960 200" role="img" aria-label="As seis partes de um cenário de qualidade: fonte, estímulo, artefato dentro de um ambiente, resposta e medida da resposta" style="width:100%;max-height:30vh;font-family:Inter,Arial,sans-serif;">
+          <defs><marker id="seta3" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#111"/></marker></defs>
+          <rect x="360" y="20" width="230" height="160" fill="#fff" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <rect x="10" y="70" width="130" height="60" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="75" y="96" text-anchor="middle" font-size="14" font-weight="600" fill="#111">1. Fonte</text>
+          <text x="75" y="116" text-anchor="middle" font-size="12" fill="#111">quem provoca</text>
+          <line x1="140" y1="100" x2="188" y2="100" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <rect x="190" y="70" width="130" height="60" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="255" y="96" text-anchor="middle" font-size="14" font-weight="600" fill="#111">2. Estímulo</text>
+          <text x="255" y="116" text-anchor="middle" font-size="12" fill="#111">o que acontece</text>
+          <line x1="320" y1="100" x2="398" y2="100" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <text x="475" y="42" text-anchor="middle" font-size="14" font-weight="600" fill="#111">4. Ambiente</text>
+          <text x="475" y="168" text-anchor="middle" font-size="12" fill="#111">em que condição</text>
+          <rect x="400" y="70" width="150" height="60" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="475" y="96" text-anchor="middle" font-size="14" font-weight="600" fill="#111">3. Artefato</text>
+          <text x="475" y="116" text-anchor="middle" font-size="12" fill="#111">parte atingida</text>
+          <line x1="550" y1="100" x2="628" y2="100" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <rect x="630" y="70" width="130" height="60" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="695" y="96" text-anchor="middle" font-size="14" font-weight="600" fill="#111">5. Resposta</text>
+          <text x="695" y="116" text-anchor="middle" font-size="12" fill="#111">o que o sistema faz</text>
+          <line x1="760" y1="100" x2="808" y2="100" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <rect x="810" y="70" width="140" height="60" fill="#111" stroke="#111" stroke-width="1.5"/>
+          <text x="880" y="96" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">6. Medida</text>
+          <text x="880" y="116" text-anchor="middle" font-size="12" fill="#fff">número que decide</text>
+        </svg>
+        <p class="deck-note">A estrutura em seis partes é a de Bass, Clements e Kazman, em <em>Software Architecture in Practice</em>.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Qualidade</span>
+          <h2 class="deck-title">Exemplo: nenhuma mensagem sem revisão</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Parte</th><th>QS-sem-envio-automatico</th></tr></thead>
+          <tbody>
+            <tr><td>Fonte</td><td>Rotina de retornos do dia</td></tr>
+            <tr><td>Estímulo</td><td>Prepara mensagens de retorno para dez pedidos com retorno vencido</td></tr>
+            <tr><td>Artefato</td><td>Módulo de retornos</td></tr>
+            <tr><td>Ambiente</td><td>Operação normal</td></tr>
+            <tr><td>Resposta</td><td>Cada mensagem é devolvida como rascunho, com a marca de revisão pendente, e nenhuma é enviada</td></tr>
+            <tr><td>Medida</td><td>Mensagens enviadas sem revisão: igual a 0</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O cenário detalha o requisito RNF-revisao-humana, que vem da regra de negócio RN5. Na Aula 03, cada cenário vira um teste escrito antes do código.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Qualidade</span>
+          <h2 class="deck-title">Os cinco cenários do caso</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Cenário</th><th>Característica</th><th>Métrica</th><th>Limiar</th></tr></thead>
+          <tbody>
+            <tr><td>QS-sem-envio-automatico</td><td>Segurança de operação</td><td>Mensagens enviadas sem revisão</td><td>= 0 mensagens</td></tr>
+            <tr><td>QS-escuta-local</td><td>Segurança da informação</td><td>Endereços de escuta diferentes de 127.0.0.1</td><td>= 0 endereços</td></tr>
+            <tr><td>QS-importacao-sem-duplicar</td><td>Confiabilidade</td><td>Pedidos duplicados</td><td>= 0 pedidos</td></tr>
+            <tr><td>QS-gravacao-atomica</td><td>Confiabilidade</td><td>Pedidos confirmados que se perdem</td><td>= 0 pedidos</td></tr>
+            <tr><td>QS-carteira-tempo</td><td>Eficiência de desempenho</td><td>Tempo de cálculo da carteira (p95)</td><td>&lt; 200 ms</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Cada medida tem métrica, operador, limiar e unidade. O ambiente dá a condição: a carteira é medida com 2.200 pedidos, o volume de um ano.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Qualidade</span>
+          <h2 class="deck-title">Priorização dos cenários de qualidade</h2>
+          <p class="deck-summary">Cada cenário recebe duas notas, H, M ou L: a importância para o negócio e a dificuldade técnica de atender. O par orienta a arquitetura da Aula 03.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Cenário</th><th>Importância</th><th>Dificuldade</th><th>Leitura</th></tr></thead>
+          <tbody>
+            <tr><td>QS-importacao-sem-duplicar</td><td>H</td><td>M</td><td>Principal direcionador de arquitetura do caso</td></tr>
+            <tr><td>QS-sem-envio-automatico</td><td>H</td><td>L</td><td>Obrigatório e simples de garantir</td></tr>
+            <tr><td>QS-escuta-local</td><td>H</td><td>L</td><td>Obrigatório e simples de garantir</td></tr>
+            <tr><td>QS-gravacao-atomica</td><td>M</td><td>M</td><td>Pede cuidado na forma de gravar</td></tr>
+            <tr><td>QS-carteira-tempo</td><td>M</td><td>L</td><td>Conferido por teste, sem decisão especial</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A classificação vem da árvore de utilidade do ATAM, e a oficina que a produz é o QAW, ambos do SEI. Um par (H,H) indicaria risco; o caso não tem nenhum.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Qualidade</span>
+          <h2 class="deck-title">Características sem cenário</h2>
+          <p class="deck-summary">A norma serve de vocabulário, e o método não exige cenário para todas as características. O gate informa as quatro ausências, e quem assina decide se são deliberadas.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Característica</th><th>Viraria cenário se</th></tr></thead>
+          <tbody>
+            <tr><td>Compatibilidade</td><td>O CRM tivesse de trocar dados diretamente com o sistema de gestão da loja</td></tr>
+            <tr><td>Capacidade de interação</td><td>Houvesse meta de tempo de aprendizado ou exigência de acessibilidade a medir</td></tr>
+            <tr><td>Manutenibilidade</td><td>Outra equipe fosse manter o código</td></tr>
+            <tr><td>Flexibilidade</td><td>O CRM tivesse de rodar em outro ambiente ou atender dezenas de vendedoras</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A ausência aceita fica registrada na justificativa da assinatura e volta como limitação no relatório de qualidade da Aula 04.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Qualidade</span>
+          <h2 class="deck-title">Modelo de dados do CRM</h2>
+        </div>
+        <svg viewBox="0 0 960 250" role="img" aria-label="Modelo de dados com três entidades: um contato faz vários pedidos e um pedido registra várias interações" style="width:100%;max-height:40vh;font-family:Inter,Arial,sans-serif;">
+          <rect x="10" y="50" width="200" height="150" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <rect x="10" y="50" width="200" height="32" fill="#111"/>
+          <text x="110" y="72" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">CONTATO</text>
+          <text x="24" y="106" font-size="13" fill="#111">id</text>
+          <text x="24" y="128" font-size="13" fill="#111">nome</text>
+          <text x="24" y="150" font-size="13" fill="#111">email</text>
+          <text x="24" y="172" font-size="13" fill="#111">empresa</text>
+          <line x1="210" y1="125" x2="330" y2="125" stroke="#111" stroke-width="1.5"/>
+          <text x="222" y="116" font-size="13" fill="#111">1</text>
+          <text x="312" y="116" font-size="13" fill="#111">N</text>
+          <text x="270" y="146" text-anchor="middle" font-size="12" fill="#111">faz</text>
+          <rect x="330" y="20" width="330" height="210" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <rect x="330" y="20" width="330" height="32" fill="#111"/>
+          <text x="495" y="42" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">PEDIDO</text>
+          <text x="344" y="78" font-size="13" fill="#111">id</text>
+          <text x="344" y="106" font-size="13" fill="#111">conversaId</text>
+          <text x="344" y="134" font-size="13" fill="#111">assunto</text>
+          <text x="344" y="162" font-size="13" fill="#111">etapa</text>
+          <text x="344" y="190" font-size="13" fill="#111">valorEstimado</text>
+          <text x="500" y="78" font-size="13" fill="#111">prazoDesejado</text>
+          <text x="500" y="106" font-size="13" fill="#111">responsavel</text>
+          <text x="500" y="134" font-size="13" fill="#111">proximoRetorno</text>
+          <text x="500" y="162" font-size="13" fill="#111">aguardaAprovacao</text>
+          <text x="500" y="190" font-size="13" fill="#111">motivoPerda</text>
+          <line x1="660" y1="125" x2="760" y2="125" stroke="#111" stroke-width="1.5"/>
+          <text x="672" y="116" font-size="13" fill="#111">1</text>
+          <text x="742" y="116" font-size="13" fill="#111">N</text>
+          <text x="710" y="146" text-anchor="middle" font-size="12" fill="#111">registra</text>
+          <rect x="760" y="40" width="190" height="170" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <rect x="760" y="40" width="190" height="32" fill="#111"/>
+          <text x="855" y="62" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">INTERACAO</text>
+          <text x="774" y="96" font-size="13" fill="#111">id</text>
+          <text x="774" y="118" font-size="13" fill="#111">tipo</text>
+          <text x="774" y="140" font-size="13" fill="#111">data</text>
+          <text x="774" y="162" font-size="13" fill="#111">autor</text>
+          <text x="774" y="184" font-size="13" fill="#111">resumo</text>
+        </svg>
+        <p class="deck-note">O e-mail identifica o contato, e o identificador da conversa de e-mail identifica o pedido. O modelo é a visão de informação do sistema e ainda não diz onde os dados são gravados.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Qualidade</span>
+          <h2 class="deck-title">Rastreabilidade do requisito</h2>
+          <p class="deck-summary">O comando <code>daia trace RF-registrar-pedido --up</code> percorre a cadeia do requisito até o negócio. Trecho da saída:</p>
+        </div>
+        <pre class="deck-prompt"><code>RF-registrar-pedido Requirement O sistema deve registrar o contato e o pedido de orçamento
+  BD-retorno BusinessDriver Reduzir os pedidos de orçamento corporativo que ficam sem
+    STK-cliente Stakeholder Cliente corporativo
+    STK-gerente-comercial
+    STK-vendedora
+  BP-atender-pedido BusinessProcess Atender pedido de orçamento
+    PER-gerente Persona Gerente comercial
+    PER-vendedora Persona Vendedora
+  IDF-A1 Idef0Activity Registrar pedido de orçamento</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Qualidade</span>
+          <h2 class="deck-title">Onde a IA ajuda e onde erra</h2>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>O que a IA faz bem em requisitos</strong>
+            <ul>
+              <li>Percorre todas as atividades da fronteira sem esquecer nenhuma</li>
+              <li>Reescreve a fala solta no formato do enunciado</li>
+              <li>Monta o cenário em seis partes a partir de uma situação narrada</li>
+              <li>Aponta requisito sem origem e cenário sem medida</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>O que a pessoa confere</strong>
+            <ul>
+              <li>Requisito além da fronteira, como gerar a proposta</li>
+              <li>Requisito sem fonte: função comum em CRMs que ninguém pediu</li>
+              <li>Limiar inventado: número plausível que ninguém informou</li>
+              <li>Prioridade atribuída pela IA, quando a decisão é do negócio</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">O gate confere a origem e a existência da medida. Se o requisito é necessário e se o limiar é o certo, só o negócio responde.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Roteiro</span>
+          <h2 class="deck-title">Roteiro da prática guiada</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Horário</th><th>Etapa</th><th>O que fica na pasta do projeto</th></tr></thead>
+          <tbody>
+            <tr><td>10h20 &ndash; 10h30</td><td>0. Retomada</td><td>Bloqueios iniciais da SP2 lidos</td></tr>
+            <tr><td>10h30 &ndash; 10h55</td><td>1. Requisitos funcionais</td><td>Artefatos RF e <code>requisitos.md</code></td></tr>
+            <tr><td>10h55 &ndash; 11h20</td><td>2. Cenários de qualidade</td><td>Artefatos RNF e QS</td></tr>
+            <tr><td>11h20 &ndash; 11h40</td><td>3. Prioridades e modelo de dados</td><td>Prioridade dos cenários, <code>modelo-de-dados.md</code>, VW-information</td></tr>
+            <tr><td>11h40 &ndash; 11h52</td><td>4. Parecer e gate</td><td><code>daia gate SP2</code> sem bloqueios</td></tr>
+            <tr><td>11h52 &ndash; 12h00</td><td>5. Linha de base 2</td><td>Assinatura registrada em <code>.daia/baselines/</code></td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O professor executa cada etapa com a Casa Lume na tela compartilhada, e cada aluno a repete no próprio projeto. Passo a passo na seção 8 do <a href="../material/material_aula_02_requisitos_e_cenarios_de_qualidade_do_crm.html">material da aula</a>.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 0</span>
+          <h2 class="deck-title">Etapa 0: retomada do projeto</h2>
+          <p class="deck-summary">Com a linha de base 1 assinada, <code>daia next</code> mostra o que a SP2 exige. Trecho da saída:</p>
+        </div>
+        <pre class="deck-prompt"><code>SP2 — Requisitos e qualidade
+Entregas: Requirement, QualityScenario
+
+x ELI-ACTIVITY-COVERAGE (Art. X)
+   IDF-A1 atividade A1 "Registrar pedido de orçamento" dentro da fronteira sem requisito funcional
+   IDF-A2 atividade A2 "Qualificar pedido" dentro da fronteira sem requisito funcional
+   IDF-A4 atividade A4 "Acompanhar retorno do cliente" dentro da fronteira sem requisito funcional
+   Derive o requisito ou mude automation para manual/external, registrando a fronteira.
+
+x STAGE-CONTENT (Art. VII)
+   SP2 Falta Requirement</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 1</span>
+          <h2 class="deck-title">Etapa 1: requisitos funcionais</h2>
+        </div>
+        <pre class="deck-prompt"><code>/elicit-requirements-from-business
+
+Conduza a elicitação da SP2 a partir da linha de base 1.
+
+1. Liste as atividades IDEF0 marcadas como system e as tarefas de cada persona nos arquivos .bpmn.
+2. Para cada uma, pergunte, uma pergunta por vez, o que o sistema precisa fazer. Use só o que eu responder.
+3. Proponha os requisitos funcionais numa tabela (identificador, enunciado, origem, técnica, fontes) e espere a minha confirmação antes de gravar.
+
+Regras:
+- enunciado no formato "O sistema deve ...", com um comportamento por requisito, sem citar tela, tecnologia ou componente;
+- todo requisito aponta para um processo (BP) ou atividade (IDF) e registra a técnica e as fontes da elicitação;
+- atividade manual ou external não gera requisito; se eu pedir algo fora da fronteira, avise;
+- a prioridade (must, should, could, wont) é decisão minha: pergunte, não atribua;
+- grave os artefatos RF em .daia/model/requirements/ e a tabela em docs/requisitos/requisitos.md.</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 2</span>
+          <h2 class="deck-title">Etapa 2: cenários de qualidade</h2>
+        </div>
+        <pre class="deck-prompt"><code>/specify-quality-scenarios
+
+Com base nas preocupações (CON) e nas regras de negócio de docs/negocio/contexto.md, levante os requisitos não funcionais.
+
+1. Pergunte, uma pergunta por vez, em que situações o sistema não pode falhar e o que contaria como falha.
+2. Para cada resposta, proponha um requisito não funcional (RNF) e um cenário de qualidade (QS) com seis partes: fonte, estímulo, artefato, ambiente, resposta e medida da resposta.
+3. A medida tem métrica, operador, limiar numérico e unidade. Se eu não souber o limiar, pergunte como ele seria medido e deixe o cenário na lista de pendências, sem gravar.
+
+Regras:
+- use as características da ISO/IEC 25010:2023 como vocabulário, só as que importam neste caso;
+- não escolha tecnologia nem escreva teste;
+- grave os RNF em .daia/model/requirements/ e os QS em .daia/model/scenarios/, e acrescente os RNF à tabela de docs/requisitos/requisitos.md.</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 3</span>
+          <h2 class="deck-title">Etapa 3: prioridades e modelo de dados</h2>
+        </div>
+        <pre class="deck-prompt"><code>/prioritize-architecture-drivers
+
+Conduza a priorização dos cenários de qualidade.
+
+1. Para cada cenário (QS), pergunte a importância para o negócio: H, M ou L. A resposta é minha.
+2. Proponha a dificuldade técnica (H, M ou L) com uma frase de justificativa, para eu confirmar.
+3. Grave utility_tree.importance e utility_tree.difficulty em cada cenário e mostre a lista ordenada, com os pares (H,H) em destaque.
+4. Liste as características da ISO/IEC 25010 que ficaram sem cenário e pergunte se a ausência é deliberada.
+
+Depois, com base nos requisitos, grave docs/requisitos/modelo-de-dados.md, com as entidades, os atributos e as relações (diagrama entidade-relacionamento em Mermaid e uma tabela de regras), e a view VW-information em .daia/model/views/.</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 4</span>
+          <h2 class="deck-title">Etapa 4: parecer e gate da SP2</h2>
+          <p class="deck-summary">A skill de validação escreve o parecer sem corrigir nada. Depois das correções, a saída do gate é esta.</p>
+        </div>
+        <pre class="deck-prompt"><code>Gate SP2 — Requisitos e Eixos de Qualidade
+------------------------------------------
+O que o sistema precisa fazer e com que qualidade?
+19 regras | 41 artefatos | 0 bloqueio(s) | 0 alerta(s) | 1 informativo(s)
+
+i CHARACTERISTIC-COVERAGE (Art. V)
+   ISO25010 4 de 8 caracteristicas nao funcionais sem cenario: compatibility, interaction_capability, maintainability, flexibility
+   Cobertura total nao e exigida — a ausencia deliberada e decisao registravel.
+
+PASSOU — o gate nao encerra a baseline. Art. II exige assinatura humana:
+  daia baseline sign SP2 --by "&lt;nome&gt;" --rationale "&lt;razao&gt;"</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 5</span>
+          <h2 class="deck-title">Etapa 5: assinatura da linha de base 2</h2>
+          <p class="deck-summary">O aluno relê a tabela de requisitos, as prioridades e o limiar de cada cenário. Se o conjunto descreve o que o negócio precisa, digita a assinatura no terminal.</p>
+        </div>
+        <pre class="deck-prompt"><code>daia baseline sign SP2 --by "Seu Nome" --rationale "Requisitos, prioridades e limiares dos cenários conferidos"</code></pre>
+        <p class="deck-note">O comando <code>daia status</code> passa a mostrar a SP2 como assinada. O modelo passa de 21 para 41 artefatos: 14 requisitos, 5 cenários e a visão de informação.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada</span>
+          <h2 class="deck-title">A pasta do projeto ao final da aula</h2>
+        </div>
+        <pre class="deck-prompt"><code>crm-casa-lume/
+  .daia/
+    model/
+      requirements/      9 RF e 5 RNF
+      scenarios/         5 QS, com medida e prioridade
+      views/             VW-enterprise, VW-information
+    evidence/
+      review-requirements-layer.md   parecer da camada de requisitos
+    baselines/
+      sp1.json           linha de base 1
+      sp2.json           linha de base 2
+  docs/requisitos/
+    requisitos.md        tabela dos 14 requisitos
+    modelo-de-dados.md   entidades, atributos e regras</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Fechamento</span>
+          <h2 class="deck-title">Síntese da aula</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>Os requisitos funcionais saem das atividades que a linha de base 1 colocou dentro do sistema, e cada um registra técnica e fontes.</li>
+          <li>A prioridade de cada requisito é decisão de uma pessoa do negócio.</li>
+          <li>O requisito não funcional só vale com cenário de qualidade em seis partes, terminado numa medida com limiar.</li>
+          <li>A importância e a dificuldade de cada cenário indicam o que a arquitetura da Aula 03 precisa resolver primeiro.</li>
+          <li>O gate confere origem, cobertura da fronteira e existência da medida. Se o requisito é necessário, quem responde é o negócio.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Fechamento</span>
+          <h2 class="deck-title">Preparação para a Aula 03</h2>
+          <p class="deck-summary">A Aula 03, em 06/03, parte da linha de base 2 para decidir a arquitetura do CRM e escrever a especificação técnica, com os testes antes do código.</p>
+        </div>
+        <ol class="deck-steps">
+          <li>Terminar a SP2 do próprio projeto, com o gate sem bloqueios e a linha de base assinada.</li>
+          <li>Ler a tabela de requisitos com uma pessoa que executa o processo e anotar o que ela estranhar.</li>
+          <li>Anotar as restrições do ambiente: em que computador o CRM vai rodar, o que pode ser instalado e onde os dados podem ficar.</li>
+          <li>Para cada cenário de qualidade, pensar em como alguém conferiria a medida.</li>
+        </ol>
+        <p class="deck-note">Material de apoio: <a href="../material/material_aula_02_requisitos_e_cenarios_de_qualidade_do_crm.html">material da Aula 02</a>.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <img class="slide-logo-mini" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png" alt="Mackenzie">
+
+  <div class="slide-footer">
+    <div class="footer-links">
+      <a href="../../../../index.html" class="back-home">Hub</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html" class="back-home">IA nos Negócios</a>
+      <a href="../material/material_aula_02_requisitos_e_cenarios_de_qualidade_do_crm.html" class="material-link">Material</a>
+    </div>
+    <div class="nav-wrapper">
+      <div class="nav-buttons"><button id="prev-btn" onclick="previousSlide()">&#8592; Anterior</button></div>
+      <div class="slide-counter"><span id="current-slide">1</span> / <span id="total-slides">1</span></div>
+      <div class="nav-buttons"><button id="next-btn" onclick="nextSlide()">Próximo &#8594;</button></div>
+    </div>
+    <button class="fullscreen-btn" onclick="toggleFullScreen()" title="Tela cheia">&#9974;</button>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll(".slide");
+    const totalSlides = slides.length;
+    document.getElementById("total-slides").textContent = totalSlides;
+    function showSlide(i) {
+      slides.forEach(slide => slide.classList.remove("active"));
+      slides[i].classList.add("active");
+      currentSlide = i;
+      document.getElementById("current-slide").textContent = i + 1;
+      document.getElementById("prev-btn").disabled = i === 0;
+      document.getElementById("next-btn").disabled = i === totalSlides - 1;
+    }
+    function nextSlide() { if (currentSlide < totalSlides - 1) showSlide(currentSlide + 1); }
+    function previousSlide() { if (currentSlide > 0) showSlide(currentSlide - 1); }
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    document.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight" || event.key === " ") {
+        event.preventDefault();
+        nextSlide();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        previousSlide();
+      } else if (event.key.toLowerCase() === "f") {
+        toggleFullScreen();
+      }
+    });
+    showSlide(0);
+  </script>
+</body>
+</html>

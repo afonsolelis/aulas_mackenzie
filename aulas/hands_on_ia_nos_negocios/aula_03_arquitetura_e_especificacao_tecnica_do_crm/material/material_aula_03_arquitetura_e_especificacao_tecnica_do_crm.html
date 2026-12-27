@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png">
+  <title>Material Aula 03 — Arquitetura e Especificação Técnica do CRM</title>
+  <link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="material-nav">
+      <a href="../../../../index.html">&larr; Hub de Disciplinas</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html">&larr; IA nos Negócios</a>
+      <a href="../slides/slide_aula_03_arquitetura_e_especificacao_tecnica_do_crm.html">Ver Slide &rarr;</a>
+    </div>
+
+    <header class="hero">
+      <img class="logo-full" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_e4vyyw.png" alt="Universidade Presbiteriana Mackenzie">
+      <span class="kicker">Hands-on na Aplicação de IA nos Negócios &middot; Inteligência Artificial para Negócios Digitais</span>
+      <h1>Aula 03 — Arquitetura e Especificação Técnica do CRM</h1>
+      <p class="meta">Aula 03 &middot; 06/03/2027 &middot; Sábado &middot; 8h30 &ndash; 12h10 &middot; online ao vivo</p>
+      <p>Terceira sprint do método DAIA-E. A aula descreve a arquitetura do CRM em visões, registra quatro decisões com as alternativas rejeitadas e os riscos, e escreve a especificação executável: operações do servidor, telas e contratos de teste em vermelho, até a linha de base 3.</p>
+    </header>
+
+    <article class="material">
+
+      <section class="content-block" id="sumario">
+        <h2>Sumário</h2>
+        <ol>
+          <li><a href="#s1">O que a linha de base 2 fixou e a pergunta da SP3</a></li>
+          <li><a href="#s2">Descrição arquitetural pela ISO/IEC/IEEE 42010</a></li>
+          <li><a href="#s3">Os cinco pontos de vista e as visões do CRM</a></li>
+          <li><a href="#s4">Decisões de arquitetura com alternativa registrada</a></li>
+          <li><a href="#s5">Avaliação das decisões: compromissos, riscos e táticas</a></li>
+          <li><a href="#s6">Especificação executável</a></li>
+          <li><a href="#s7">Onde a IA ajuda e onde erra na arquitetura</a></li>
+          <li><a href="#s8">Orientação para a atividade prática em sala</a></li>
+          <li><a href="#s9">Referências</a></li>
+        </ol>
+      </section>
+
+      <section class="content-block" id="s1">
+        <h2>1. O que a linha de base 2 fixou e a pergunta da SP3</h2>
+        <p>A linha de base 2, assinada na Aula 02, fixou o que o CRM precisa fazer e com que qualidade. No projeto de referência da Casa Lume, o modelo chegou a 41 artefatos: os 21 da SP1 e, da SP2, nove requisitos funcionais, cinco requisitos não funcionais, cinco cenários de qualidade e a visão de informação, com o modelo de dados. A prioridade de cada requisito é a registrada no artefato, <em>must</em> ou <em>should</em>.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Requisito funcional</th><th>Prioridade</th><th>O que o sistema deve fazer</th></tr></thead>
+            <tbody>
+              <tr><td>RF-registrar-pedido</td><td>must</td><td>Registrar o contato e o pedido de orçamento a partir de uma conversa de e-mail, na etapa Novo</td></tr>
+              <tr><td>RF-qualificar-pedido</td><td>must</td><td>Registrar valor estimado, prazo desejado e vendedora responsável; acima de R$ 50 mil, marcar como aguardando aprovação da gerente</td></tr>
+              <tr><td>RF-agendar-retorno</td><td>must</td><td>Manter, em todo pedido aberto, a data do próximo retorno; ao registrar a proposta, sugerir dois dias úteis</td></tr>
+              <tr><td>RF-retornos-do-dia</td><td>must</td><td>Listar, por vendedora, os pedidos com retorno vencido ou marcado para o dia</td></tr>
+              <tr><td>RF-mover-etapa</td><td>must</td><td>Mover o pedido entre as seis etapas, exigindo o motivo quando a etapa for Perdido</td></tr>
+              <tr><td>RF-carteira</td><td>must</td><td>Mostrar a carteira de pedidos abertos por etapa e por vendedora, com a soma do valor estimado</td></tr>
+              <tr><td>RF-historico</td><td>should</td><td>Registrar as interações de cada pedido, com data, autor e resumo</td></tr>
+              <tr><td>RF-rascunho-retorno</td><td>should</td><td>Preparar o texto de uma mensagem de retorno, a ser salvo como rascunho no e-mail da vendedora</td></tr>
+              <tr><td>RF-indicadores</td><td>should</td><td>Calcular, por mês, o percentual de pedidos sem retorno em dez dias úteis e o tempo médio até o primeiro retorno</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Os requisitos não funcionais e os cenários que os tornam mensuráveis são a entrada principal da SP3. Um requisito funcional pode ser atendido por quase qualquer estrutura de sistema; os cenários de qualidade restringem a estrutura.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Requisito não funcional</th><th>Cenário</th><th>Característica (ISO/IEC 25010:2023)</th><th>Medida e limiar</th><th>Importância e dificuldade</th></tr></thead>
+            <tbody>
+              <tr><td>RNF-revisao-humana</td><td>QS-sem-envio-automatico</td><td>Segurança de operação (<em>safety</em>)</td><td>Mensagens enviadas sem revisão: igual a 0</td><td>Alta; baixa</td></tr>
+              <tr><td>RNF-dados-locais</td><td>QS-escuta-local</td><td>Segurança da informação (<em>security</em>)</td><td>Endereços de escuta diferentes de 127.0.0.1: igual a 0</td><td>Alta; baixa</td></tr>
+              <tr><td>RNF-sem-duplicidade</td><td>QS-importacao-sem-duplicar</td><td>Confiabilidade</td><td>Pedidos duplicados ao importar duas vezes as mesmas 20 conversas: igual a 0</td><td>Alta; média</td></tr>
+              <tr><td>RNF-gravacao-segura</td><td>QS-gravacao-atomica</td><td>Confiabilidade</td><td>Pedidos confirmados que se perdem: igual a 0</td><td>Média; média</td></tr>
+              <tr><td>RNF-tempo-carteira</td><td>QS-carteira-tempo</td><td>Eficiência de desempenho</td><td>Tempo de cálculo da carteira com 2.200 pedidos (p95): menor que 200 ms</td><td>Média; baixa</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>1.1 A pergunta da SP3</h3>
+        <p>A terceira sprint do DAIA-E responde à pergunta "como o sistema será estruturado e por quê?". A segunda metade da pergunta tem o mesmo peso da primeira: o método exige que cada escolha de estrutura venha acompanhada do motivo e das alternativas que foram descartadas. A sprint entrega quatro tipos de artefato.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Artefato</th><th>Prefixo</th><th>O que registra</th><th>No projeto de referência</th></tr></thead>
+            <tbody>
+              <tr><td>Visão</td><td>VW</td><td>O sistema descrito a partir de um ponto de vista, para responder a preocupações</td><td>Três visões novas: computação, engenharia e tecnologia</td></tr>
+              <tr><td>Decisão de arquitetura</td><td>AD</td><td>A escolha, o contexto, as alternativas rejeitadas, as consequências e os riscos</td><td>Quatro decisões</td></tr>
+              <tr><td>Correspondência</td><td>COR</td><td>A relação entre duas visões</td><td>Quatro correspondências</td></tr>
+              <tr><td>Contrato de teste</td><td>TC</td><td>O comportamento que o código terá de demonstrar, com o arquivo de teste</td><td>Sete contratos, todos em vermelho</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>São 18 artefatos novos, e o modelo passa de 41 para 59.</p>
+        <h3>1.2 Especificação antes da geração</h3>
+        <p>O código do CRM só começa a ser gerado na Aula 04. A ordem decorre do problema apresentado na Aula 01: o pedido direto a um assistente de código deixa para o modelo decisões que são do negócio. Onde os dados dos clientes ficam, se o sistema envia mensagem sozinho e quem consegue abrir a carteira são perguntas com consequência jurídica e comercial, e a resposta dada pelo modelo, quando ninguém pergunta, é a mais frequente nos sistemas que ele viu.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Pergunta que o pedido direto deixa em aberto</th><th>Resposta registrada na SP3</th><th>Decisão</th></tr></thead>
+            <tbody>
+              <tr><td>Onde o sistema roda?</td><td>No computador da vendedora, sem página na nuvem</td><td>AD-aplicativo-local</td></tr>
+              <tr><td>Onde os dados dos clientes ficam?</td><td>Num arquivo no próprio computador</td><td>AD-arquivo-json</td></tr>
+              <tr><td>Como o sistema lê o e-mail?</td><td>Pelos conectores do Claude, sem credencial guardada no CRM</td><td>AD-conectores-claude</td></tr>
+              <tr><td>O sistema envia mensagem ao cliente?</td><td>Não. O CRM só prepara rascunho</td><td>AD-somente-rascunho</td></tr>
+              <tr><td>Como se saberá que o código está certo?</td><td>Sete contratos de teste, escritos antes do código</td><td>Contratos TC</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Há também um motivo de custo. Enquanto a decisão está num documento, mudá-la custa uma edição e uma nova assinatura. Depois de o código existir, a mesma mudança obriga a refazer partes do sistema e a repetir os testes.</p>
+        <div class="note">
+          <strong>Resultado esperado ao fim da aula</strong>
+          <p>A pasta do projeto com as visões de computação, engenharia e tecnologia, as decisões com alternativas rejeitadas e riscos, a especificação das operações e das telas, os contratos de teste em vermelho, o gate da SP3 sem bloqueios e a linha de base 3 assinada pelo aluno.</p>
+        </div>
+      </section>
+
+      <section class="content-block" id="s2">
+        <h2>2. Descrição arquitetural pela ISO/IEC/IEEE 42010</h2>
+        <p>Para quem não programa, a arquitetura de um sistema pode ser entendida como o conjunto das decisões que são caras de mudar depois: em que partes o sistema se divide, onde cada parte roda, onde os dados ficam, com que outros sistemas ele conversa e o que ele não faz. Cada uma dessas decisões tem um custo para o negócio, que aparece como trabalho de manutenção, exposição de dados, dependência de pessoas ou de fornecedores, limite de crescimento e trabalho que continua manual.</p>
+        <p>A norma ISO/IEC/IEEE 42010:2022 trata da descrição de arquitetura. Ela não prescreve tecnologia, notação nem método; define o que uma descrição precisa conter para ser útil a quem tem interesse no sistema. Cinco conceitos da norma são usados na disciplina.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Conceito</th><th>O que é</th><th>No CRM da Casa Lume</th></tr></thead>
+            <tbody>
+              <tr><td>Parte interessada</td><td>Pessoa, grupo ou organização com interesse no sistema</td><td>Vendedora consultiva, gerente comercial, diretoria, cliente corporativo</td></tr>
+              <tr><td>Preocupação</td><td>O interesse que a parte interessada tem no sistema, escrito como pergunta</td><td>Como garantir que todo pedido receba retorno no prazo? Como a gerência enxerga a carteira? Quem pode ler os dados dos clientes?</td></tr>
+              <tr><td>Ponto de vista</td><td>O conjunto de convenções para construir e ler um tipo de descrição</td><td>Engenharia: descreve onde cada parte roda e por que canal se comunica</td></tr>
+              <tr><td>Visão</td><td>A descrição do sistema a partir de um ponto de vista, para responder a preocupações</td><td>VW-engineering: implantação no computador da vendedora</td></tr>
+              <tr><td>Correspondência</td><td>A relação declarada entre elementos de duas visões</td><td>A visão de engenharia realiza a visão de computação</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A norma parte de uma constatação: nenhum desenho único responde às perguntas de todos. A diretoria quer saber onde ficam os dados dos clientes; a vendedora, o que aparece na tela ao abrir o dia. A descrição é dividida em visões, e cada visão declara a quem serve e a quais preocupações responde.</p>
+        <p>O DAIA-E transforma essas relações em regras do gate. Na SP3, toda preocupação registrada na SP1 precisa ser atendida por ao menos uma visão, toda visão declara as partes interessadas a quem serve, e as visões precisam estar ligadas por correspondências. As preocupações do caso são três, e a tabela mostra quais visões respondem a cada uma.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Preocupação</th><th>Visões que a atendem</th></tr></thead>
+            <tbody>
+              <tr><td>CON-retorno: como garantir que todo pedido receba retorno no prazo combinado?</td><td>Empresa, informação, computação</td></tr>
+              <tr><td>CON-visibilidade: como a gerência enxerga a carteira de pedidos?</td><td>Empresa, informação, computação, tecnologia</td></tr>
+              <tr><td>CON-dados-clientes: quem pode ler os dados de contato e as mensagens dos clientes?</td><td>Empresa, informação, engenharia, tecnologia</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O gate confere a estrutura da descrição, e não a qualidade da arquitetura. O guia do método declara esse limite: a ferramenta verifica referências, arquivos, rastreabilidade e evidências declaradas, e não prova que uma arquitetura é boa. Compromissos, fronteiras e adequação ao negócio dependem de revisão humana.</p>
+      </section>
+
+      <section class="content-block" id="s3">
+        <h2>3. Os cinco pontos de vista e as visões do CRM</h2>
+        <p>O DAIA-E adota como catálogo de pontos de vista o RM-ODP (<em>Reference Model of Open Distributed Processing</em>), modelo de referência publicado como ISO/IEC 10746. O modelo define cinco pontos de vista, e o método distribui cada um numa sprint.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Ponto de vista</th><th>Pergunta que responde</th><th>Sprint</th><th>Documentos no projeto</th></tr></thead>
+            <tbody>
+              <tr><td>Empresa (<em>enterprise</em>)</td><td>Para que o sistema existe, quem participa e que regras o negócio segue?</td><td>SP1</td><td><code>docs/negocio/contexto.md</code>, arquivos <code>.bpmn</code>, <code>idef0.md</code></td></tr>
+              <tr><td>Informação (<em>information</em>)</td><td>Que dados o sistema guarda e que regras eles seguem?</td><td>SP2</td><td><code>docs/requisitos/modelo-de-dados.md</code></td></tr>
+              <tr><td>Computação (<em>computational</em>)</td><td>Em que componentes o sistema se divide e como eles conversam?</td><td>SP3</td><td><code>componentes.md</code>, <code>fluxos.md</code>, <code>api.md</code>, <code>interface.md</code></td></tr>
+              <tr><td>Engenharia (<em>engineering</em>)</td><td>Onde cada componente roda e por que canal se comunica?</td><td>SP3</td><td><code>docs/arquitetura/implantacao.md</code></td></tr>
+              <tr><td>Tecnologia (<em>technology</em>)</td><td>Que produtos e ferramentas realizam cada parte?</td><td>SP3</td><td><code>docs/arquitetura/tecnologia.md</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>As duas primeiras visões já existem no projeto. A aula de hoje produz as três últimas.</p>
+        <h3>3.1 Visão de computação</h3>
+        <p>A visão de computação divide o sistema em componentes e atribui a cada um uma responsabilidade. No CRM são cinco componentes. A figura mostra como eles se ligam, e a linha tracejada marca a fronteira do computador da vendedora.</p>
+        <svg viewBox="0 0 1000 290" role="img" aria-label="Componentes do CRM: interface no navegador, servidor local, núcleo e arquivo de dados dentro do computador da vendedora; rotinas e conectores do Claude ligam o computador ao Google" style="width:100%;height:auto;max-width:900px;display:block;margin:12px auto;font-family:Inter,Arial,sans-serif;">
+          <defs><marker id="seta3" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#111"/></marker></defs>
+          <rect x="6" y="6" width="778" height="278" fill="none" stroke="#111" stroke-width="1.5" stroke-dasharray="7 5"/>
+          <text x="20" y="28" font-size="13" font-weight="600" fill="#111">Computador da vendedora</text>
+          <rect x="238" y="46" width="532" height="92" fill="#fafaf7" stroke="#999" stroke-width="1"/>
+          <text x="250" y="64" font-size="12" fill="#111">Processo Node.js, endereço 127.0.0.1, porta 3210</text>
+          <text x="30" y="64" font-size="12" fill="#111">Navegador</text>
+          <rect x="30" y="72" width="170" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="115" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Interface</text>
+          <text x="115" y="114" text-anchor="middle" font-size="11" fill="#111">quatro telas</text>
+          <line x1="200" y1="100" x2="248" y2="100" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <rect x="250" y="72" width="150" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="325" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Servidor local</text>
+          <text x="325" y="114" text-anchor="middle" font-size="11" fill="#111">expõe o núcleo</text>
+          <line x1="400" y1="100" x2="428" y2="100" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <rect x="430" y="72" width="160" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="510" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Núcleo do CRM</text>
+          <text x="510" y="114" text-anchor="middle" font-size="11" fill="#111">regras do negócio</text>
+          <line x1="590" y1="100" x2="618" y2="100" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <rect x="620" y="72" width="140" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="690" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Arquivo de dados</text>
+          <text x="690" y="114" text-anchor="middle" font-size="11" fill="#111">dados/crm.json</text>
+          <text x="30" y="188" font-size="12" fill="#111">Claude Desktop, aba Code</text>
+          <rect x="30" y="196" width="270" height="60" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="165" y="222" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Rotinas do projeto</text>
+          <text x="165" y="240" text-anchor="middle" font-size="11" fill="#111">importar-pedidos, retornos-do-dia</text>
+          <line x1="280" y1="196" x2="280" y2="130" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <text x="290" y="168" font-size="11" fill="#111">chamada local</text>
+          <line x1="300" y1="226" x2="448" y2="226" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <rect x="450" y="196" width="220" height="60" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="560" y="222" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Conectores do Claude</text>
+          <text x="560" y="240" text-anchor="middle" font-size="11" fill="#111">Gmail, Agenda, Drive</text>
+          <line x1="670" y1="226" x2="828" y2="226" stroke="#111" stroke-width="1.5" marker-end="url(#seta3)"/>
+          <text x="700" y="216" font-size="11" fill="#111">conta da</text>
+          <text x="700" y="246" font-size="11" fill="#111">vendedora</text>
+          <rect x="830" y="186" width="160" height="80" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <text x="910" y="218" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Google</text>
+          <text x="910" y="238" text-anchor="middle" font-size="11" fill="#111">Gmail, Agenda, Drive</text>
+        </svg>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Componente</th><th>Responsabilidade</th><th>Não faz</th></tr></thead>
+            <tbody>
+              <tr><td>Núcleo do CRM</td><td>Regras de pedido, etapa, retorno, carteira e indicadores</td><td>Não lê e-mail nem agenda</td></tr>
+              <tr><td>Armazenamento</td><td>Carregar e gravar a base, com gravação atômica</td><td>Não aplica regra de negócio</td></tr>
+              <tr><td>Servidor local</td><td>Expor o núcleo e entregar a interface, só no endereço local</td><td>Não autentica usuário</td></tr>
+              <tr><td>Interface</td><td>Mostrar e editar pedidos</td><td>Não guarda dados</td></tr>
+              <tr><td>Rotinas do Claude</td><td>Ler o Gmail, chamar o servidor, criar rascunho e evento</td><td>Não envia mensagem</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A coluna "não faz" cumpre a mesma função da coluna "fora" da tabela de escopo da Aula 01. Ela impede que um componente cresça sobre a responsabilidade de outro e torna a separação conferível: se o núcleo do CRM não lê e-mail, nenhuma credencial do Google precisa estar no CRM.</p>
+        <p>O método exige ao menos um modelo estático e um dinâmico. O diagrama de componentes é o estático. Os dinâmicos do caso são três, todos em <code>docs/arquitetura/fluxos.md</code>: a importação dos pedidos, os retornos do dia e os estados do pedido.</p>
+        <p>Fluxo de importação dos pedidos:</p>
+        <ol class="steps">
+          <li>A vendedora pede ao Claude a importação dos pedidos novos.</li>
+          <li>O Claude busca no Gmail, pelo conector, as conversas com pedido de orçamento.</li>
+          <li>Para cada conversa, o Claude envia ao servidor do CRM o identificador da conversa, o remetente, o assunto, a data e o resumo.</li>
+          <li>O servidor cria o pedido ou responde que a conversa já tinha sido importada.</li>
+          <li>O Claude devolve a lista do que entrou e do que já existia.</li>
+          <li>A vendedora confere os pedidos na interface.</li>
+        </ol>
+        <p>Fluxo dos retornos do dia:</p>
+        <ol class="steps">
+          <li>A vendedora pede ao Claude os retornos do dia.</li>
+          <li>O Claude consulta no servidor os pedidos com retorno vencido ou do dia.</li>
+          <li>Para cada pedido, o Claude pede ao servidor o texto do rascunho, cria o rascunho na conversa do Gmail e cria na agenda o evento com a nova data de retorno.</li>
+          <li>O Claude avisa que os rascunhos estão prontos para revisão.</li>
+          <li>A vendedora revisa e envia cada mensagem, no Gmail.</li>
+        </ol>
+        <p>Os estados do pedido seguem as etapas do glossário da Aula 01. O pedido nasce em Novo, passa a Qualificado, a Proposta enviada e a Em negociação, e termina em Ganho ou Perdido. A perda pode ser registrada a partir de Qualificado, de Proposta enviada ou de Em negociação.</p>
+        <h3>3.2 Visão de engenharia</h3>
+        <p>A visão de engenharia mostra onde cada componente roda, por que canal se comunica e que política vale em cada ponto. No CRM, o servidor, o arquivo de dados, o navegador e o Claude Desktop ficam no computador da vendedora. Gmail, Agenda e Drive ficam no Google e são alcançados só pelo Claude, com a conta da vendedora.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Nó</th><th>Canal</th><th>Política</th></tr></thead>
+            <tbody>
+              <tr><td>Servidor do CRM, porta 3210</td><td>HTTP, só no endereço 127.0.0.1</td><td>Sem acesso de outra máquina</td></tr>
+              <tr><td>Arquivo de dados, <code>dados/crm.json</code></td><td>Sistema de arquivos do computador</td><td>Gravação atômica; cópia de segurança manual semanal</td></tr>
+              <tr><td>Claude Desktop, aba Code</td><td>Conectores do Google</td><td>Permissão da conta da vendedora; modo de permissão que pede confirmação</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O endereço 127.0.0.1 é o endereço pelo qual um computador fala consigo mesmo. Um servidor que escuta só nesse endereço não é alcançado por outra máquina da rede, o que dispensa tela de entrada com senha e atende ao cenário QS-escuta-local. A mesma escolha impede que a gerente abra a carteira a partir do computador dela, e essa perda fica registrada como compromisso na decisão correspondente.</p>
+        <h3>3.3 Visão de tecnologia</h3>
+        <p>A visão de tecnologia nomeia os produtos e as ferramentas. No DAIA-E, a seleção de tecnologia é tratada como decisão: cada linha da tabela aponta para a decisão de arquitetura que a sustenta, e o gate bloqueia a visão de tecnologia que não tenha decisão registrada.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Escolha</th><th>Decisão que a sustenta</th><th>O que realiza</th></tr></thead>
+            <tbody>
+              <tr><td>Node.js 18 ou superior, sem pacotes externos</td><td>AD-aplicativo-local</td><td>Servidor e núcleo</td></tr>
+              <tr><td>HTML, CSS e JavaScript sem framework</td><td>AD-aplicativo-local</td><td>Interface</td></tr>
+              <tr><td>Arquivo JSON com gravação atômica</td><td>AD-arquivo-json</td><td>Armazenamento</td></tr>
+              <tr><td>Conectores do Claude para Gmail, Agenda e Drive</td><td>AD-conectores-claude</td><td>Integração</td></tr>
+              <tr><td><code>node:test</code>, o executor de testes que acompanha o Node.js</td><td>AD-aplicativo-local</td><td>Contratos de teste</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A lista é curta de propósito. O sistema não tem banco de dados, nem serviço em nuvem, nem biblioteca de interface, porque nenhum requisito da linha de base 2 pede esses itens e a Casa Lume não tem equipe de TI para mantê-los.</p>
+        <h3>3.4 Correspondências</h3>
+        <p>As correspondências ligam as cinco visões numa cadeia que vai do processo de negócio à ferramenta.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>De</th><th>Relação</th><th>Para</th><th>Justificativa</th></tr></thead>
+            <tbody>
+              <tr><td>Informação</td><td>refina (<code>refines</code>)</td><td>Empresa</td><td>Contato, pedido e interação são os objetos que os processos de negócio manipulam</td></tr>
+              <tr><td>Computação</td><td>é coerente com (<code>consistent-with</code>)</td><td>Informação</td><td>As operações do núcleo leem e gravam as entidades do modelo de dados</td></tr>
+              <tr><td>Engenharia</td><td>realiza (<code>realizes</code>)</td><td>Computação</td><td>O processo local e o arquivo de dados hospedam os componentes da visão de computação</td></tr>
+              <tr><td>Tecnologia</td><td>realiza (<code>realizes</code>)</td><td>Engenharia</td><td>Node.js, arquivo JSON e conectores do Claude instanciam os nós e os canais da implantação</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A leitura das correspondências é uma conferência rápida da descrição. Um componente que não grava nenhuma entidade do modelo de dados, ou um nó de implantação que não hospeda nenhum componente, indica uma visão escrita sem olhar para as outras.</p>
+      </section>
+
+      <section class="content-block" id="s4">
+        <h2>4. Decisões de arquitetura com alternativa registrada</h2>
+        <p>Uma decisão de arquitetura é um registro curto, com campos fixos. O formato é conhecido como registro de decisão de arquitetura (ADR, na sigla em inglês) e foi difundido por Michael Nygard em 2011. No DAIA-E, cada decisão é um artefato de prefixo AD.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Campo</th><th>O que responde</th><th>Conferência do gate</th></tr></thead>
+            <tbody>
+              <tr><td>Contexto</td><td>Que situação obriga a decidir?</td><td></td></tr>
+              <tr><td>Decisão</td><td>O que foi escolhido?</td><td></td></tr>
+              <tr><td>Alternativas rejeitadas</td><td>O que mais foi considerado, e por que não serve?</td><td>AD-ALTERNATIVE: ao menos uma alternativa, com o critério da rejeição</td></tr>
+              <tr><td>Remete a</td><td>Que requisito, cenário ou preocupação justifica a escolha?</td><td>AD-TRACE: ao menos uma ligação</td></tr>
+              <tr><td>Visões afetadas</td><td>Que visões mudam por causa da decisão?</td><td></td></tr>
+              <tr><td>Consequências</td><td>O que passa a valer, de bom e de ruim?</td><td></td></tr>
+              <tr><td>Pontos de sensibilidade, compromissos e riscos</td><td>O que a decisão torna sensível, o que ela troca e o que pode dar errado?</td><td>ATAM-SENSITIVITY: alerta quando falta ponto de sensibilidade</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O registro da alternativa rejeitada tem duas funções. A primeira é mostrar, a quem lê depois, que a escolha foi comparada e com qual critério. A segunda é poupar trabalho: quando alguém propuser, daqui a seis meses, publicar o CRM na nuvem, a resposta e o motivo já estão escritos, e a discussão começa pela pergunta sobre o que mudou desde então.</p>
+        <p>O projeto de referência tem quatro decisões. Os textos abaixo são os dos artefatos.</p>
+        <h3>4.1 AD-aplicativo-local: aplicativo web local, sem dependências externas</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Campo</th><th>Conteúdo</th></tr></thead>
+            <tbody>
+              <tr><td>Contexto</td><td>A Casa Lume não tem equipe de TI para a frente corporativa, e os dados de clientes não devem sair do computador da empresa</td></tr>
+              <tr><td>Decisão</td><td>O CRM é um servidor Node.js sem pacotes externos, que escuta apenas o endereço 127.0.0.1 e entrega uma interface em HTML, CSS e JavaScript sem framework</td></tr>
+              <tr><td>Alternativa rejeitada</td><td>Página publicada na nuvem. Leva os dados de clientes para fora do computador da empresa e exige autenticação, contrariando RNF-dados-locais</td></tr>
+              <tr><td>Alternativa rejeitada</td><td>Planilha com macros. Não permite teste automatizado das regras de retorno, e o cenário QS-importacao-sem-duplicar ficaria sem verificação</td></tr>
+              <tr><td>Remete a</td><td>RNF-dados-locais, QS-escuta-local, RF-carteira</td></tr>
+              <tr><td>Consequências</td><td>Não há instalação além do Node.js nem conta em nuvem. Cada computador tem a própria base; compartilhar a carteira entre duas máquinas exige decisão nova</td></tr>
+              <tr><td>Risco</td><td>Sem cópia de segurança automática, a perda do computador leva a base</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>4.2 AD-arquivo-json: persistência em arquivo JSON com gravação atômica</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Campo</th><th>Conteúdo</th></tr></thead>
+            <tbody>
+              <tr><td>Contexto</td><td>O volume esperado é de 2.200 pedidos por ano, lidos e gravados por um único processo</td></tr>
+              <tr><td>Decisão</td><td>Os dados ficam em um arquivo JSON carregado em memória. Cada gravação escreve um arquivo temporário e o renomeia sobre o anterior</td></tr>
+              <tr><td>Alternativa rejeitada</td><td>SQLite. Exige módulo nativo ou versão específica do Node.js, e o volume do caso cabe em memória com folga</td></tr>
+              <tr><td>Alternativa rejeitada</td><td>Planilha no Google Sheets. Guarda dados de clientes fora do computador da empresa, contrariando RNF-dados-locais</td></tr>
+              <tr><td>Remete a</td><td>RNF-gravacao-segura, QS-gravacao-atomica, RNF-tempo-carteira, QS-carteira-tempo</td></tr>
+              <tr><td>Consequências</td><td>A carteira é calculada em memória. Acima de dezenas de milhares de pedidos, a decisão precisa ser revista</td></tr>
+              <tr><td>Risco</td><td>Dois processos gravando o mesmo arquivo perdem dados; o CRM assume um único processo</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Gravação atômica quer dizer que a troca do arquivo acontece de uma vez. O sistema escreve a base nova num arquivo temporário e só então o renomeia sobre o anterior. Se o computador desligar no meio da escrita, o arquivo anterior continua inteiro, e o cenário QS-gravacao-atomica mede exatamente isso: nenhum pedido confirmado se perde.</p>
+        <h3>4.3 AD-conectores-claude: integração pelos conectores do Claude</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Campo</th><th>Conteúdo</th></tr></thead>
+            <tbody>
+              <tr><td>Contexto</td><td>Os pedidos chegam pelo Gmail, os retornos precisam aparecer na agenda e as propostas ficam no Drive</td></tr>
+              <tr><td>Decisão</td><td>O CRM não fala com o Google. Rotinas escritas como skills do projeto orientam o Claude a ler o Gmail pelo conector, chamar a interface do CRM, criar o evento de retorno na agenda e localizar a proposta no Drive</td></tr>
+              <tr><td>Alternativa rejeitada</td><td>API do Gmail com OAuth no servidor do CRM. Exige projeto no Google Cloud, tela de consentimento e guarda de credenciais no computador, que a Casa Lume não tem como manter</td></tr>
+              <tr><td>Alternativa rejeitada</td><td>Leitura da caixa por IMAP com senha de aplicativo. Guarda uma senha no CRM e não alcança a agenda nem o Drive</td></tr>
+              <tr><td>Remete a</td><td>RF-registrar-pedido, RF-rascunho-retorno, RNF-revisao-humana, CON-dados-clientes</td></tr>
+              <tr><td>Consequências</td><td>Nenhuma credencial do Google fica guardada no CRM. A importação só acontece quando uma pessoa abre o Claude e pede a rotina</td></tr>
+              <tr><td>Risco</td><td>Pedido que chega e não é importado no dia continua invisível para o CRM</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Esta é a decisão que mais distingue o CRM da disciplina de um sistema convencional. O Claude ocupa o lugar de uma integração programada: a rotina é um texto com instruções, guardado na pasta do projeto, e a ligação com o Google usa a permissão que a vendedora já concedeu ao Claude. O preço está no risco registrado. A hipótese do direcionador BD-retorno depende de o pedido ser registrado no dia em que chega, e a arquitetura escolhida só garante isso se alguém executar a rotina todos os dias. O risco volta na validação da Aula 05.</p>
+        <h3>4.4 AD-somente-rascunho: o CRM produz rascunhos e não tem função de envio</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Campo</th><th>Conteúdo</th></tr></thead>
+            <tbody>
+              <tr><td>Contexto</td><td>A regra RN5 proíbe mensagem ao cliente sem revisão da vendedora</td></tr>
+              <tr><td>Decisão</td><td>O módulo de retornos devolve o texto da mensagem com a situação rascunho e a marca de revisão pendente. Não existe operação de envio no CRM, e a rotina do Claude usa apenas a criação de rascunho do conector do Gmail</td></tr>
+              <tr><td>Alternativa rejeitada</td><td>Envio automático com janela de cancelamento. Uma mensagem com preço ou prazo errado chegaria ao cliente se a vendedora não cancelasse a tempo, contrariando RNF-revisao-humana</td></tr>
+              <tr><td>Remete a</td><td>RNF-revisao-humana, QS-sem-envio-automatico, RF-rascunho-retorno</td></tr>
+              <tr><td>Consequências</td><td>O envio continua manual, no Gmail. O tempo de retorno depende da revisão</td></tr>
+              <tr><td>Risco</td><td>A rotina do Claude pode ser alterada para enviar; a skill declara a proibição e o modo de permissão do Claude deve pedir confirmação</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A decisão mostra a cadeia de rastreabilidade inteira. A regra de negócio RN5 foi levantada na Aula 01; virou o requisito RNF-revisao-humana e o cenário QS-sem-envio-automatico na Aula 02; hoje vira uma decisão de estrutura, a ausência de qualquer operação de envio, e um contrato de teste que confere essa ausência. O comando <code>daia trace AD-somente-rascunho --up</code> imprime a cadeia, da decisão até as partes interessadas.</p>
+      </section>
+
+      <section class="content-block" id="s5">
+        <h2>5. Avaliação das decisões: compromissos, riscos e táticas</h2>
+        <p>O ATAM (<em>Architecture Tradeoff Analysis Method</em>) é o método de avaliação de arquitetura publicado por Kazman, Klein e Clements no Software Engineering Institute, em 2000. O método completo tem nove passos e é conduzido em reuniões com uma equipe de avaliação e as partes interessadas. A disciplina usa três conceitos dele, aplicados a cada decisão.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Conceito</th><th>O que é</th><th>Exemplo no CRM</th></tr></thead>
+            <tbody>
+              <tr><td>Ponto de sensibilidade</td><td>Uma propriedade da qual depende o resultado de um atributo de qualidade</td><td>O endereço de escuta do servidor decide a segurança dos dados</td></tr>
+              <tr><td>Ponto de compromisso (<em>tradeoff</em>)</td><td>Uma propriedade que afeta mais de um atributo, em sentidos opostos</td><td>Escutar só o endereço local protege os dados e impede o acesso a partir de outra máquina</td></tr>
+              <tr><td>Risco</td><td>Uma decisão que pode levar a consequência indesejada diante dos cenários</td><td>Sem cópia de segurança automática, a perda do computador leva a base</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Os cenários de qualidade da SP2 são a régua da avaliação. Uma decisão é sensível quando mexer nela muda o resultado de um cenário, e há compromisso quando ela melhora um cenário e piora outro. O quadro reúne o que ficou registrado nas quatro decisões do caso.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Decisão</th><th>Pontos de sensibilidade</th><th>Compromisso</th><th>Risco</th></tr></thead>
+            <tbody>
+              <tr><td>AD-aplicativo-local</td><td>Segurança: o endereço de escuta do servidor. Flexibilidade: uso por mais de um computador</td><td>Segurança e flexibilidade: escutar só o endereço local protege os dados e impede o acesso da gerente a partir de outra máquina</td><td>Sem cópia de segurança automática, a perda do computador leva a base</td></tr>
+              <tr><td>AD-arquivo-json</td><td>Desempenho: número de pedidos na base. Confiabilidade: forma de gravação do arquivo</td><td>Desempenho e confiabilidade: regravar o arquivo inteiro a cada mudança é seguro e fica mais lento à medida que a base cresce</td><td>Dois processos gravando o mesmo arquivo perdem dados</td></tr>
+              <tr><td>AD-conectores-claude</td><td>Compatibilidade: operações que o conector do Gmail oferece. Confiabilidade: frequência com que a rotina de importação é executada</td><td>Segurança e confiabilidade: não guardar credencial reduz o risco e torna a importação dependente de uma pessoa</td><td>Pedido que chega e não é importado no dia continua invisível para o CRM</td></tr>
+              <tr><td>AD-somente-rascunho</td><td>Segurança de operação: existência de uma operação de envio</td><td>Segurança de operação e desempenho: a revisão obrigatória protege o cliente e alonga o tempo de retorno</td><td>A rotina do Claude pode ser alterada para enviar</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O compromisso registrado é uma informação para quem assina. A assinatura da linha de base 3 declara que a gerente comercial, ou quem a representa, leu que a carteira não abrirá no computador dela e aceitou essa condição em troca de os dados não saírem da máquina da vendedora. Se a condição não for aceitável, a decisão é refeita agora, enquanto custa uma edição.</p>
+        <h3>5.1 Táticas</h3>
+        <p>Tática de arquitetura é uma solução conhecida para um atributo de qualidade. O catálogo de referência é o de Bass, Clements e Kazman, no livro <em>Software Architecture in Practice</em>. O DAIA-E registra a tática de cada decisão no formato atributo e nome, e traz uma skill de avaliação para cada um de sete atributos: disponibilidade, interoperabilidade, modificabilidade, desempenho, segurança, testabilidade e usabilidade.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Decisão</th><th>Tática</th><th>Atributo</th><th>Efeito no CRM</th></tr></thead>
+            <tbody>
+              <tr><td>AD-aplicativo-local</td><td>Limitar o acesso (<code>security/limit-access</code>)</td><td>Segurança</td><td>O servidor só atende o próprio computador</td></tr>
+              <tr><td>AD-arquivo-json</td><td>Transação (<code>availability/transactions</code>)</td><td>Disponibilidade</td><td>A gravação troca o arquivo inteiro de uma vez, ou não troca</td></tr>
+              <tr><td>AD-conectores-claude</td><td>Orquestrar (<code>interoperability/orchestrate</code>)</td><td>Interoperabilidade</td><td>As rotinas do Claude coordenam Gmail, Agenda, Drive e CRM</td></tr>
+              <tr><td>AD-conectores-claude</td><td>Limitar a exposição (<code>security/limit-exposure</code>)</td><td>Segurança</td><td>Nenhuma credencial do Google fica guardada no CRM</td></tr>
+              <tr><td>AD-somente-rascunho</td><td>Autorizar atores (<code>security/authorize-actors</code>)</td><td>Segurança</td><td>Só a vendedora envia mensagem, no Gmail</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O nome da tática serve de vocabulário comum. Quando o Claude propõe uma decisão e indica a tática, a pessoa pode pedir a explicação da tática e as outras do mesmo atributo, e a conversa sobre alternativas fica mais objetiva.</p>
+        <h3>5.2 Mudança depois da assinatura</h3>
+        <p>O comando <code>daia impact</code> mostra o que é afetado pela mudança de um artefato. Para a decisão AD-arquivo-json, a saída do projeto de referência lista nove artefatos afetados, entre eles as três visões da SP3 e as outras três decisões. O uso típico é responder, antes de mexer, quanto custa rever uma decisão. Alterar um artefato coberto por linha de base assinada faz o <code>daia status</code> mostrar a sprint como pendente de revisão, e a alteração só vale depois de nova assinatura.</p>
+      </section>
+
+      <section class="content-block" id="s6">
+        <h2>6. Especificação executável</h2>
+        <p>A segunda metade da SP3 transforma as decisões em três peças: o contrato de interface do servidor, a especificação das telas e os contratos de teste. O adjetivo "executável" vem da terceira. Os contratos de teste são programas que exercitam o sistema e conferem o resultado, e na Aula 04 o comando <code>daia verify</code> os executa e registra, para cada um, se o código gerado passou.</p>
+        <h3>6.1 Contrato de interface</h3>
+        <p>O servidor do CRM atende em <code>http://127.0.0.1:3210</code>. Corpo e resposta usam o formato JSON. Um erro de regra de negócio devolve o código 422, com a explicação do erro. O contrato tem doze operações.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Método e caminho</th><th>Entrada</th><th>Resposta</th></tr></thead>
+            <tbody>
+              <tr><td>POST /api/pedidos</td><td>conversaId, remetente (nome, email, empresa), assunto, data, resumo</td><td>201 com o pedido criado; 200 com o pedido existente quando a conversa já foi importada</td></tr>
+              <tr><td>GET /api/pedidos</td><td></td><td>Lista de pedidos</td></tr>
+              <tr><td>GET /api/pedidos/:id</td><td></td><td>Pedido com interações</td></tr>
+              <tr><td>POST /api/pedidos/:id/qualificar</td><td>valorEstimado, prazoDesejado, responsavel</td><td>Pedido na etapa Qualificado; aguardaAprovacao verdadeiro acima de R$ 50 mil</td></tr>
+              <tr><td>POST /api/pedidos/:id/proposta</td><td>data</td><td>Pedido na etapa Proposta enviada, com próximo retorno em dois dias úteis</td></tr>
+              <tr><td>POST /api/pedidos/:id/etapa</td><td>etapa, motivo</td><td>Pedido na nova etapa; 422 se Perdido sem motivo</td></tr>
+              <tr><td>POST /api/pedidos/:id/retorno</td><td>data</td><td>Pedido com novo próximo retorno</td></tr>
+              <tr><td>POST /api/pedidos/:id/interacoes</td><td>tipo, data, autor, resumo</td><td>Interação registrada</td></tr>
+              <tr><td>GET /api/pedidos/:id/rascunho</td><td></td><td>para, assunto, corpo, situacao "rascunho", revisaoPendente verdadeiro</td></tr>
+              <tr><td>GET /api/retornos?hoje=&amp;responsavel=</td><td></td><td>Pedidos abertos com retorno vencido ou do dia</td></tr>
+              <tr><td>GET /api/carteira</td><td></td><td>Pedidos abertos por etapa e por vendedora, com soma do valor</td></tr>
+              <tr><td>GET /api/indicadores?mes=AAAA-MM</td><td></td><td>Percentual sem retorno em dez dias úteis e tempo médio até o primeiro retorno</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O contrato fecha com as regras que nunca podem ser violadas, chamadas invariantes: pedido aberto tem responsável depois de qualificado e sempre tem próximo retorno depois da proposta; etapa fora da lista é recusada; não existe rota de envio de mensagem. As invariantes vêm das regras de negócio RN1, RN2 e RN5 e da lista de etapas do glossário, levantadas na Aula 01.</p>
+        <p>Quem não programa lê o contrato como uma lista do que o sistema sabe fazer. A conferência é de completude e de ausência: cada requisito funcional da linha de base 2 aparece em ao menos uma operação, e nenhuma operação faz algo que nenhum requisito pediu.</p>
+        <h3>6.2 Especificação das telas</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Tela</th><th>Para quem</th><th>Mostra</th><th>Ações</th></tr></thead>
+            <tbody>
+              <tr><td>Retornos do dia</td><td>Vendedora</td><td>Pedidos com retorno vencido ou do dia, do mais atrasado ao mais recente</td><td>Abrir pedido, registrar interação, agendar novo retorno</td></tr>
+              <tr><td>Carteira</td><td>Gerente comercial</td><td>Colunas por etapa, com quantidade e valor; filtro por vendedora</td><td>Abrir pedido, mover etapa</td></tr>
+              <tr><td>Pedido</td><td>Vendedora</td><td>Contato, resumo, valor, prazo, etapa, próximo retorno e histórico</td><td>Qualificar, registrar proposta, mover etapa, registrar interação</td></tr>
+              <tr><td>Indicadores</td><td>Gerente comercial e diretoria</td><td>Pedidos sem retorno em dez dias úteis e tempo até o primeiro retorno, por mês</td><td>Escolher o mês</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>As regras de interação completam a tabela: a tela inicial é Retornos do dia; pedido acima de R$ 50 mil mostra o aviso de aprovação pendente; perda sem motivo não é aceita; o texto tem contraste mínimo de 4,5 para 1 e a navegação funciona por teclado, conforme o nível AA das WCAG 2.2.</p>
+        <p>Cada tela remete a uma persona e a um objetivo levantado na Aula 01. A tela inicial é Retornos do dia porque o primeiro objetivo da persona Vendedora é saber, ao abrir o dia, quais clientes esperam retorno. A tela de indicadores mostra a medida da hipótese do direcionador BD-retorno, que será usada na validação.</p>
+        <h3>6.3 Contratos de teste</h3>
+        <p>Um contrato de teste é um artefato de prefixo TC que aponta para os requisitos ou cenários que verifica e para o arquivo de teste. O projeto de referência tem sete contratos, com 18 casos de teste.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Contrato</th><th>O que demonstra</th><th>Verifica</th><th>Arquivo</th></tr></thead>
+            <tbody>
+              <tr><td>TC-pedidos</td><td>Registro, qualificação e histórico de pedidos</td><td>RF-registrar-pedido, RF-qualificar-pedido, RF-historico</td><td><code>tests/pedidos.test.js</code></td></tr>
+              <tr><td>TC-retornos</td><td>Etapas, agenda de retorno e retornos do dia</td><td>RF-agendar-retorno, RF-retornos-do-dia, RF-mover-etapa</td><td><code>tests/retornos.test.js</code></td></tr>
+              <tr><td>TC-carteira</td><td>Carteira por etapa, indicadores e tempo de cálculo</td><td>RF-carteira, RF-indicadores, QS-carteira-tempo</td><td><code>tests/carteira.test.js</code></td></tr>
+              <tr><td>TC-sem-duplicar</td><td>Importação repetida não duplica pedido</td><td>QS-importacao-sem-duplicar</td><td><code>tests/importacao.test.js</code></td></tr>
+              <tr><td>TC-gravacao</td><td>Gravação interrompida não corrompe a base</td><td>QS-gravacao-atomica</td><td><code>tests/gravacao.test.js</code></td></tr>
+              <tr><td>TC-rascunho</td><td>Mensagem de retorno sai como rascunho</td><td>QS-sem-envio-automatico, RF-rascunho-retorno</td><td><code>tests/rascunho.test.js</code></td></tr>
+              <tr><td>TC-escuta-local</td><td>Servidor escuta apenas o endereço local</td><td>QS-escuta-local</td><td><code>tests/servidor.test.js</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O título de cada caso de teste é uma frase do negócio, e a leitura dos títulos é a forma de quem não programa conferir a especificação. Alguns títulos do projeto de referência:</p>
+        <ul>
+          <li>qualifica o pedido e marca a aprovação acima de R$ 50 mil;</li>
+          <li>proposta enviada agenda retorno em dois dias úteis;</li>
+          <li>perda exige motivo e etapa desconhecida é recusada;</li>
+          <li>QS-importacao-sem-duplicar: importar duas vezes as mesmas 20 conversas;</li>
+          <li>QS-sem-envio-automatico: dez retornos vencidos viram dez rascunhos;</li>
+          <li>o núcleo não oferece operação de envio;</li>
+          <li>QS-carteira-tempo: carteira com 2.200 pedidos em menos de 200 ms (p95).</li>
+        </ul>
+        <p>O caso "o núcleo não oferece operação de envio" confere uma ausência. O teste lista as operações do núcleo e falha se alguma tiver nome de envio. A decisão AD-somente-rascunho fica, assim, protegida contra uma alteração futura do código.</p>
+        <h3>6.4 Teste vermelho antes do código</h3>
+        <p>Um teste vermelho é um teste que falha; um teste verde é um teste que passa. A prática de escrever o teste antes do código, vê-lo falhar e só então programar vem do desenvolvimento orientado por testes, descrito por Kent Beck. Na SP3 do DAIA-E, todos os contratos precisam estar em vermelho, e o gate bloqueia a sprint se algum contrato não existir ou não tiver sido executado.</p>
+        <p>O vermelho inicial tem três funções. Ele mostra que o teste de fato exercita o sistema, já que um teste que passa sem código não testa nada. Ele garante que o critério de aceitação foi escrito antes de existir código, e por isso não foi ajustado para aprovar o que já estava pronto. E ele torna a Aula 04 legível: a passagem de cada contrato do vermelho para o verde é efeito do código gerado naquela aula.</p>
+        <h3>6.5 O esqueleto de código</h3>
+        <p>Para um teste falhar pelo motivo certo, o arquivo que ele chama precisa existir. A SP3 entrega um esqueleto: os arquivos <code>src/crm.js</code> e <code>src/servidor.js</code> com os nomes das operações e nenhuma lógica. Cada operação responde com o erro "não implementado".</p>
+        <pre class="is-wrap"><code>'use strict';
+// Esqueleto da SP3: a interface existe, o comportamento é implementado na SP4.
+function abrirCrm() {
+  throw new Error('não implementado: núcleo do CRM (SP4)');
+}
+module.exports = { abrirCrm };</code></pre>
+        <p>No ensaio do projeto de referência, o <code>daia verify SP3</code> executado sem o esqueleto parou com um erro de arquivo ausente (<code>ENOENT</code>, com o caminho de <code>src/crm.js</code>), porque a configuração de cada contrato declara os arquivos de que o resultado depende. Com o esqueleto, os sete contratos foram registrados em vermelho.</p>
+        <pre class="is-wrap"><code>TC-carteira: red
+TC-escuta-local: red
+TC-gravacao: red
+TC-pedidos: red
+TC-rascunho: red
+TC-retornos: red
+TC-sem-duplicar: red
+
+Verificado; aguarda decisao humana.</code></pre>
+        <p>O resultado de cada contrato fica num arquivo em <code>.daia/evidence/tests/</code>, com o comando executado, o código de saída e a saída do teste. O trecho abaixo resume a evidência do contrato TC-pedidos, sem os tempos de execução.</p>
+        <pre class="is-wrap"><code>✖ registra contato e pedido na etapa Novo
+✖ qualifica o pedido e marca a aprovação acima de R$ 50 mil
+✖ recusa qualificação sem responsável
+✖ registra interação no histórico do pedido
+ℹ tests 4
+ℹ pass 0
+ℹ fail 4
+
+  Error: não implementado: núcleo do CRM (SP4)</code></pre>
+        <div class="note">
+          <strong>Como ler um teste vermelho</strong>
+          <p>A cor não diz por que o teste falhou. Um erro de digitação no teste também produz vermelho. Na evidência de cada contrato, a falha esperada é "não implementado"; qualquer outra mensagem indica erro no teste ou no esqueleto e precisa ser corrigida antes da assinatura.</p>
+        </div>
+      </section>
+
+      <section class="content-block" id="s7">
+        <h2>7. Onde a IA ajuda e onde erra na arquitetura</h2>
+        <p>Na SP3, o Claude faz bem quatro coisas. Lista alternativas para cada decisão, com a consequência de cada uma. Redige as visões e mantém coerentes os identificadores que ligam decisões, requisitos e testes. Escreve os testes a partir dos cenários de qualidade, que já têm medida e limiar. E aponta lacunas de rastreabilidade, como a decisão que não remete a requisito nenhum.</p>
+        <p>Os erros previsíveis são de outra natureza, e a conferência cabe à pessoa.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Erro</th><th>Como aparece</th><th>O que conferir</th></tr></thead>
+            <tbody>
+              <tr><td>Tecnologia a mais do que o requisito pede</td><td>Banco de dados, tela de entrada com senha, serviço em nuvem ou biblioteca de interface sem requisito que os justifique</td><td>Para cada linha de <code>tecnologia.md</code>, perguntar que requisito ficaria sem atendimento se ela fosse retirada</td></tr>
+              <tr><td>Decisão sem alternativa real</td><td>Alternativa rejeitada que ninguém consideraria, escrita para cumprir a regra do gate</td><td>Se a alternativa seria defendida por alguém da empresa ou por um fornecedor</td></tr>
+              <tr><td>Teste que já nasce verde</td><td>Contrato registrado como aprovado na SP3, ou teste que só confere que o arquivo existe</td><td>A evidência de cada contrato: fase vermelha e mensagem "não implementado"</td></tr>
+              <tr><td>Teste vermelho pelo motivo errado</td><td>Falha por erro de digitação, caminho errado ou arquivo ausente</td><td>A mensagem de erro dentro do arquivo de evidência</td></tr>
+              <tr><td>Risco em linguagem técnica</td><td>Risco escrito em termos que ninguém do negócio consegue avaliar</td><td>Se a gerente comercial entende o que pode acontecer e quando</td></tr>
+              <tr><td>Código antes da hora</td><td>Operações implementadas dentro do esqueleto</td><td>Os arquivos de <code>src/</code> só respondem "não implementado"</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>O primeiro erro é o de maior consequência para um negócio pequeno. Cada tecnologia acrescentada é algo a instalar, atualizar e consertar, e a Casa Lume não tem quem faça isso. A regra do prompt da etapa 1, que proíbe tecnologia sem requisito, existe por esse motivo.</p>
+        <p>A escolha entre as alternativas não é delegada. As skills do método foram escritas para devolver a decisão incompleta à pessoa em vez de completá-la, e o prompt da etapa 1 pede que o Claude apresente a tabela de alternativas e espere a resposta antes de gravar.</p>
+      </section>
+
+      <section class="content-block" id="s8">
+        <h2>8. Orientação para a atividade prática em sala</h2>
+        <p>A prática dura cem minutos e percorre a SP3 inteira. O professor executa cada etapa com a Casa Lume na tela compartilhada, e cada aluno repete a etapa no próprio projeto, na aba Code do Claude Desktop, com a pasta do projeto aberta. O pré-requisito é a linha de base 2 assinada.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Horário</th><th>Etapa</th><th>O que fica na pasta do projeto</th></tr></thead>
+            <tbody>
+              <tr><td>10h20 &ndash; 10h30</td><td>0. Retomada</td><td><code>daia next</code> com os bloqueios da SP3</td></tr>
+              <tr><td>10h30 &ndash; 10h55</td><td>1. Visões e decisões</td><td>Visões, decisões, correspondências e <code>docs/arquitetura/</code></td></tr>
+              <tr><td>10h55 &ndash; 11h10</td><td>2. Compromissos e riscos</td><td>Sensibilidade, compromisso, tática e risco em cada decisão</td></tr>
+              <tr><td>11h10 &ndash; 11h35</td><td>3. Especificação e testes</td><td><code>api.md</code>, <code>interface.md</code>, <code>tests/</code>, esqueleto em <code>src/</code></td></tr>
+              <tr><td>11h35 &ndash; 11h50</td><td>4. Verificação e gate</td><td>Sete contratos em vermelho e <code>daia gate SP3</code> sem bloqueios</td></tr>
+              <tr><td>11h50 &ndash; 12h00</td><td>5. Linha de base 3</td><td>Assinatura registrada em <code>.daia/baselines/</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Etapa 0. Retomada</h3>
+        <ol class="steps">
+          <li>Abrir a pasta do projeto na aba Code do Claude Desktop.</li>
+          <li>Enviar o pedido abaixo.</li>
+          <li>Conferir que a SP1 e a SP2 aparecem como assinadas. Se a SP2 aparecer como pendente de revisão, um artefato foi alterado depois da assinatura: desfazer a alteração ou assinar de novo antes de seguir.</li>
+        </ol>
+        <pre class="is-wrap"><code>Rode daia status e daia next e explique, em português e em até dez linhas, o que a SP3 exige e quais bloqueios existem.</code></pre>
+        <p>Saída do <code>daia next</code> no projeto de referência, no início da SP3, sem as linhas de skills, de guia e de explicação de cada regra.</p>
+        <pre class="is-wrap"><code>SP3 — Arquitetura, contratos e testes
+-------------------------------------
+Estado: em-producao
+Entradas: baseline SP2
+Entregas: View, ArchitectureDecision, Correspondence, TestContract
+Verificacao: daia gate SP3
+
+x TEST-PHASE-RED (Art. VIII)
+   TC nenhum contrato de teste declarado antes da geracao
+x ENG-VIEW (Art. VII)
+   SP3 nenhuma view engineering declarada
+x TEC-VIEW (Art. IX)
+   SP3 nenhuma view technology declarada
+x STAGE-CONTENT (Art. VII)
+   SP3 Falta ArchitectureDecision
+   SP3 Falta TestContract
+x CORRESPONDENCE (Art. VII)
+   SP3 Declare correspondencias entre as views</code></pre>
+        <p>Os cinco bloqueios são o roteiro da prática: faltam as visões de engenharia e de tecnologia, as decisões, as correspondências e os contratos de teste.</p>
+        <h3>Etapa 1. Visões e decisões</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo. A primeira linha aciona a skill do método.</li>
+          <li>Ler a tabela de decisões e alternativas que o Claude apresenta antes de gravar.</li>
+          <li>Escolher uma alternativa para cada decisão e dizer o motivo com as palavras do negócio. Pedir outra alternativa quando nenhuma servir.</li>
+          <li>Depois da gravação, abrir cada documento de <code>docs/arquitetura/</code> e ler.</li>
+          <li>Para ver um diagrama, copiar o bloco que começa com <code>flowchart</code>, <code>sequenceDiagram</code> ou <code>stateDiagram-v2</code> e colar em <a href="https://mermaid.live" target="_blank" rel="noopener noreferrer">mermaid.live</a>.</li>
+        </ol>
+        <pre class="is-wrap"><code>/describe-software-architecture
+
+Conduza a SP3 do DAIA-E neste projeto, a partir da linha de base 2. Antes de gravar, apresente em tabela as decisões de arquitetura que o projeto precisa tomar: onde o sistema roda, onde os dados ficam, como ele se liga ao e-mail, à agenda e aos arquivos, e o que ele não faz. Para cada decisão, mostre de duas a três alternativas, a consequência de cada uma para o negócio e o requisito ou cenário a que a decisão remete. Espere a minha escolha.
+
+Regras:
+- não use tecnologia que nenhum requisito pede; quem vai manter o sistema não é programador;
+- depois da minha escolha, grave as decisões (AD) com as alternativas rejeitadas e o motivo de cada rejeição;
+- grave as visões de computação, de engenharia e de tecnologia, com os documentos em docs/arquitetura/ (componentes, fluxos, implantação e tecnologia, com diagramas em Mermaid);
+- grave as correspondências (COR) entre as visões, incluindo a visão de informação da SP2;
+- não escreva código do sistema nesta sprint.</code></pre>
+        <p>Conferência da etapa:</p>
+        <ul>
+          <li>cada decisão tem ao menos uma alternativa rejeitada que alguém da empresa poderia defender, com o motivo da rejeição;</li>
+          <li>cada decisão remete a um requisito, a um cenário ou a uma preocupação;</li>
+          <li>a tabela de componentes tem a coluna do que cada componente não faz;</li>
+          <li>há ao menos um diagrama estático e um dinâmico;</li>
+          <li>cada linha de <code>tecnologia.md</code> aponta para uma decisão, e nenhuma tecnologia aparece sem requisito que a peça;</li>
+          <li>nenhum arquivo de código do sistema foi criado.</li>
+        </ul>
+        <p>Quem modela um processo próprio chega a decisões diferentes das da Casa Lume. As quatro perguntas do prompt continuam valendo: onde o sistema roda, onde os dados ficam, como ele se liga ao e-mail, à agenda e aos arquivos, e o que ele não faz.</p>
+        <h3>Etapa 2. Compromissos e riscos</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo.</li>
+          <li>Ler, em cada decisão, os pontos de sensibilidade, o compromisso e o risco.</li>
+          <li>Reescrever com o Claude todo risco que não esteja em linguagem do negócio.</li>
+          <li>Responder às perguntas que o Claude devolver. Uma decisão incompleta volta para a etapa 1.</li>
+        </ol>
+        <pre class="is-wrap"><code>/evaluate-architecture-tradeoffs
+
+Avalie as decisões gravadas. Para cada uma, registre os pontos de sensibilidade, os pontos de compromisso entre atributos de qualidade e os riscos, em frases que uma gerente comercial entenda. Relacione cada decisão aos cenários de qualidade da SP2 que ela influencia e indique a tática aplicada. Onde a decisão estiver incompleta, devolva a pergunta para mim; não escolha no meu lugar.</code></pre>
+        <p>Conferência da etapa:</p>
+        <ul>
+          <li>cada decisão tem ao menos um ponto de sensibilidade e um risco;</li>
+          <li>cada compromisso nomeia o que a decisão protege e o que ela cede;</li>
+          <li>cada risco descreve algo que pode acontecer na empresa, e não uma propriedade técnica;</li>
+          <li>os cenários de importância alta da SP2 aparecem em ao menos uma decisão.</li>
+        </ul>
+        <p>Para aprofundar um atributo, o projeto tem sete skills de avaliação de táticas, uma por atributo, como <code>/evaluate-security-tactics</code> e <code>/evaluate-availability-tactics</code>. O uso é opcional na aula.</p>
+        <h3>Etapa 3. Especificação e testes</h3>
+        <ol class="steps">
+          <li>Enviar o prompt abaixo.</li>
+          <li>Abrir <code>docs/especificacao/api.md</code> e conferir que cada requisito funcional aparece em ao menos uma operação.</li>
+          <li>Abrir <code>docs/especificacao/interface.md</code> e conferir que cada tela tem uma persona e um objetivo.</li>
+          <li>Abrir os arquivos de <code>tests/</code> e ler só os títulos dos casos de teste.</li>
+          <li>Abrir <code>src/</code> e conferir que os arquivos só respondem "não implementado".</li>
+        </ol>
+        <pre class="is-wrap"><code>/write-executable-specification
+
+Escreva a especificação executável do CRM:
+1. docs/especificacao/api.md, com as operações do servidor (método, caminho, entrada, resposta e erro) e as regras que nunca podem ser violadas;
+2. docs/especificacao/interface.md, com as telas, quem usa cada uma, o que ela mostra e as ações;
+3. um contrato de teste (TC) para cada grupo de requisitos funcionais e para cada cenário de qualidade, com o arquivo de teste em tests/ e a fase red;
+4. o esqueleto do código em src/, só com os nomes das operações, sem comportamento;
+5. a configuração verification de cada contrato em .daia/config.json.
+
+Depois rode daia verify SP3 e confira que todos os contratos falham por falta de implementação, e não por erro no teste. Não implemente o sistema.</code></pre>
+        <p>Conferência da etapa:</p>
+        <ul>
+          <li>todo requisito funcional e todo cenário de qualidade aparece em ao menos um contrato de teste;</li>
+          <li>os títulos dos testes são frases que uma pessoa do negócio entende;</li>
+          <li>o limiar de cada cenário aparece no teste com o mesmo número da SP2;</li>
+          <li>há um teste para cada coisa que o sistema não pode fazer, como enviar mensagem ou atender outra máquina;</li>
+          <li>o esqueleto não tem lógica.</li>
+        </ul>
+        <h3>Etapa 4. Verificação e gate</h3>
+        <ol class="steps">
+          <li>Conferir a saída do <code>daia verify SP3</code>, que o Claude rodou ao fim da etapa 3: todos os contratos em vermelho.</li>
+          <li>Abrir um arquivo de <code>.daia/evidence/tests/</code> e conferir que a falha é "não implementado".</li>
+          <li>Enviar o prompt abaixo.</li>
+          <li>Ler os dois pareceres, gravados em <code>.daia/evidence/</code>. Um parecer com ressalva traz perguntas que pedem decisão.</li>
+          <li>Repetir até o gate mostrar zero bloqueios.</li>
+        </ol>
+        <pre class="is-wrap"><code>Rode daia gate SP3. Para cada bloqueio, explique a regra em uma frase, corrija o artefato e rode o gate de novo. Depois execute /validate-engineering-layer e /validate-technology-layer e mostre os dois pareceres. Não assine a linha de base: a assinatura é minha.</code></pre>
+        <p>Saída do <code>daia verify SP3</code> e do gate no projeto de referência, com os 59 artefatos. A verificação também imprime o informativo que aparece no gate, omitido no primeiro bloco.</p>
+        <pre class="is-wrap"><code>TC-carteira: red
+TC-escuta-local: red
+TC-gravacao: red
+TC-pedidos: red
+TC-rascunho: red
+TC-retornos: red
+TC-sem-duplicar: red
+
+Verificado; aguarda decisao humana.</code></pre>
+        <pre class="is-wrap"><code>Gate SP3 — Descricao Arquitetural e Especificacao Tecnica
+---------------------------------------------------------
+Como o sistema sera estruturado e por que?
+29 regras | 59 artefatos | 0 bloqueio(s) | 0 alerta(s) | 1 informativo(s)
+
+i CHARACTERISTIC-COVERAGE (Art. V)
+   ISO25010 4 de 8 caracteristicas nao funcionais sem cenario: compatibility, interaction_capability, maintainability, flexibility
+   Cobertura total nao e exigida — a ausencia deliberada e decisao registravel.
+
+PASSOU — o gate nao encerra a baseline. Art. II exige assinatura humana:
+  daia baseline sign SP3 --by "&lt;nome&gt;" --rationale "&lt;razao&gt;"</code></pre>
+        <p>O informativo CHARACTERISTIC-COVERAGE vem da SP2: quatro características de qualidade ficaram sem cenário, por decisão registrada na linha de base 2. Ele não bloqueia.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Regra</th><th>O que bloqueia</th><th>Correção</th></tr></thead>
+            <tbody>
+              <tr><td>STAGE-CONTENT</td><td>Falta decisão de arquitetura ou contrato de teste</td><td>Refazer a etapa 1 ou a etapa 3</td></tr>
+              <tr><td>ENG-VIEW</td><td>Falta a visão de engenharia com modelo de implantação, a correspondência dela com a visão de computação ou de informação, ou uma decisão ligada a requisito</td><td>Completar <code>implantacao.md</code>, a visão e a correspondência</td></tr>
+              <tr><td>TEC-VIEW</td><td>Falta a visão de tecnologia, a correspondência com a engenharia ou a decisão que sustenta uma escolha</td><td>Registrar a escolha como decisão com alternativa</td></tr>
+              <tr><td>CORRESPONDENCE</td><td>As visões não estão ligadas entre si</td><td>Gravar as correspondências</td></tr>
+              <tr><td>STATIC-AND-DYNAMIC</td><td>Só há modelo estático ou só há modelo dinâmico</td><td>Acrescentar o diagrama que falta</td></tr>
+              <tr><td>CONCERN-ADDRESSED</td><td>Uma preocupação da SP1 não é atendida por nenhuma visão</td><td>Declarar a preocupação na visão que a responde</td></tr>
+              <tr><td>AD-ALTERNATIVE</td><td>Decisão sem alternativa rejeitada ou sem o motivo</td><td>Voltar à etapa 1 e comparar</td></tr>
+              <tr><td>AD-TRACE</td><td>Decisão que não remete a requisito nem a preocupação</td><td>Ligar a decisão, ou retirá-la se nada a justifica</td></tr>
+              <tr><td>TEST-PHASE-RED</td><td>Contrato de teste ausente ou fora da fase vermelha</td><td>Rever o teste e o esqueleto</td></tr>
+              <tr><td>TEST-EVIDENCE</td><td>O <code>daia verify SP3</code> não foi executado</td><td>Rodar a verificação antes do gate</td></tr>
+              <tr><td>ATAM-SENSITIVITY (alerta)</td><td>Decisão sem ponto de sensibilidade</td><td>Refazer a etapa 2 para a decisão</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Etapa 5. Linha de base 3</h3>
+        <ol class="steps">
+          <li>Reler as decisões, com atenção aos riscos, e os títulos dos testes.</li>
+          <li>Abrir o terminal integrado do aplicativo, ou um terminal comum na pasta do projeto.</li>
+          <li>Digitar o comando abaixo, com o próprio nome e uma justificativa que diga o que foi conferido.</li>
+          <li>Rodar <code>daia status</code> e conferir que a SP3 aparece como assinada.</li>
+        </ol>
+        <pre class="is-wrap"><code>daia baseline sign SP3 --by "Seu Nome" --rationale "Arquitetura, decisões e contratos de teste revisados; riscos registrados e aceitos"</code></pre>
+        <p>A assinatura da linha de base 3 tem um conteúdo a mais em relação às anteriores: ela declara que os riscos registrados foram lidos e aceitos. No projeto de referência, a justificativa foi "Arquitetura, decisões e contratos de teste revisados; integração por conectores aceita com o risco registrado".</p>
+        <h3>A pasta do projeto ao final da aula</h3>
+        <pre class="is-wrap"><code>crm-casa-lume/
+  .daia/
+    config.json              comando de verificação de cada contrato
+    model/
+      views/                 VW-computational, VW-engineering, VW-technology
+      decisions/             AD-aplicativo-local, AD-arquivo-json,
+                             AD-conectores-claude, AD-somente-rascunho
+      correspondences/       COR-info-ent, COR-comp-info, COR-eng-comp, COR-tech-eng
+      tests/                 TC-pedidos, TC-retornos, TC-carteira, TC-sem-duplicar,
+                             TC-gravacao, TC-rascunho, TC-escuta-local
+    evidence/tests/          resultado de cada contrato, em vermelho
+    evidence/review-*.md     pareceres das camadas de engenharia e de tecnologia
+    baselines/sp3.json       assinatura da linha de base 3
+  docs/arquitetura/
+    componentes.md           componentes e responsabilidades
+    fluxos.md                importação, retornos do dia, estados do pedido
+    implantacao.md           onde cada parte roda
+    tecnologia.md            escolhas e a decisão que as sustenta
+  docs/especificacao/
+    api.md                   operações do servidor
+    interface.md             as quatro telas
+  tests/                     sete arquivos de teste
+  src/                       esqueleto: crm.js e servidor.js
+  package.json</code></pre>
+        <h3>Cuidados</h3>
+        <ul>
+          <li>O esqueleto de código é o único conteúdo de <code>src/</code> nesta aula. Código do sistema gerado antes da assinatura é apagado.</li>
+          <li>Nenhuma credencial entra no projeto. A decisão de usar os conectores do Claude existe para que senha e chave do Google não fiquem em arquivo.</li>
+          <li>Os documentos continuam com dados inventados. Nenhum nome de cliente real aparece em exemplo de operação ou de teste.</li>
+        </ul>
+        <h3>Problemas comuns</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr></thead>
+            <tbody>
+              <tr><td>O <code>daia verify SP3</code> para com erro de arquivo ausente (<code>ENOENT</code>)</td><td>O esqueleto de <code>src/</code> não foi criado</td><td>Pedir ao Claude o esqueleto com os nomes das operações, sem comportamento</td></tr>
+              <tr><td>Um contrato aparece em verde</td><td>O teste não exercita o sistema, ou o código foi implementado antes da hora</td><td>Rever o teste; retirar a implementação e deixar o esqueleto</td></tr>
+              <tr><td>O teste falha com mensagem diferente de "não implementado"</td><td>Erro no teste ou no caminho do arquivo</td><td>Ler a saída em <code>.daia/evidence/tests/</code> e pedir a correção do teste</td></tr>
+              <tr><td>O gate acusa TEST-EVIDENCE</td><td>O gate foi rodado antes da verificação</td><td>Rodar <code>daia verify SP3</code> e depois o gate</td></tr>
+              <tr><td>O <code>daia status</code> mostra a SP2 pendente de revisão</td><td>Um requisito ou cenário foi alterado durante a SP3</td><td>Desfazer a alteração, ou assinar a SP2 de novo se a mudança for intencional</td></tr>
+              <tr><td>O diagrama não aparece em mermaid.live</td><td>O texto colado inclui as linhas de cerca do bloco</td><td>Colar só o conteúdo, a partir da palavra <code>flowchart</code>, <code>sequenceDiagram</code> ou <code>stateDiagram-v2</code></td></tr>
+              <tr><td>A skill com barra não aparece</td><td>A sessão foi aberta fora da pasta do projeto</td><td>Abrir a pasta do projeto na aba Code e iniciar uma sessão nova</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Caminho alternativo, sem a aba Code</h3>
+        <p>Quem acompanha sem a aba Code usa os prompts das etapas 1 a 3 numa conversa comum do Claude, sem a linha que começa com barra, e cola antes deles o conteúdo de <code>requisitos.md</code>. O Claude devolve o texto dos documentos de arquitetura e de especificação, que são salvos à mão. Os contratos de teste e a verificação ficam para quando houver acesso à aba Code; a conferência é feita pelas listas de cada etapa.</p>
+        <h3>Para a Aula 04</h3>
+        <ol class="steps">
+          <li>Terminar a SP3 do próprio projeto, com os contratos em vermelho, o gate sem bloqueios e a linha de base assinada.</li>
+          <li>Reler as decisões com uma pessoa do negócio e anotar o risco que ela considerar mais sério.</li>
+          <li>Opcional: numa conta Google de teste, criar o marcador <code>crm-orcamento</code> no Gmail e aplicá-lo a duas ou três mensagens inventadas de pedido de orçamento. Quem não usar conta de teste trabalha com as conversas de exemplo em arquivo.</li>
+          <li>Conferir que <code>node --version</code> responde 18 ou mais no computador que será usado na aula.</li>
+        </ol>
+      </section>
+
+      <section class="content-block" id="s9">
+        <h2>9. Referências</h2>
+        <ul>
+          <li>ISO/IEC/IEEE 42010:2022. <em>Software, systems and enterprise: Architecture description</em>. Conceitos de parte interessada, preocupação, ponto de vista, visão e correspondência.</li>
+          <li>ISO/IEC 10746. <em>Information technology: Open Distributed Processing, Reference Model</em> (RM-ODP). Pontos de vista de empresa, informação, computação, engenharia e tecnologia.</li>
+          <li>Kazman, R.; Klein, M.; Clements, P. <a href="https://www.sei.cmu.edu/library/atam-method-for-architecture-evaluation/" target="_blank" rel="noopener noreferrer">ATAM: Method for Architecture Evaluation</a>. Relatório técnico CMU/SEI-2000-TR-004. Pittsburgh: Software Engineering Institute, 2000.</li>
+          <li>Bass, L.; Clements, P.; Kazman, R. <em>Software Architecture in Practice</em>. 3. ed. Upper Saddle River: Addison-Wesley, 2012. Catálogos de táticas de disponibilidade, interoperabilidade e segurança.</li>
+          <li>Nygard, M. <a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" target="_blank" rel="noopener noreferrer">Documenting Architecture Decisions</a>. 2011. Formato do registro de decisão de arquitetura.</li>
+          <li>Beck, K. <em>Test-Driven Development: By Example</em>. Boston: Addison-Wesley, 2003. Ciclo do teste vermelho ao teste verde.</li>
+          <li>ISO/IEC 25010:2023. <em>Systems and software Quality Requirements and Evaluation (SQuaRE): Product quality model</em>. Características de qualidade dos cenários.</li>
+          <li>World Wide Web Consortium. <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">Web Content Accessibility Guidelines (WCAG) 2.2</a>. 2023. Contraste e navegação por teclado da especificação das telas.</li>
+          <li>Brandão, A. <a href="https://github.com/afonsolelis/daia-e-core" target="_blank" rel="noopener noreferrer">DAIA-E: núcleo e ferramenta de linha de comando</a>, versão 0.2.0. Guia das sprints, formatos dos artefatos, regras do gate e skills da SP3.</li>
+          <li>Mermaid. <a href="https://mermaid.live" target="_blank" rel="noopener noreferrer">Editor de diagramas em texto</a>.</li>
+        </ul>
+      </section>
+
+    </article>
+
+    <div class="material-nav">
+      <a href="../../../../index.html">&larr; Hub de Disciplinas</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html">&larr; IA nos Negócios</a>
+      <a href="../slides/slide_aula_03_arquitetura_e_especificacao_tecnica_do_crm.html">Ver Slide &rarr;</a>
+    </div>
+  </main>
+</body>
+</html>

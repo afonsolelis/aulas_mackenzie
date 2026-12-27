@@ -102,7 +102,7 @@ Organizar o conteúdo do curso em um repositório estático Hub com a página in
 - A capa deve exibir o título da aula e o ano `2026` (em Big Data Processing, em Hands-on na Aplicação de IA nos Negócios e em DevOps e DataOps, que acontecem em 2027, o ano `2027`).
 - O segundo slide deve apresentar a agenda da aula.
 - O terceiro slide deve existir como placeholder inicial para a construção do conteúdo.
-- Todo slide deve conter link explícito para o material escrito da mesma aula.
+- Todo slide deve conter link explícito para o material escrito da mesma aula. Exceção: a Aula 06 de Hands-on na Aplicação de IA nos Negócios, de acompanhamento e entrega do projeto, tem só o slide, sem material.
 - Todo slide deve conter link explícito de volta para `index.html`.
 - Esses links de navegação são obrigatórios e não devem ser omitidos em nenhuma aula.
 - Cada slide deve ter um foco único e claro.

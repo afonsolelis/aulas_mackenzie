@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png">
+  <title>Aula 05 — Validação do CRM e da Hipótese de Negócio</title>
+  <link href="../../../../assets/slides.css" rel="stylesheet">
+</head>
+<body>
+  <div class="slide-container">
+
+    <div class="slide">
+      <div class="deck-shell" data-aula-number="05" data-year="2027">
+        <div>
+          <img class="deck-logo-full" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_e4vyyw.png" alt="Universidade Presbiteriana Mackenzie">
+          <span class="deck-kicker">Hands-on na Aplicação de IA nos Negócios &middot; IA para Negócios Digitais</span>
+          <h1 class="deck-title">Validação do CRM e da Hipótese de Negócio</h1>
+          <p class="deck-meta">Aula 05 &nbsp;&bull;&nbsp; 20/03/2027 &nbsp;&bull;&nbsp; 8h30 &ndash; 12h10</p>
+          <p class="deck-year">2027</p>
+          <p class="deck-subtitle">A quinta sprint do CRM: demonstração, confronto com a hipótese registrada na Aula 01, limitações e linha de base 5.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">Agenda da aula</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Horário</th><th>Bloco</th><th>Conteúdo</th></tr></thead>
+          <tbody>
+            <tr><td>8h30 &ndash; 8h40</td><td>Abertura</td><td>O que a linha de base 4 fixou e a pergunta da SP5</td></tr>
+            <tr><td>8h40 &ndash; 9h00</td><td>Verificação e validação</td><td>O que os testes atestam e o que só o uso responde</td></tr>
+            <tr><td>9h00 &ndash; 9h25</td><td>Demonstração e veredito</td><td>Roteiro, esperado e observado, três vereditos da hipótese</td></tr>
+            <tr><td>9h25 &ndash; 9h45</td><td>Medição e transição</td><td>Plano de quatro semanas, limitações e requisitos de transição</td></tr>
+            <tr><td>9h45 &ndash; 10h00</td><td>Rastreabilidade e operação</td><td>Cadeia completa, mudança depois da entrega, governança</td></tr>
+            <tr><td>10h00 &ndash; 10h20</td><td>Intervalo</td><td></td></tr>
+            <tr><td>10h20 &ndash; 12h00</td><td>Prática guiada</td><td>SP5 do CRM, até a linha de base 5</td></tr>
+            <tr><td>12h00 &ndash; 12h10</td><td>Fechamento</td><td>Síntese das cinco sprints e Aula 06</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O aprofundamento de cada bloco e o passo a passo da prática estão no <a href="../material/material_aula_05_validacao_do_crm_e_da_hipotese_de_negocio.html">material da aula</a>.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">O que a linha de base 4 fixou</h2>
+          <p class="deck-summary">A linha de base 4 registra o produto verificado: o CRM faz o que a especificação da Aula 03 pede.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Item</th><th>Estado no projeto de referência</th></tr></thead>
+          <tbody>
+            <tr><td>Contratos de teste</td><td>7 verdes, com 18 casos</td></tr>
+            <tr><td>Requisitos funcionais</td><td>9, todos cobertos por contrato</td></tr>
+            <tr><td>Cenários de qualidade</td><td>5, medidos contra o limiar</td></tr>
+            <tr><td>Relatório de qualidade</td><td>Medidas por característica da ISO/IEC 25010 e limitações</td></tr>
+            <tr><td>Características sem cenário</td><td>4, com ausência aceita na linha de base 2</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Os primeiros minutos da prática fecham a ligação com Gmail e Agenda de quem não a terminou na Aula 04.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Abertura</span>
+          <h2 class="deck-title">A pergunta da SP5</h2>
+          <p class="deck-summary">A hipótese inicial se confirma? As hipóteses foram registradas na Aula 01, antes de qualquer decisão sobre o sistema.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Direcionador</th><th>Hipótese</th><th>Medida</th></tr></thead>
+          <tbody>
+            <tr><td>BD-retorno</td><td>Registrar cada pedido no dia em que chega e lembrar a vendedora do retorno em até dois dias úteis reduz os pedidos sem retorno de 35% para menos de 10% em um mês de uso</td><td>Percentual de pedidos do mês sem segunda mensagem em dez dias úteis</td></tr>
+            <tr><td>BD-visibilidade</td><td>Com a etapa de cada pedido atualizada no CRM, a reunião semanal de carteira dispensa a planilha montada à mão</td><td>Tempo da gerente para preparar a reunião de carteira</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O texto da hipótese não muda na SP5. O que se produz agora é a evidência a favor, contra ou insuficiente.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Verificação e validação</span>
+          <h2 class="deck-title">Verificação e validação</h2>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>Verificação</strong>
+            <ul>
+              <li>Pergunta: o sistema foi construído conforme os requisitos?</li>
+              <li>Evidência: contratos de teste e medidas contra o limiar</li>
+              <li>Quem produz: o <code>daia verify</code>, na SP4</li>
+              <li>Resultado no caso: sete contratos verdes</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>Validação</strong>
+            <ul>
+              <li>Pergunta: o sistema atende à necessidade para a qual foi pedido?</li>
+              <li>Evidência: demonstração com quem usa e medida no negócio</li>
+              <li>Quem produz: as pessoas, na SP5</li>
+              <li>Resultado no caso: a ver nesta aula</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">A distinção vem da engenharia de sistemas (SEBoK). Boehm a resumiu em duas perguntas: o produto está sendo construído do jeito certo, e o produto certo está sendo construído.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Verificação e validação</span>
+          <h2 class="deck-title">O que os testes verdes não respondem</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Pergunta</th><th>Quem responde</th><th>Evidência</th></tr></thead>
+          <tbody>
+            <tr><td>O CRM grava sem perder pedido?</td><td>Teste</td><td>TC-gravacao: 0 de 100 pedidos perdidos</td></tr>
+            <tr><td>Alguma mensagem sai sem revisão?</td><td>Teste</td><td>TC-rascunho: 0 de 10 mensagens enviadas</td></tr>
+            <tr><td>A vendedora abre a tela de retornos todo dia?</td><td>Uso</td><td>Observação durante as primeiras semanas</td></tr>
+            <tr><td>As etapas dos pedidos ficam atualizadas?</td><td>Uso</td><td>Conferência da carteira na reunião semanal</td></tr>
+            <tr><td>Os pedidos sem retorno caíram de 35%?</td><td>Medida no negócio</td><td>Um mês de pedidos reais</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Um sistema pode passar em todos os testes e não mudar o número que justificou a sua construção.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 1 &middot; Verificação e validação</span>
+          <h2 class="deck-title">Avaliação da solução no BABOK</h2>
+          <p class="deck-summary">O capítulo 8 do BABOK trata do que acontece depois de a solução existir. São cinco tarefas.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Tarefa</th><th>Pergunta</th><th>Na Casa Lume</th></tr></thead>
+          <tbody>
+            <tr><td>8.1 Medir o desempenho da solução</td><td>Que medida mostra o valor entregue?</td><td>Percentual de pedidos sem retorno</td></tr>
+            <tr><td>8.2 Analisar as medidas</td><td>A medida chegou ao esperado?</td><td>Comparação com 35% e com a meta de 10%</td></tr>
+            <tr><td>8.3 Avaliar as limitações da solução</td><td>O que no sistema limita o valor?</td><td>A importação depende de alguém rodar a rotina</td></tr>
+            <tr><td>8.4 Avaliar as limitações da organização</td><td>O que na empresa limita o valor?</td><td>As etapas dependem de as vendedoras as atualizarem</td></tr>
+            <tr><td>8.5 Recomendar ações</td><td>O que fazer para aumentar o valor?</td><td>Plano de medição e requisitos de transição</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Demonstração</span>
+          <h2 class="deck-title">Roteiro de demonstração do caso</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>Subir o CRM (<code>npm start</code>) e abrir http://127.0.0.1:3210.</li>
+          <li>Pedir ao Claude a rotina <code>importar-pedidos</code> com as oito conversas de exemplo.</li>
+          <li>Repetir a importação e conferir que nenhum pedido foi duplicado.</li>
+          <li>Qualificar seis pedidos, dois deles acima de R$ 50 mil.</li>
+          <li>Registrar a proposta de quatro pedidos e conferir a data de retorno.</li>
+          <li>Abrir Retornos do dia e pedir ao Claude a rotina <code>retornos-do-dia</code>.</li>
+          <li>Mover um pedido para Em negociação e outro para Perdido, com motivo.</li>
+          <li>Abrir Carteira e Indicadores com a gerente comercial.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Demonstração</span>
+          <h2 class="deck-title">Esperado e observado</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Passo</th><th>Esperado</th><th>Observado no ensaio</th></tr></thead>
+          <tbody>
+            <tr><td>2</td><td>Oito pedidos na etapa Novo</td><td>Oito pedidos criados (resposta 201)</td></tr>
+            <tr><td>3</td><td>Nenhum pedido novo</td><td>Oito respostas 200; a base continua com oito pedidos</td></tr>
+            <tr><td>4</td><td>Dois pedidos com aprovação pendente</td><td>Hotel Serra Azul (R$ 86 mil) e Coworking Trilho (R$ 140 mil) marcados</td></tr>
+            <tr><td>5</td><td>Retorno em dois dias úteis</td><td>Datas conferidas, com salto de fim de semana</td></tr>
+            <tr><td>6</td><td>Rascunhos, sem envio</td><td>Dois textos com situação rascunho e revisão pendente</td></tr>
+            <tr><td>7</td><td>Perda só com motivo</td><td>Perda sem motivo recusada (erro 422)</td></tr>
+            <tr><td>8</td><td>Carteira por etapa e por vendedora</td><td>Seis colunas, com soma do valor</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O esperado é escrito antes da demonstração. O observado é copiado da tela, com o erro quando houver.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Veredito</span>
+          <h2 class="deck-title">Os três vereditos da hipótese</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Veredito</th><th>Quando se aplica</th><th>O que vem depois</th></tr></thead>
+          <tbody>
+            <tr><td>Sustentada</td><td>A medida foi feita nas condições da hipótese e atingiu o valor previsto</td><td>Manter a medição e registrar o resultado</td></tr>
+            <tr><td>Não sustentada</td><td>A medida foi feita nas condições da hipótese e não atingiu o valor</td><td>Voltar à causa raiz da SP1 e rever o direcionador</td></tr>
+            <tr><td>Inconclusiva</td><td>A evidência disponível não permite afirmar nem negar</td><td>Declarar o que falta e planejar a medição</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O veredito é decisão de quem assina a linha de base. A IA redige o relatório a partir das anotações e não escolhe o veredito.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Veredito</span>
+          <h2 class="deck-title">Veredito no caso da Casa Lume</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Hipótese</th><th>Veredito</th><th>Justificativa registrada</th></tr></thead>
+          <tbody>
+            <tr><td>BD-retorno</td><td>Inconclusiva</td><td>A demonstração usou conversas de exemplo, e a medida de pedidos sem retorno exige um mês de uso com pedidos reais</td></tr>
+            <tr><td>BD-visibilidade</td><td>Sustentada em parte</td><td>A carteira por etapa sai do CRM sem planilha. A dispensa da planilha depende de as vendedoras manterem as etapas atualizadas, o que a demonstração não mede</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O que a demonstração sustenta sobre BD-retorno é a existência do mecanismo: todo pedido com proposta tem data de retorno, e a tela inicial lista os vencidos.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 2 &middot; Veredito</span>
+          <h2 class="deck-title">Quando a evidência não basta</h2>
+        </div>
+        <div class="deck-columns">
+          <div class="deck-panel">
+            <strong>O que a demonstração mostrou</strong>
+            <ul>
+              <li>O pedido importado ganha registro único</li>
+              <li>A proposta registrada gera data de retorno</li>
+              <li>O retorno vencido aparece na tela inicial</li>
+              <li>A mensagem de retorno sai como rascunho</li>
+            </ul>
+          </div>
+          <div class="deck-panel">
+            <strong>O que a demonstração não mediu</strong>
+            <ul>
+              <li>Pedidos reais, em volume de um mês</li>
+              <li>Duas vendedoras usando ao mesmo tempo</li>
+              <li>Leitura do Gmail pelo conector</li>
+              <li>A queda de 35% para menos de 10%</li>
+            </ul>
+          </div>
+        </div>
+        <p class="deck-note">Registrar "sustentada" com oito conversas fictícias seria afirmar um número que ninguém mediu. O veredito inconclusivo preserva a hipótese e indica a medição que falta.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Medição e transição</span>
+          <h2 class="deck-title">Plano de medição depois da entrega</h2>
+          <p class="deck-summary">O plano dura quatro semanas e usa as mesmas medidas que justificaram os direcionadores na Aula 01.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Medida</th><th>Como medir</th><th>Frequência</th><th>Comparação</th></tr></thead>
+          <tbody>
+            <tr><td>Pedidos sem retorno em dez dias úteis</td><td>Tela Indicadores do CRM</td><td>Toda segunda-feira</td><td>35% em novembro; meta abaixo de 10%</td></tr>
+            <tr><td>Tempo da gerente para preparar a reunião de carteira</td><td>Anotação da própria gerente</td><td>Toda segunda-feira</td><td>3 horas por semana</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A medida de pedidos sem retorno só fecha dez dias úteis depois de cada pedido. O resultado do primeiro mês sai na sexta semana.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Medição e transição</span>
+          <h2 class="deck-title">Limitações declaradas</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Limitação</th><th>Efeito sobre a conclusão</th></tr></thead>
+          <tbody>
+            <tr><td>Dados fictícios e uma única pessoa operando</td><td>Não se sabe como o CRM se comporta com duas vendedoras ao mesmo tempo</td></tr>
+            <tr><td>Leitura do Gmail pelo conector não exercitada no ensaio</td><td>A importação foi conferida só com o arquivo de conversas de exemplo</td></tr>
+            <tr><td>A importação depende de alguém executar a rotina</td><td>Pedido não importado continua invisível</td></tr>
+            <tr><td>Não há cópia de segurança automática do arquivo de dados</td><td>Perda do computador é perda da carteira</td></tr>
+            <tr><td>Valor em horas e taxa de conversão não medidos</td><td>Nenhuma afirmação sobre ganho financeiro</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">A limitação declarada delimita o que a linha de base 5 afirma. Quem assina aceita o resultado com essas ressalvas.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 3 &middot; Medição e transição</span>
+          <h2 class="deck-title">Requisitos de transição</h2>
+          <p class="deck-summary">Requisito de transição, no BABOK, é o que a solução precisa para sair do estado atual e deixa de ser necessário depois da mudança.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Requisito de transição</th><th>Motivo</th><th>Responsável</th></tr></thead>
+          <tbody>
+            <tr><td>Importar para o CRM os pedidos abertos na planilha</td><td>Sem eles, a carteira começa incompleta</td><td>Vendedoras</td></tr>
+            <tr><td>Combinar com as vendedoras a rotina de importação</td><td>Pedido não importado não aparece nos retornos</td><td>Gerente comercial</td></tr>
+            <tr><td>Definir a cópia de segurança do arquivo de dados</td><td>O arquivo fica num só computador</td><td>Gerente comercial</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Os três itens saem das limitações do slide anterior. Nenhum deles é função do sistema; são combinados entre as pessoas.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Rastreabilidade</span>
+          <h2 class="deck-title">Rastreabilidade de ponta a ponta</h2>
+        </div>
+        <svg viewBox="0 0 1000 215" role="img" aria-label="Cadeia de rastreabilidade do direcionador de negócio até a evidência de teste, com o retorno da validação ao direcionador" style="width:100%;max-height:36vh;font-family:Inter,Arial,sans-serif;">
+          <defs><marker id="seta5" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#111"/></marker></defs>
+          <text x="80" y="38" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Direcionador</text>
+          <rect x="18" y="50" width="124" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="80" y="83" text-anchor="middle" font-size="12" fill="#111">BD-retorno</text>
+          <text x="80" y="124" text-anchor="middle" font-size="11" fill="#111">SP1</text>
+          <line x1="142" y1="78" x2="156" y2="78" stroke="#111" stroke-width="1.5" marker-end="url(#seta5)"/>
+          <text x="220" y="38" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Processo</text>
+          <rect x="158" y="50" width="124" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="220" y="75" text-anchor="middle" font-size="12" fill="#111">BP-acompanhar-</text>
+          <text x="220" y="91" text-anchor="middle" font-size="12" fill="#111">retorno</text>
+          <text x="220" y="124" text-anchor="middle" font-size="11" fill="#111">SP1</text>
+          <line x1="282" y1="78" x2="296" y2="78" stroke="#111" stroke-width="1.5" marker-end="url(#seta5)"/>
+          <text x="360" y="38" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Atividade</text>
+          <rect x="298" y="50" width="124" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="360" y="83" text-anchor="middle" font-size="12" fill="#111">IDF-A4</text>
+          <text x="360" y="124" text-anchor="middle" font-size="11" fill="#111">SP1</text>
+          <line x1="422" y1="78" x2="436" y2="78" stroke="#111" stroke-width="1.5" marker-end="url(#seta5)"/>
+          <text x="500" y="38" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Requisito</text>
+          <rect x="438" y="50" width="124" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="500" y="75" text-anchor="middle" font-size="12" fill="#111">RF-rascunho-</text>
+          <text x="500" y="91" text-anchor="middle" font-size="12" fill="#111">retorno</text>
+          <text x="500" y="124" text-anchor="middle" font-size="11" fill="#111">SP2</text>
+          <line x1="562" y1="78" x2="576" y2="78" stroke="#111" stroke-width="1.5" marker-end="url(#seta5)"/>
+          <text x="640" y="38" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Cenário</text>
+          <rect x="578" y="50" width="124" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="640" y="75" text-anchor="middle" font-size="12" fill="#111">QS-sem-envio-</text>
+          <text x="640" y="91" text-anchor="middle" font-size="12" fill="#111">automatico</text>
+          <text x="640" y="124" text-anchor="middle" font-size="11" fill="#111">SP2</text>
+          <line x1="702" y1="78" x2="716" y2="78" stroke="#111" stroke-width="1.5" marker-end="url(#seta5)"/>
+          <text x="780" y="38" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Teste</text>
+          <rect x="718" y="50" width="124" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="780" y="83" text-anchor="middle" font-size="12" fill="#111">TC-rascunho</text>
+          <text x="780" y="124" text-anchor="middle" font-size="11" fill="#111">SP3</text>
+          <line x1="842" y1="78" x2="856" y2="78" stroke="#111" stroke-width="1.5" marker-end="url(#seta5)"/>
+          <text x="920" y="38" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Evidência</text>
+          <rect x="858" y="50" width="124" height="56" fill="#f2f2ee" stroke="#111" stroke-width="1.5"/>
+          <text x="920" y="75" text-anchor="middle" font-size="12" fill="#111">TC-rascunho.json</text>
+          <text x="920" y="91" text-anchor="middle" font-size="12" fill="#111">(verde)</text>
+          <text x="920" y="124" text-anchor="middle" font-size="11" fill="#111">SP4</text>
+          <path d="M920,134 L920,168 L80,168 L80,136" fill="none" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#seta5)"/>
+          <text x="500" y="190" text-anchor="middle" font-size="13" fill="#111">SP5: a demonstração e a medida no negócio são confrontadas com a hipótese do direcionador</text>
+        </svg>
+        <p class="deck-note">O contrato TC-rascunho verifica o requisito funcional RF-rascunho-retorno e o cenário QS-sem-envio-automatico, do requisito não funcional RNF-revisao-humana.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Rastreabilidade</span>
+          <h2 class="deck-title">Matriz de requisito, cenário e teste</h2>
+          <p class="deck-summary">O comando <code>daia trace --matrix</code> lista os 14 requisitos do caso. Os cinco não funcionais têm cenário medido.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Requisito</th><th>Cenário</th><th>Característica</th><th>Teste</th></tr></thead>
+          <tbody>
+            <tr><td>RNF-dados-locais</td><td>QS-escuta-local</td><td>security</td><td>TC-escuta-local</td></tr>
+            <tr><td>RNF-gravacao-segura</td><td>QS-gravacao-atomica</td><td>reliability</td><td>TC-gravacao</td></tr>
+            <tr><td>RNF-revisao-humana</td><td>QS-sem-envio-automatico</td><td>safety</td><td>TC-rascunho</td></tr>
+            <tr><td>RNF-sem-duplicidade</td><td>QS-importacao-sem-duplicar</td><td>reliability</td><td>TC-sem-duplicar</td></tr>
+            <tr><td>RNF-tempo-carteira</td><td>QS-carteira-tempo</td><td>performance_efficiency</td><td>TC-carteira</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Os nove requisitos funcionais são cobertos por TC-pedidos, TC-retornos, TC-carteira e TC-rascunho. A saída completa está na seção 6 do material.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Rastreabilidade</span>
+          <h2 class="deck-title">As cinco linhas de base do caso</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Sprint</th><th>Justificativa registrada na assinatura</th></tr></thead>
+          <tbody>
+            <tr><td>SP1</td><td>Modelo de negócio revisado com a gerente comercial e as vendedoras</td></tr>
+            <tr><td>SP2</td><td>Requisitos e prioridades conferidos com a gerente comercial</td></tr>
+            <tr><td>SP3</td><td>Arquitetura, decisões e contratos de teste revisados; integração por conectores aceita com o risco registrado</td></tr>
+            <tr><td>SP4</td><td>Sete contratos verdes, relatório de qualidade lido e limitações aceitas</td></tr>
+            <tr><td>SP5</td><td>Demonstração conferida; hipótese principal inconclusiva e plano de medição registrado; limitação sobre o Gmail corrigida depois da primeira assinatura</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Saída de <code>daia baseline list</code> no projeto de referência. O <code>daia status</code> mostra as cinco sprints como assinadas.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Mudança</span>
+          <h2 class="deck-title">Mudança depois da entrega</h2>
+          <p class="deck-summary">Antes de alterar um artefato, <code>daia impact</code> mostra o que depende dele.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Artefato</th><th>Afetados</th><th>O que precisa ser revisto</th></tr></thead>
+          <tbody>
+            <tr><td>BD-retorno (direcionador)</td><td>29</td><td>3 visões, 4 decisões, 1 cenário e 5 contratos de teste</td></tr>
+            <tr><td>IDF-A4 (atividade)</td><td>25</td><td>3 visões, 4 decisões, 1 cenário e 5 contratos de teste</td></tr>
+            <tr><td>QS-sem-envio-automatico (cenário)</td><td>12</td><td>3 visões, 4 decisões e TC-rascunho</td></tr>
+            <tr><td>RF-retornos-do-dia (requisito)</td><td>1</td><td>TC-retornos</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Quanto mais perto do negócio está o artefato, maior é o alcance da mudança. A alteração do direcionador reabre quase metade dos 59 artefatos.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Mudança</span>
+          <h2 class="deck-title">A assinatura que deixa de valer</h2>
+          <p class="deck-summary">No ensaio, uma limitação do relatório de validação foi corrigida depois de a SP5 estar assinada. As saídas passaram a ser estas.</p>
+        </div>
+        <pre class="deck-prompt"><code>daia status
+SP5 DEMO  Demonstracao e Validacao                       revisao necessaria
+
+daia baseline list
+SP5 accepted por Ensaio do professor em 2026-12-27 modelo mudou desde a assinatura</code></pre>
+        <p class="deck-note">O gate foi rodado de novo e a linha de base 5, reassinada, com a correção citada na justificativa. Quando o artefato alterado é de uma sprint anterior, todas as seguintes pedem revisão.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Operação</span>
+          <h2 class="deck-title">Operação do CRM no dia a dia</h2>
+          <p class="deck-summary">A linha de base 5 encerra a construção. A operação do CRM depende de rotinas executadas por pessoas.</p>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Rotina</th><th>Quem</th><th>Quando</th><th>Limite</th></tr></thead>
+          <tbody>
+            <tr><td>Subir o CRM</td><td>Vendedora</td><td>Início do dia</td><td>Roda só no próprio computador</td></tr>
+            <tr><td>Importar pedidos</td><td>Vendedora, com o Claude</td><td>Início do dia</td><td>Lê só o marcador <code>crm-orcamento</code></td></tr>
+            <tr><td>Preparar retornos do dia</td><td>Vendedora, com o Claude</td><td>Início do dia</td><td>Cria rascunho; não envia</td></tr>
+            <tr><td>Revisar e enviar a mensagem</td><td>Vendedora, no Gmail</td><td>A cada retorno</td><td>Decisão da vendedora</td></tr>
+            <tr><td>Conferir a carteira</td><td>Gerente comercial</td><td>Reunião de segunda-feira</td><td>Depende das etapas atualizadas</td></tr>
+            <tr><td>Copiar o arquivo de dados</td><td>Gerente comercial</td><td>Combinado na transição</td><td>Cópia manual</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Operação</span>
+          <h2 class="deck-title">Dados, custo e limites do sistema</h2>
+        </div>
+        <div class="quality-gates">
+          <div class="quality-gate"><strong>Dados de clientes</strong><span>Nome e e-mail de contato são dados pessoais. Ficam num arquivo do computador, e o CRM só atende em 127.0.0.1.</span></div>
+          <div class="quality-gate"><strong>LGPD</strong><span>A empresa define quem acessa o arquivo, por quanto tempo guarda os dados e como atende a um pedido de exclusão.</span></div>
+          <div class="quality-gate"><strong>E-mail</strong><span>A rotina lê só as conversas com o marcador combinado. O texto lido passa pelo Claude.</span></div>
+          <div class="quality-gate"><strong>Custo</strong><span>O CRM não tem licença nem hospedagem. As rotinas exigem plano pago do Claude para quem as executa.</span></div>
+          <div class="quality-gate"><strong>O que o sistema não faz</strong><span>Não envia mensagem, não decide preço nem desconto e não emite nota fiscal.</span></div>
+          <div class="quality-gate"><strong>Manutenção</strong><span>Toda mudança passa pelo <code>daia impact</code> e por nova assinatura.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Bloco 4 &middot; Síntese</span>
+          <h2 class="deck-title">As cinco sprints: IA e pessoa</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Sprint</th><th>O que a IA redigiu</th><th>O que a pessoa decidiu</th></tr></thead>
+          <tbody>
+            <tr><td>SP1 Negócio</td><td>Contexto, personas, BPMN e IDEF0</td><td>Fronteira de automação e hipótese</td></tr>
+            <tr><td>SP2 Requisitos</td><td>Requisitos, cenários de qualidade e modelo de dados</td><td>Prioridades e limiares</td></tr>
+            <tr><td>SP3 Especificação</td><td>Visões, decisões com alternativas e contratos de teste</td><td>Escolha entre alternativas e aceite dos riscos</td></tr>
+            <tr><td>SP4 Implementação</td><td>Código, interface, rotinas e relatório de qualidade</td><td>Aceite das limitações medidas</td></tr>
+            <tr><td>SP5 Validação</td><td>Relatório de validação, a partir das anotações</td><td>Veredito de cada hipótese e plano de medição</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">Em todas as sprints, o gate conferiu a completude, e a linha de base foi assinada por uma pessoa.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Roteiro</span>
+          <h2 class="deck-title">Roteiro da prática guiada</h2>
+        </div>
+        <table class="deck-table is-tight">
+          <thead><tr><th>Horário</th><th>Etapa</th><th>O que fica na pasta do projeto</th></tr></thead>
+          <tbody>
+            <tr><td>10h20 &ndash; 10h35</td><td>0. Fecho da Aula 04</td><td>CRM no ar; Gmail e Agenda ligados, ou arquivo de exemplo</td></tr>
+            <tr><td>10h35 &ndash; 10h40</td><td>1. Exigências da SP5</td><td>Leitura do <code>daia next</code></td></tr>
+            <tr><td>10h40 &ndash; 11h10</td><td>2. Demonstração</td><td>Anotações de esperado e observado dos oito passos</td></tr>
+            <tr><td>11h10 &ndash; 11h30</td><td>3. Relatório de validação</td><td><code>.daia/evidence/validation.md</code></td></tr>
+            <tr><td>11h30 &ndash; 11h40</td><td>4. Gate e linha de base 5</td><td>Assinatura em <code>.daia/baselines/</code></td></tr>
+            <tr><td>11h40 &ndash; 11h50</td><td>5. Estado final</td><td>Matriz e lista de linhas de base conferidas</td></tr>
+            <tr><td>11h50 &ndash; 12h00</td><td>6. Veredito em duplas</td><td>Ajustes apontados pelo colega</td></tr>
+          </tbody>
+        </table>
+        <p class="deck-note">O passo a passo completo está na seção 8 do <a href="../material/material_aula_05_validacao_do_crm_e_da_hipotese_de_negocio.html">material da aula</a>.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 1</span>
+          <h2 class="deck-title">Etapa 1: o que a SP5 exige</h2>
+          <p class="deck-summary">Com a linha de base 4 assinada, o <code>daia next</code> aponta um único bloqueio: falta o relatório de validação.</p>
+        </div>
+        <pre class="deck-prompt"><code>SP5 — Demonstracao e validacao
+------------------------------
+Estado: em-producao
+Skills: validate-system-evidence
+Entradas: baseline SP4
+Entregas: validation.md: hipotese, resultados, limitacoes
+Verificacao: daia gate SP5
+Guia: .daia/guide.md | Schemas: .daia/schemas/
+
+x REVIEW-EVIDENCE (Art. VII)
+   SP5 Forneca validation.md com resultados e limitacoes (revisao humana necessaria)</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 2</span>
+          <h2 class="deck-title">Etapa 2: demonstração do CRM</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>Subir o CRM e abrir http://127.0.0.1:3210 no painel de navegador do aplicativo ou num navegador comum.</li>
+          <li>Escrever o esperado de cada um dos oito passos antes de executá-los.</li>
+          <li>Executar os passos na ordem e copiar da tela o que foi observado, com a mensagem de erro quando houver.</li>
+          <li>Acionar as rotinas na conversa com <code>/importar-pedidos</code> e <code>/retornos-do-dia</code>.</li>
+          <li>Registrar o que não foi exercitado: Gmail real, duas pessoas ao mesmo tempo, volume de um mês.</li>
+        </ol>
+        <p class="deck-note">Quem ligou o Gmail usa o marcador <code>crm-orcamento</code> numa conta de teste. Quem não ligou usa as conversas de exemplo e registra a limitação.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 3</span>
+          <h2 class="deck-title">Etapa 3: relatório de validação</h2>
+        </div>
+        <pre class="deck-prompt"><code>/validate-system-evidence
+
+Redija .daia/evidence/validation.md para a SP5 deste projeto, a partir do que eu observei na demonstração. As minhas anotações estão no fim desta mensagem.
+
+Regras:
+- recupere as hipóteses dos direcionadores da SP1 e copie o texto como está;
+- registre o roteiro e, para cada passo, o esperado e o observado; use só o que eu anotei;
+- classifique cada hipótese como sustentada, não sustentada ou inconclusiva; quando for inconclusiva, diga qual evidência falta;
+- liste as limitações: dados usados, quantidade de pessoas, integrações que não foram exercitadas;
+- proponha um plano de medição de quatro semanas, com medida, frequência e valor de comparação;
+- não conclua além do que a demonstração mostra.
+
+Minhas anotações:
+[colar as anotações dos oito passos]</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 4</span>
+          <h2 class="deck-title">Etapa 4: gate da SP5</h2>
+          <p class="deck-summary">O Claude roda o gate. Com o relatório no lugar, a saída no projeto de referência é esta.</p>
+        </div>
+        <pre class="deck-prompt"><code>Gate SP5 — Demonstracao e Validacao
+-----------------------------------
+A hipotese inicial se confirma?
+30 regras | 59 artefatos | 0 bloqueio(s) | 0 alerta(s) | 1 informativo(s)
+
+i CHARACTERISTIC-COVERAGE (Art. V)
+   ISO25010 4 de 8 caracteristicas nao funcionais sem cenario: compatibility, interaction_capability, maintainability, flexibility
+   Cobertura total nao e exigida — a ausencia deliberada e decisao registravel.
+
+PASSOU — o gate nao encerra a baseline. Art. II exige assinatura humana:
+  daia baseline sign SP5 --by "&lt;nome&gt;" --rationale "&lt;razao&gt;"</code></pre>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 4</span>
+          <h2 class="deck-title">Etapa 4: assinatura da linha de base 5</h2>
+          <p class="deck-summary">O aluno relê o relatório, confere o veredito de cada hipótese e digita a assinatura no terminal.</p>
+        </div>
+        <pre class="deck-prompt"><code>daia baseline sign SP5 --by "Seu Nome" --rationale "Demonstração conferida; veredito de cada hipótese e plano de medição registrados"</code></pre>
+        <p class="deck-note">A justificativa diz o que foi conferido e qual foi o veredito. Em seguida, <code>daia status</code>, <code>daia trace --matrix</code> e <code>daia baseline list</code> mostram o estado final.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Prática guiada &middot; Etapa 6</span>
+          <h2 class="deck-title">Etapa 6: veredito em duplas</h2>
+          <p class="deck-summary">Cada aluno tem três minutos para apresentar o resultado ao colega, que procura a afirmação sem evidência.</p>
+        </div>
+        <ol class="deck-steps">
+          <li>Ler a hipótese do direcionador principal, como foi escrita na Aula 01.</li>
+          <li>Mostrar dois passos da demonstração, com o esperado e o observado.</li>
+          <li>Dizer o veredito e a evidência que o sustenta.</li>
+          <li>Apontar a limitação que mais pesa na conclusão.</li>
+          <li>Dizer o que será medido nas quatro semanas e com que valor será comparado.</li>
+        </ol>
+        <p class="deck-note">O colega confere uma coisa: se o veredito afirma mais do que a demonstração mostrou.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Fechamento</span>
+          <h2 class="deck-title">Síntese da aula</h2>
+        </div>
+        <ol class="deck-steps">
+          <li>A verificação confere o sistema contra os requisitos; a validação confronta o sistema com a hipótese registrada na SP1.</li>
+          <li>A demonstração segue um roteiro, com o esperado escrito antes e o observado copiado da tela.</li>
+          <li>O veredito pode ser sustentada, não sustentada ou inconclusiva. No caso, a hipótese principal ficou inconclusiva, com plano de medição de quatro semanas.</li>
+          <li>As limitações declaradas delimitam o que a linha de base 5 afirma e dão origem aos requisitos de transição.</li>
+          <li>A rastreabilidade liga a evidência de teste ao direcionador, e o <code>daia impact</code> mostra o alcance de uma mudança antes de ela ser feita.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="deck-shell is-dense is-fit">
+        <div>
+          <span class="deck-kicker">Fechamento</span>
+          <h2 class="deck-title">Preparação para a Aula 06</h2>
+          <p class="deck-summary">A Aula 06, em 03/04, é de acompanhamento e entrega do projeto. Não há aula em 27/03.</p>
+        </div>
+        <ol class="deck-steps">
+          <li>Terminar a SP5 do próprio projeto, com o gate sem bloqueios e a linha de base 5 assinada.</li>
+          <li>Conferir com <code>daia baseline list</code> que as cinco linhas de base aparecem como válidas.</li>
+          <li>Manter a pasta do projeto no computador que será usado na Aula 06.</li>
+          <li>Anotar as dúvidas sobre o próprio projeto para o acompanhamento.</li>
+        </ol>
+        <p class="deck-note">As orientações de entrega serão apresentadas pelo professor. Material de apoio: <a href="../material/material_aula_05_validacao_do_crm_e_da_hipotese_de_negocio.html">material da Aula 05</a>.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <img class="slide-logo-mini" src="https://res.cloudinary.com/dyhjjms8y/image/upload/v1766252944/logo_mini_wspmx7.png" alt="Mackenzie">
+
+  <div class="slide-footer">
+    <div class="footer-links">
+      <a href="../../../../index.html" class="back-home">Hub</a>
+      <a href="../../../../pages/home_hands_on_ia_nos_negocios.html" class="back-home">IA nos Negócios</a>
+      <a href="../material/material_aula_05_validacao_do_crm_e_da_hipotese_de_negocio.html" class="material-link">Material</a>
+    </div>
+    <div class="nav-wrapper">
+      <div class="nav-buttons"><button id="prev-btn" onclick="previousSlide()">&#8592; Anterior</button></div>
+      <div class="slide-counter"><span id="current-slide">1</span> / <span id="total-slides">1</span></div>
+      <div class="nav-buttons"><button id="next-btn" onclick="nextSlide()">Próximo &#8594;</button></div>
+    </div>
+    <button class="fullscreen-btn" onclick="toggleFullScreen()" title="Tela cheia">&#9974;</button>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll(".slide");
+    const totalSlides = slides.length;
+    document.getElementById("total-slides").textContent = totalSlides;
+    function showSlide(i) {
+      slides.forEach(slide => slide.classList.remove("active"));
+      slides[i].classList.add("active");
+      currentSlide = i;
+      document.getElementById("current-slide").textContent = i + 1;
+      document.getElementById("prev-btn").disabled = i === 0;
+      document.getElementById("next-btn").disabled = i === totalSlides - 1;
+    }
+    function nextSlide() { if (currentSlide < totalSlides - 1) showSlide(currentSlide + 1); }
+    function previousSlide() { if (currentSlide > 0) showSlide(currentSlide - 1); }
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    document.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight" || event.key === " ") {
+        event.preventDefault();
+        nextSlide();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        previousSlide();
+      } else if (event.key.toLowerCase() === "f") {
+        toggleFullScreen();
+      }
+    });
+    showSlide(0);
+  </script>
+</body>
+</html>
