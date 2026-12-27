@@ -193,7 +193,9 @@ Não há aula em 27/03/2027; a Aula 06 acontece em 03/04/2027.
 
 **Ambiente prático:** aula presencial, com prática no computador do aluno e na IA de preferência de cada um; nenhuma aula exige ferramenta específica. Cada aluno escolhe na Aula 01 um caso de uso do próprio trabalho e o leva até o projeto final. A pasta da disciplina é `aulas/hands_on_ia_nos_negocios/`. A capa dos slides e a home da disciplina usam o ano 2027.
 
-**Situação:** esqueleto criado em 28/11/2026 com temas propostos como ponto de partida, a confirmar pelo professor; o horário de término (12h10) foi inferido do padrão das turmas de sábado, porque a grade recebida estava cortada. Slides com capa, agenda e placeholder, e materiais com as seções de cada tópico ainda em construção.
+**Situação:** esqueleto criado em 28/11/2026 com temas propostos como ponto de partida, a confirmar pelo professor; o horário de término (12h10) foi inferido do padrão das turmas de sábado, porque a grade recebida estava cortada. A Aula 01 foi desenvolvida em 27/12/2026, com 34 slides e material completo. As Aulas 02 a 06 continuam com capa, agenda e placeholder nos slides e com as seções de cada tópico em construção nos materiais.
+
+**Convenções criadas na Aula 01, que as aulas seguintes reutilizam:** o cenário condutor é o pós-venda da Casa Lume, loja virtual fictícia de móveis e decoração (quatro atendentes, 2.400 mensagens por mês, seis tarefas que somam 314 horas por mês; todos os números são hipóteses da aula). Cada aluno mantém um documento do caso, que recebe uma seção nova por aula (na Aula 01: mapa de tarefas, teste de limites, priorização e ficha do caso de uso). O valor de uma tarefa é medido em horas economizadas por mês; viabilidade e risco usam quatro perguntas de sim ou não cada, com classificação em três níveis; tarefa de risco alto ou de viabilidade baixa não entra no primeiro ciclo, e o primeiro ciclo de todo caso usa revisão humana integral. A teoria da Aula 01 tem quatro blocos (8h40, 9h05, 9h30 e 9h50), e a prática tem seis etapas, das 10h20 às 12h00.
 
 ### 6. DevOps e DataOps (Código: ENLS54630 · Turma 0931.01J · Carga Horária: 32h)
 
